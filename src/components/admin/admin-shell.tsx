@@ -1,0 +1,101 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { LogOut, Menu, Search, Bell, ChevronLeft, Home } from "lucide-react";
+import Image from "next/image";
+import { ADMIN_NAV } from "@/lib/admin-nav";
+import { clearSession } from "@/hooks/use-auto-logout";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+import { SessionGuard, BackToSite } from "@/components/layout/session-guard";
+import { ADMIN_SYSTEM_HREFS } from "@/types/roles";
+
+export function AdminShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [role, setRole] = useState<string>("administrator");
+
+  useEffect(() => {
+    try { setRole(window.localStorage.getItem("smp453.admin.role") ?? "administrator"); } catch {}
+  }, []);
+
+  const isRestricted = role === "admin_pengelola";
+  const navItems = isRestricted ? ADMIN_NAV.filter((n) => !ADMIN_SYSTEM_HREFS.includes(n.href)) : ADMIN_NAV;
+
+  const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname?.startsWith(href));
+
+  // Halaman login admin berdiri sendiri (tanpa shell dashboard)
+  if (pathname?.startsWith("/admin/login")) return <>{children}</>;
+
+  const NavList = (
+    <nav aria-label="Menu dashboard" className="flex flex-col gap-0.5 px-2">
+      {navItems.map((item) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          onClick={() => setOpen(false)}
+          aria-current={isActive(item.href) ? "page" : undefined}
+          className={cn(
+            "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+            isActive(item.href) ? "bg-sidebar-accent text-cyan-soft" : "text-slate-300 hover:bg-white/5 hover:text-white"
+          )}
+        >
+          <item.icon className="h-4 w-4 shrink-0" aria-hidden />
+          <span className="truncate">{item.label}</span>
+        </Link>
+      ))}
+    </nav>
+  );
+
+  return (
+    <div className="min-h-screen bg-cream">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-sidebar lg:flex">
+        <div className="flex h-16 items-center gap-3 border-b border-sidebar-border px-4">
+          <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-lg bg-white p-0.5"><Image src="/images/logo-sekolah.png" alt="Logo sekolah" width={36} height={36} className="h-full w-full object-contain" /></span>
+          <div className="leading-tight"><p className="text-sm font-bold text-white">Dashboard Admin</p><p className="text-[11px] uppercase tracking-wider text-cyan-soft">SMP Empat Lima 3</p></div>
+        </div>
+        <div className="flex-1 overflow-y-auto py-3">{NavList}</div>
+        <div className="border-t border-sidebar-border p-3">
+          <div className="flex flex-col gap-1"><Link href="/" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"><Home className="h-4 w-4" aria-hidden /> Kembali ke website utama</Link></div>
+          <button type="button" onClick={async () => { clearSession(); window.location.href = "/admin/login"; }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"><LogOut className="h-4 w-4" aria-hidden /> Keluar</button>
+        </div>
+      </aside>
+
+      <div className="lg:pl-64">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b bg-white/90 px-4 backdrop-blur lg:px-6">
+          <div className="flex items-center gap-2">
+            <Sheet open={open} onOpenChange={setOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Buka menu dashboard" className="lg:hidden"><Menu className="h-5 w-5" /></Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-72 overflow-y-auto bg-sidebar p-0 text-white">
+                <SheetTitle className="sr-only">Menu dashboard</SheetTitle>
+                <div className="flex h-16 items-center gap-3 border-b border-sidebar-border px-4">
+                  <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-lg bg-white p-0.5"><Image src="/images/logo-sekolah.png" alt="Logo sekolah" width={36} height={36} className="h-full w-full object-contain" /></span>
+                  <p className="text-sm font-bold">Dashboard Admin</p>
+                </div>
+                <div className="py-3">{NavList}</div>
+              </SheetContent>
+            </Sheet>
+            <Button variant="ghost" size="icon" aria-label="Kembali" asChild><Link href="/admin"><ChevronLeft className="h-5 w-5" /></Link></Button>
+            <div className="relative hidden max-w-xs flex-1 sm:block">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <input type="search" placeholder="Cari konten…" aria-label="Cari konten dashboard" className="w-full rounded-lg border bg-cream py-2 pl-9 pr-3 text-sm" />
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="hidden items-center gap-1.5 rounded-full border bg-cream px-2.5 py-1 text-xs font-medium text-navy-deep sm:inline-flex" title="Status koneksi sistem (simulasi)"><span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden /> Sistem terhubung (simulasi)</span>
+            <Button variant="ghost" size="icon" aria-label="Notifikasi log sistem & sinkronisasi"><Bell className="h-5 w-5" /></Button>
+            <span className="hidden text-right leading-tight sm:block"><span className="block text-xs font-semibold text-navy-deep">Admin</span><span className="block text-[11px] text-muted-foreground">{isRestricted ? "Admin Pengelola Dasar (simulasi)" : "Administrator Website (simulasi)"}</span></span>
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-royal text-xs font-bold text-white" aria-label="Akun admin">A</span>
+          </div>
+        </header>
+        <div className="p-4 lg:p-6">{children}</div>
+      </div>
+      <SessionGuard loginPath="/admin/login" variant="dark" />
+    </div>
+  );
+}

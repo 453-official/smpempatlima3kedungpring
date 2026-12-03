@@ -1,0 +1,116 @@
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { MapPin, Mail, Phone, MessageCircle, Music2 } from "lucide-react";
+import { Facebook, Instagram, Youtube } from "@/components/school/brand-icons";
+import { NAV_ITEMS, SITE } from "@/lib/site";
+
+export function SiteFooter() {
+  const pathname = usePathname();
+  const hidden = pathname?.startsWith("/admin") || pathname?.startsWith("/login") || pathname?.startsWith("/siswa") || pathname?.startsWith("/wali-kelas") || pathname?.startsWith("/kepala-sekolah") || pathname?.startsWith("/guru");
+  const [year, setYear] = useState<number | null>(null);
+  useEffect(() => setYear(new Date().getFullYear()), []);
+  const addressLine = `${SITE.address.street}, Kel. ${SITE.address.kelurahan}, Kec. ${SITE.address.kecamatan}, ${SITE.address.kota}, ${SITE.address.provinsi} ${SITE.address.postalCode}`;
+
+  if (hidden) return null;
+  return (
+    <footer className="mt-16 bg-navy-deep text-slate-300">
+      {/* CTA strip */}
+      <div className="border-b border-white/10 bg-royal/20">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 sm:px-6 md:flex-row lg:px-8">
+          <div>
+            <p className="text-lg font-bold text-white">Tertarik bergabung di {SITE.name}?</p>
+            <p className="text-sm text-slate-300">Lihat informasi PPDB tahun ajaran baru dan prosedur pendaftaran.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/login" className="rounded-xl border border-white/25 px-5 py-3 font-semibold text-white transition hover:bg-white/10">Masuk / Portal Akun</Link>
+            <Link href="/ppdb" className="rounded-xl bg-orange-soft px-6 py-3 font-bold text-navy-deep transition-transform hover:scale-[1.02] hover:bg-orange-soft/90">Informasi PPDB</Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
+        {/* Brand */}
+        <div>
+          <Link href="/" className="flex items-center gap-3" aria-label={`${SITE.name} - Beranda`}>
+            <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-xl bg-white p-0.5">
+              <Image src="/images/logo-sekolah.png" alt="Logo sekolah" width={44} height={44} className="h-full w-full object-contain" />
+            </span>
+            <span className="leading-tight">
+              <span className="block font-bold tracking-wide text-white">SMP EMPAT LIMA 3</span>
+              <span className="block text-xs font-medium uppercase tracking-[0.18em] text-cyan-soft">Kedungpring</span>
+            </span>
+          </Link>
+          <p className="mt-4 text-sm leading-relaxed text-slate-400">{SITE.tagline}</p>
+          <p className="mt-3 text-sm text-slate-400">{SITE.foundation}</p>
+        </div>
+
+        {/* Navigasi */}
+        <nav aria-label="Navigasi footer">
+          <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-white">Navigasi</h2>
+          <ul className="grid gap-2 text-sm">
+            {[...NAV_ITEMS.slice(0, 8), { label: "Media Sosial", href: "/media-sosial" }].map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="transition-colors hover:text-white">{item.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* Kontak */}
+        <div>
+          <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-white">Kontak</h2>
+          <ul className="grid gap-3 text-sm">
+            <li className="flex items-start gap-2.5">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-cyan-soft" aria-hidden />
+              <span>{addressLine}</span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-cyan-soft" aria-hidden />
+              <span>WhatsApp: {SITE.contact.whatsapp ?? <span className="italic text-slate-500">[nomor resmi diisi administrator]</span>}</span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-cyan-soft" aria-hidden />
+              <span>Telepon: {SITE.contact.phone ?? <span className="italic text-slate-500">[nomor resmi diisi administrator]</span>}</span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-cyan-soft" aria-hidden />
+              <span>Email: {SITE.contact.email ?? <span className="italic text-slate-500">[email resmi diisi administrator]</span>}</span>
+            </li>
+          </ul>
+          <div className="mt-5 flex items-center gap-3" aria-label="Media sosial">
+            <a href={SITE.social.facebook ?? "#"} aria-label="Facebook" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="Akun Facebook resmi diisi administrator"><Facebook className="h-4 w-4" aria-hidden /></a>
+            <a href={SITE.social.instagram ?? "#"} aria-label="Instagram" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="Akun Instagram resmi diisi administrator"><Instagram className="h-4 w-4" aria-hidden /></a>
+            <a href={SITE.social.youtube ?? "#"} aria-label="YouTube" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="Akun YouTube resmi diisi administrator"><Youtube className="h-4 w-4" aria-hidden /></a>
+            <a href={SITE.social.tiktok ?? "#"} aria-label="TikTok" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="Akun TikTok resmi diisi administrator"><Music2 className="h-4 w-4" aria-hidden /></a>
+            <Link href="/media-sosial" aria-label="Semua media sosial" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white"><span className="text-xs font-bold" aria-hidden>···</span></Link>
+          </div>
+        </div>
+
+        {/* Media sosial + peta singkat */}
+        <div>
+          <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-white">Media Sosial</h2>
+          <p className="text-sm text-slate-400">Akun media sosial resmi sekolah dikelola administrator. Belum ada akun resmi yang dikonfirmasi.</p>
+          <Link href="/media-sosial" className="mt-3 inline-block rounded-lg border border-white/10 px-4 py-2 text-sm font-medium transition-colors hover:border-cyan-soft hover:text-white">
+            Semua Media Sosial
+          </Link>
+          <div className="mt-5 rounded-xl border border-white/10 p-3 text-xs text-slate-400">
+            <p className="font-semibold text-slate-300">Lokasi</p>
+            <p className="mt-1">Majenang, Kedungpring, Lamongan, Jawa Timur, Indonesia</p>
+            <Link href="/kontak" className="mt-2 inline-block text-cyan-soft hover:underline">Lihat peta & kontak →</Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
+          <p>© {year ?? ""} {SITE.name}. Hak cipta dilindungi. Di bawah {SITE.foundation}.</p>
+          <p>Website resmi · {SITE.npsnPlaceholder}</p>
+        </div>
+      </div>
+    </footer>
+  );
+}

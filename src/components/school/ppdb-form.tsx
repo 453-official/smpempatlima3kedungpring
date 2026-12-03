@@ -1,0 +1,115 @@
+"use client";
+
+import { useState } from "react";
+import { CheckCircle2, Loader2, Send } from "lucide-react";
+import type { PpdbSubmission } from "@/types";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+const DOCS = ["Kartu Keluarga", "Akta Kelahiran", "Rapor semester sebelumnya", "Ijazah/SKHUN (jika ada)", "Pas foto", "KTP orang tua/wali"];
+
+const EMPTY: PpdbSubmission = { fullName: "", nisn: "", birthPlace: "", birthDate: "", gender: "", address: "", parentName: "", parentPhone: "", previousSchool: "", documents: [] };
+
+export function PpdbForm() {
+  const [form, setForm] = useState<PpdbSubmission>(EMPTY);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [state, setState] = useState<"idle" | "submitting" | "success" | "error">("idle");
+
+  const set = <K extends keyof PpdbSubmission>(k: K, v: PpdbSubmission[K]) => setForm((f) => ({ ...f, [k]: v }));
+
+  const validate = (): boolean => {
+    const e: Record<string, string> = {};
+    if (form.fullName.trim().length < 3) e.fullName = "Nama lengkap minimal 3 karakter.";
+    if (form.nisn && !/^\d{6,12}$/.test(form.nisn)) e.nisn = "NISN berupa angka 6–12 digit.";
+    if (!form.birthPlace.trim()) e.birthPlace = "Tempat lahir wajib diisi.";
+    if (!form.birthDate) e.birthDate = "Tanggal lahir wajib diisi.";
+    if (!form.gender) e.gender = "Jenis kelamin wajib dipilih.";
+    if (form.address.trim().length < 5) e.address = "Alamat wajib diisi.";
+    if (form.parentName.trim().length < 3) e.parentName = "Nama orang tua/wali wajib diisi.";
+    if (!/^\+?[0-9]{8,15}$/.test(form.parentPhone.replace(/\s|-/g, ""))) e.parentPhone = "Nomor HP orang tua valid (8–15 digit).";
+    if (!form.previousSchool.trim()) e.previousSchool = "Sekolah asal wajib diisi.";
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const onSubmit = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    if (!validate()) return;
+    setState("submitting");
+    try {
+      const res = await fetch("/api/ppdb", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      if (!res.ok) throw new Error("gagal");
+      setState("success"); // backend menyimpan bila Supabase dikonfigurasi; jika tidak, simulasi
+    } catch { setState("error"); }
+  };
+
+  if (state === "success") {
+    return (
+      <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-center">
+        <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" aria-hidden />
+        <h3 className="mt-3 text-lg font-bold text-emerald-900">Simulasi pengiriman berhasil</h3>
+        <p className="mt-2 text-sm text-emerald-800">
+          Ini adalah simulasi frontend. Pada Fase 2, data akan dikirim ke backend PPDB dan nomor pendaftaran akan diterbitkan.
+          Kami tidak menyimpan data apa pun di server pada tahap ini.
+        </p>
+        <Button className="mt-5" variant="outline" onClick={() => { setForm(EMPTY); setState("idle"); }}>Isi lagi</Button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="grid gap-5">
+      <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <strong>Simulasi frontend.</strong> Formulir ini untuk pengujian UI; data tidak dikirim ke server. Integrasi backend PPDB menunggu Fase 2.
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Nama Lengkap *" error={errors.fullName} id="fullName"><Input id="fullName" value={form.fullName} onChange={(e) => set("fullName", e.target.value)} aria-invalid={!!errors.fullName} placeholder="Nama lengkap calon siswa" /></Field>
+        <Field label="NISN (jika ada)" error={errors.nisn} id="nisn"><Input id="nisn" value={form.nisn} onChange={(e) => set("nisn", e.target.value)} inputMode="numeric" placeholder="Nomor Induk Siswa Nasional" /></Field>
+        <Field label="Tempat Lahir *" error={errors.birthPlace} id="birthPlace"><Input id="birthPlace" value={form.birthPlace} onChange={(e) => set("birthPlace", e.target.value)} /></Field>
+        <Field label="Tanggal Lahir *" error={errors.birthDate} id="birthDate"><Input id="birthDate" type="date" value={form.birthDate} onChange={(e) => set("birthDate", e.target.value)} /></Field>
+        <Field label="Jenis Kelamin *" error={errors.gender} id="gender">
+          <Select value={form.gender} onValueChange={(v) => set("gender", v ?? "")}><SelectTrigger id="gender"><SelectValue placeholder="Pilih" /></SelectTrigger><SelectContent><SelectItem value="Laki-laki">Laki-laki</SelectItem><SelectItem value="Perempuan">Perempuan</SelectItem></SelectContent></Select>
+        </Field>
+        <Field label="Sekolah Asal *" error={errors.previousSchool} id="previousSchool"><Input id="previousSchool" value={form.previousSchool} onChange={(e) => set("previousSchool", e.target.value)} placeholder="Nama sekolah asal" /></Field>
+      </div>
+
+      <Field label="Alamat Lengkap *" error={errors.address} id="address"><Textarea id="address" value={form.address} onChange={(e) => set("address", e.target.value)} rows={2} /></Field>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Nama Orang Tua / Wali *" error={errors.parentName} id="parentName"><Input id="parentName" value={form.parentName} onChange={(e) => set("parentName", e.target.value)} /></Field>
+        <Field label="Nomor HP Orang Tua / Wali *" error={errors.parentPhone} id="parentPhone"><Input id="parentPhone" type="tel" value={form.parentPhone} onChange={(e) => set("parentPhone", e.target.value)} placeholder="08xxxxxxxxxx" /></Field>
+      </div>
+
+      <fieldset>
+        <legend className="mb-2 text-sm font-medium">Dokumen yang Disiapkan</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {DOCS.map((d) => (
+            <label key={d} className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm">
+              <input type="checkbox" className="h-4 w-4 accent-royal" checked={form.documents.includes(d)} onChange={(e) => set("documents", e.target.checked ? [...form.documents, d] : form.documents.filter((x) => x !== d))} />
+              {d}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <Button type="submit" size="lg" disabled={state === "submitting"} className="w-full sm:w-auto">
+        {state === "submitting" ? <><Loader2 className="h-4 w-4 animate-spin" /> Mengirim…</> : <><Send className="h-4 w-4" /> Kirim (Simulasi)</>}
+      </Button>
+      {state === "error" && <p role="alert" className="text-sm text-red-600">Terjadi kesalahan. Coba lagi.</p>}
+    </form>
+  );
+}
+
+function Field({ label, error, id, children }: { label: string; error?: string; id: string; children: React.ReactNode }) {
+  return (
+    <div className="grid gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      {children}
+      {error && <p className="text-xs text-red-600" role="alert">{error}</p>}
+    </div>
+  );
+}

@@ -1,0 +1,38 @@
+/** Peran pengguna satu portal (Fase 1 simulasi; RBAC nyata Fase 2 + SSO). */
+export type UserRole =
+  | "administrator"   // Administrator website (SSO) — akses penuh
+  | "admin_pengelola" // Admin Pengelola Dasar — mirip admin tapi lebih terbatas
+  | "kepala_sekolah"  // Kepala Sekolah
+  | "wali_kelas"      // Wali Kelas
+  | "guru"            // Guru / Tenaga Kependidikan
+  | "siswa"           // Siswa
+  | "viewer";         // Viewer (tanpa login halaman terpisah)
+
+export const USER_ROLES: { id: UserRole; label: string; description: string; landing: string; group: "admin" | "sekolah" | "siswa" }[] = [
+  { id: "administrator", label: "Administrator Website", description: "Akses penuh sistem website + sinkronisasi (SSO).", landing: "/admin", group: "admin" },
+  { id: "admin_pengelola", label: "Admin Pengelola Dasar", description: "Update seluruh informasi situs; tanpa kelola sistem.", landing: "/admin", group: "admin" },
+  { id: "kepala_sekolah", label: "Kepala Sekolah", description: "Profil, sambutan, monitoring, pengumuman.", landing: "/kepala-sekolah/dashboard", group: "sekolah" },
+  { id: "wali_kelas", label: "Wali Kelas", description: "Kelas, siswa, absensi, pengumuman kelas.", landing: "/wali-kelas/dashboard", group: "sekolah" },
+  { id: "guru", label: "Guru / Tenaga Kependidikan", description: "Mata pelajaran, materi, tugas, nilai.", landing: "/guru/dashboard", group: "sekolah" },
+  { id: "siswa", label: "Siswa", description: "Akun siswa pribadi.", landing: "/siswa/dashboard", group: "siswa" },
+];
+
+/**
+ * Menu SISTEM yang hanya untuk Administrator Website (mengelola seluruh sistem),
+ * disembunyikan dari Admin Pengelola Dasar.
+ * Admin Pengelola Dasar = update SELURUH INFORMASI SITUS (semua konten/info), tanpa kelola sistem.
+ */
+export const ADMIN_SYSTEM_HREFS = [
+  "/admin/pengguna",    // manajemen pengguna / hak akses
+  "/admin/pengaturan",  // pengaturan website, keamanan, maintenance mode
+];
+
+/** Menu konten/informasi situs (diizinkan Admin Pengelola Dasar). */
+export const ADMIN_CONTENT_LABEL = "Seluruh informasi situs";
+
+/** @deprecated diganti filter ADMIN_SYSTEM_HREFS; disimpan kompatibilitas. */
+export const ADMIN_PENGELOLA_HREFS = [
+  "/admin", "/admin/profil", "/admin/sambutan", "/admin/berita", "/admin/galeri", "/admin/video", "/admin/album", "/admin/prestasi",
+  "/admin/pengumuman", "/admin/program", "/admin/guru", "/admin/statistik", "/admin/kalender", "/admin/ppdb", "/admin/media-sosial",
+  "/admin/menu", "/admin/homepage", "/admin/seo",
+];
