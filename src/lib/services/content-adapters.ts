@@ -1,0 +1,183 @@
+import { createClient } from "@/lib/supabase/client";
+import { isUuid } from "@/lib/data/news-db";
+import type { CrudAdapter } from "@/components/admin/admin-kit";
+import type { Achievement, Announcement, ContentStatus, SchoolProgram, Teacher } from "@/types";
+
+/**
+ * Adapter CRUD Supabase untuk modul CMS (admin). Dipakai oleh AdminCrud.
+ * Pemetaan camelCase (UI) ↔ snake_case (tabel). Aman dipakai hanya di komponen klien.
+ */
+
+type Row = Record<string, unknown>;
+
+const str = (v: unknown): string => (typeof v === "string" ? v : v == null ? "" : String(v));
+const bool = (v: unknown): boolean => v === true || v === "true";
+const dateOnly = (v: unknown): string => (typeof v === "string" && v ? v.slice(0, 10) : "");
+const statusOf = (v: unknown): ContentStatus =>
+  v === "draft" || v === "scheduled" || v === "archived" || v === "published" ? v : "draft";
+
+const slugify = (s: string): string =>
+  s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 80);
+
+function client() {
+  const sb = createClient();
+  if (!sb) throw new Error("Supabase belum dikonfigurasi. Mode simulasi tidak menggunakan adapter ini.");
+  return sb;
+}
+
+function makeAdapter<T extends { id: string }>(
+  table: string,
+  order: { column: string; ascending?: boolean },
+  fromRow: (row: Row) => T,
+  toRow: (item: T) => Row,
+): CrudAdapter<T> {
+  return {
+    label: "Perubahan langsung tersimpan ke database dan tampil di situs setelah diterbitkan.",
+    async list() {
+      const { data, error } = await client().from(table).select("*").order(order.column, { ascending: order.ascending ?? false });
+      if (error) throw new Error(error.message);
+      return ((data ?? []) as Row[]).map(fromRow);
+    },
+    async save(item) {
+      const sb = client();
+      const row = toRow(item);
+      if (isUuid(item.id)) {
+        const { data, error } = await sb.from(table).update(row).eq("id", item.id).select("*").maybeSingle();
+        if (error) throw new Error(error.message);
+        if (!data) throw new Error("Data tidak ditemukan atau Anda tidak berwenang mengubahnya.");
+        return fromRow(data as Row);
+      }
+      const { data, error } = await sb.from(table).insert(row).select("*").single();
+      if (error) throw new Error(error.message);
+      return fromRow(data as Row);
+    },
+    async remove(id) {
+      if (!isUuid(id)) return;
+      const { error } = await client().from(table).delete().eq("id", id);
+      if (error) throw new Error(error.message);
+    },
+    async setStatus(id, status) {
+      if (!isUuid(id)) return;
+      const { error } = await client().from(table).update({ status }).eq("id", id);
+      if (error) throw new Error(error.message);
+    },
+  };
+}
+
+/* ---------------------------------- Pengumuman --------------------------------- */
+
+const announcementFromRow = (r: Row): Announcement => ({
+  id: str(r.id),
+  title: str(r.title),
+  type: str(r.type) || "Pengumuman Umum",
+  content: str(r.content),
+  priority: bool(r.priority),
+  startsAt: dateOnly(r.starts_at) || undefined,
+  endsAt: dateOnly(r.ends_at) || undefined,
+  publishedAt: str(r.published_at),
+  status: statusOf(r.status),
+  createdAt: str(r.published_at),
+  updatedAt: str(r.published_at),
+});
+
+const announcementToRow = (a: Announcement): Row => ({
+  title: a.title,
+  type: a.type,
+  content: a.content,
+  priority: Boolean(a.priority),
+  starts_at: a.startsAt || null,
+  ends_at: a.endsAt || null,
+  published_at: a.publishedAt || (a.status === "published" ? new Date().toISOString() : null),
+  status: a.status,
+});
+
+export const announcementAdapter = makeAdapter<Announcement>("announcements", { column: "published_at" }, announcementFromRow, announcementToRow);
+
+/* ----------------------------------- Prestasi ---------------------------------- */
+
+const achievementFromRow = (r: Row): Achievement => ({
+  id: str(r.id),
+  slug: str(r.slug),
+  title: str(r.title),
+  category: str(r.category),
+  studentName: str(r.student_name),
+  level: str(r.level),
+  date: dateOnly(r.date),
+  description: str(r.description),
+  photo: str(r.photo_url),
+  academicYear: str(r.academic_year),
+  featured: bool(r.featured),
+  status: statusOf(r.status),
+  createdAt: dateOnly(r.date),
+  updatedAt: dateOnly(r.date),
+});
+
+const achievementToRow = (a: Achievement): Row => ({
+  slug: a.slug || slugify(a.title) || `prestasi-${Date.now().toString(36)}`,
+  title: a.title,
+  category: a.category,
+  student_name: a.studentName,
+  level: a.level,
+  date: a.date || null,
+  description: a.description,
+  photo_url: a.photo || null,
+  academic_year: a.academicYear,
+  featured: Boolean(a.featured),
+  status: a.status,
+});
+
+export const achievementAdapter = makeAdapter<Achievement>("achievements", { column: "date" }, achievementFromRow, achievementToRow);
+
+/* ----------------------------------- Program ----------------------------------- */
+
+const programFromRow = (r: Row): SchoolProgram => ({
+  id: str(r.id),
+  slug: str(r.slug),
+  title: str(r.title),
+  category: str(r.category),
+  summary: str(r.summary),
+  content: str(r.content),
+  icon: str(r.icon) || undefined,
+  schedule: str(r.schedule) || undefined,
+  photo: str(r.photo_url) || undefined,
+  status: statusOf(r.status),
+  createdAt: "",
+  updatedAt: "",
+});
+
+const programToRow = (p: SchoolProgram): Row => ({
+  slug: p.slug || slugify(p.title) || `program-${Date.now().toString(36)}`,
+  title: p.title,
+  category: p.category,
+  summary: p.summary,
+  content: p.content,
+  icon: p.icon || null,
+  schedule: p.schedule || null,
+  photo_url: p.photo || null,
+  status: p.status,
+});
+
+export const programAdapter = makeAdapter<SchoolProgram>("programs", { column: "title", ascending: true }, programFromRow, programToRow);
+
+/* ------------------------------------- Guru ------------------------------------ */
+
+const teacherFromRow = (r: Row): Teacher => ({
+  id: str(r.id),
+  name: str(r.name),
+  role: str(r.role),
+  subject: str(r.subject) || undefined,
+  photo: str(r.photo_url),
+  nip: str(r.nip) || undefined,
+  email: str(r.email) || undefined,
+});
+
+const teacherToRow = (t: Teacher): Row => ({
+  name: t.name,
+  role: t.role,
+  subject: t.subject || null,
+  nip: t.nip || null,
+  email: t.email || null,
+  photo_url: t.photo || null,
+});
+
+export const teacherAdapter = makeAdapter<Teacher>("teachers", { column: "order_idx", ascending: true }, teacherFromRow, teacherToRow);

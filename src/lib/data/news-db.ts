@@ -20,6 +20,9 @@ export interface NewsRow {
   scheduled_at: string | null;
 }
 
+/** Gambar pengganti bila berita belum punya thumbnail (hindari <img> tanpa src). */
+export const DEFAULT_NEWS_THUMBNAIL = "/images/gallery.svg";
+
 export const NEWS_COLUMNS =
   "id,slug,title,category,author_name,published_at,summary,content_html,thumbnail_url,status,tags,academic_year,views,created_at,updated_at,scheduled_at";
 
@@ -49,7 +52,7 @@ export function rowToNews(row: NewsRow): NewsArticle {
     author: row.author_name ?? "",
     summary: row.summary ?? "",
     content: row.content_html ?? "",
-    thumbnail: row.thumbnail_url ?? "",
+    thumbnail: row.thumbnail_url || DEFAULT_NEWS_THUMBNAIL,
     images: [],
     tags: asTags(row.tags),
     relatedIds: [],

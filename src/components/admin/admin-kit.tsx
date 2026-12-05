@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Archive, Copy, Pencil, Plus, Search, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +30,19 @@ export interface FieldDef {
   placeholder?: string;
 }
 
+/**
+ * Penyimpanan nyata (Supabase). Bila ada, AdminCrud memakai ini dan mengabaikan
+ * `storageKey`/`seed` (yang hanya dipakai mode simulasi tanpa Supabase).
+ */
+export interface CrudAdapter<T extends { id: string }> {
+  list: () => Promise<T[]>;
+  save: (item: T) => Promise<T>;
+  remove: (id: string) => Promise<void>;
+  setStatus?: (id: string, status: ContentStatus) => Promise<void>;
+  /** Label sumber data untuk indikator di UI. */
+  label?: string;
+}
+
 export interface CrudConfig<T extends { id: string }> {
   storageKey: string;
   seed: T[];
@@ -40,18 +53,45 @@ export interface CrudConfig<T extends { id: string }> {
   addLabel?: string;
   newItem?: () => T;
   hasStatus?: boolean;
+  adapter?: CrudAdapter<T>;
 }
 
 export function AdminCrud<T extends { id: string } & Record<string, unknown>>({ config }: { config: CrudConfig<T> }) {
+  const adapter = config.adapter;
   const [collection] = useState(() => createMockCollection<T>(config.storageKey, config.seed));
-  const [items, setItems] = useState<T[]>(() => collection.list());
+  const [items, setItems] = useState<T[]>(() => (adapter ? [] : collection.list()));
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<T | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(!!adapter);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const PAGE = 8;
 
-  const refresh = () => setItems(collection.list());
+  useEffect(() => {
+    if (!adapter) return;
+    let alive = true;
+    (async () => {
+      try {
+        const list = await adapter.list();
+        if (alive) setItems(list);
+      } catch (e) {
+        if (alive) setError(e instanceof Error ? e.message : "Gagal memuat data.");
+      } finally {
+        if (alive) setLoading(false);
+      }
+    })();
+    return () => { alive = false; };
+  }, [adapter]);
+
+  const refresh = async () => {
+    if (adapter) {
+      setItems(await adapter.list());
+    } else {
+      setItems(collection.list());
+    }
+  };
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -64,27 +104,101 @@ export function AdminCrud<T extends { id: string } & Record<string, unknown>>({ 
   const pageItems = filtered.slice((Math.min(page, totalPages) - 1) * PAGE, Math.min(page, totalPages) * PAGE);
 
   const openNew = () => {
-    setEditing(config.newItem ? config.newItem() : ({ id: uid("item") } as unknown as T));
+    setEditing(config.newItem ? config.newItem() : ({ id: adapter ? "" : uid("item") } as unknown as T));
     setDialogOpen(true);
   };
   const openEdit = (it: T) => { setEditing({ ...it }); setDialogOpen(true); };
 
-  const save = (item: T) => {
-    if (config.hasStatus === undefined) {}
-    if (items.some((i) => i.id === item.id)) collection.update(item.id, item); else collection.add(item);
-    refresh();
-    setDialogOpen(false);
-    setEditing(null);
+  const save = async (item: T) => {
+    setError(null);
+    try {
+      if (adapter) {
+        setBusy(true);
+        await adapter.save(item);
+      } else if (items.some((i) => i.id === item.id)) {
+        collection.update(item.id, item);
+      } else {
+        collection.add(item);
+      }
+      await refresh();
+      setDialogOpen(false);
+      setEditing(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal menyimpan data.");
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const remove = (id: string) => { collection.remove(id); refresh(); };
-  const duplicate = (it: T) => { collection.add({ ...it, id: uid("item") }); refresh(); };
-  const setStatus = (id: string, status: ContentStatus) => { collection.update(id, { status } as unknown as Partial<T>); refresh(); };
+  const remove = async (id: string) => {
+    if (!confirm("Hapus data ini?")) return;
+    setError(null);
+    try {
+      if (adapter) {
+        setBusy(true);
+        await adapter.remove(id);
+      } else {
+        collection.remove(id);
+      }
+      await refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal menghapus data.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const duplicate = async (it: T) => {
+    setError(null);
+    try {
+      if (adapter) {
+        setBusy(true);
+        await adapter.save({
+          ...it,
+          id: "",
+          [config.titleField]: `${String(it[config.titleField] ?? "")} (salinan)`,
+        } as unknown as T);
+      } else {
+        collection.add({ ...it, id: uid("item") });
+      }
+      await refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal menduplikasi data.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const setStatus = async (id: string, status: ContentStatus) => {
+    setError(null);
+    try {
+      if (adapter) {
+        setBusy(true);
+        if (adapter.setStatus) await adapter.setStatus(id, status);
+        else await adapter.save({ ...(items.find((i) => i.id === id) as T), status } as unknown as T);
+      } else {
+        collection.update(id, { status } as unknown as Partial<T>);
+      }
+      await refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal mengubah status.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const columns = config.columns ?? [{ key: config.titleField, label: "Nama" }];
 
   return (
     <div>
+      {adapter ? (
+        <p className="mb-3 rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-900"><strong>Terhubung Supabase.</strong> {adapter.label ?? "Perubahan langsung tersimpan ke database dan tampil di situs setelah diterbitkan."}</p>
+      ) : (
+        <p className="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900"><strong>Simulasi.</strong> Supabase belum terkonfigurasi; data hanya contoh di perangkat ini.</p>
+      )}
+      {error && <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {busy && <p className="mb-3 text-sm text-muted-foreground">Menyimpan…</p>}
+
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="relative max-w-xs flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -103,7 +217,7 @@ export function AdminCrud<T extends { id: string } & Record<string, unknown>>({ 
             <tr>{columns.map((c) => <th key={c.key as string} className="px-4 py-3 text-left font-semibold text-navy-deep">{c.label}</th>)}<th className="px-4 py-3 text-left font-semibold text-navy-deep">Status</th><th className="px-4 py-3 text-right font-semibold text-navy-deep">Aksi</th></tr>
           </thead>
           <tbody>
-            {pageItems.length === 0 ? <tr><td colSpan={columns.length + 2} className="px-4 py-8 text-center text-muted-foreground">Belum ada data.</td></tr> : pageItems.map((it) => (
+            {loading ? <tr><td colSpan={columns.length + 2} className="px-4 py-8 text-center text-muted-foreground">Memuat…</td></tr> : pageItems.length === 0 ? <tr><td colSpan={columns.length + 2} className="px-4 py-8 text-center text-muted-foreground">Belum ada data.</td></tr> : pageItems.map((it) => (
               <tr key={it.id} className="border-t">
                 {columns.map((c) => <td key={c.key as string} className="px-4 py-3">{c.render ? c.render(it[c.key], it) : <span className="line-clamp-1">{String(it[c.key] ?? "")}</span>}</td>)}
                 <td className="px-4 py-3">{(it.status as ContentStatus) ? <StatusBadge status={(it.status as ContentStatus) ?? "published"} /> : <Badge variant="outline">Aktif</Badge>}</td>
@@ -116,7 +230,7 @@ export function AdminCrud<T extends { id: string } & Record<string, unknown>>({ 
 
       {/* Mobile cards */}
       <div className="grid gap-3 md:hidden">
-        {pageItems.length === 0 ? <div className="rounded-xl border bg-white p-6 text-center text-sm text-muted-foreground">Belum ada data.</div> : pageItems.map((it) => (
+        {loading ? <div className="rounded-xl border bg-white p-6 text-center text-sm text-muted-foreground">Memuat…</div> : pageItems.length === 0 ? <div className="rounded-xl border bg-white p-6 text-center text-sm text-muted-foreground">Belum ada data.</div> : pageItems.map((it) => (
           <div key={it.id} className="rounded-xl border bg-white p-4">
             <div className="flex items-start justify-between gap-2"><p className="font-semibold text-navy-deep">{String(it[config.titleField] ?? "")}</p>{(it.status as ContentStatus) ? <StatusBadge status={(it.status as ContentStatus) ?? "published"} /> : null}</div>
             <div className="mt-3 flex flex-wrap gap-1.5"><RowActions it={it} hasStatus={!!it.status} onEdit={() => openEdit(it)} onDuplicate={() => duplicate(it)} onRemove={() => remove(it.id)} onSetStatus={(s) => setStatus(it.id, s)} /></div>
