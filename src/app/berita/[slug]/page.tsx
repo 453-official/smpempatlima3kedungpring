@@ -3,30 +3,29 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock, User } from "lucide-react";
-import { PUBLISHED_NEWS } from "@/lib/data/news";
+import { getNewsBySlug, getPublishedNews } from "@/lib/data/news-server";
 import { Container, Breadcrumbs } from "@/components/school/common";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { sanitizeHtml } from "@/lib/sanitize";
 
-export function generateStaticParams() {
-  return PUBLISHED_NEWS.map((n) => ({ slug: n.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const article = PUBLISHED_NEWS.find((n) => n.slug === slug);
+  const { article } = await getNewsBySlug(slug);
   if (!article) return { title: "Berita tidak ditemukan" };
   return { title: article.title, description: article.summary };
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const article = PUBLISHED_NEWS.find((n) => n.slug === slug);
+  const { article } = await getNewsBySlug(slug);
   if (!article) notFound();
 
-  const related = PUBLISHED_NEWS.filter((n) => n.id !== article.id && (article.relatedIds.includes(n.id) || n.category === article.category)).slice(0, 3);
-  const fallbackRelated = PUBLISHED_NEWS.filter((n) => n.id !== article.id).slice(0, 3);
+  const { articles: all } = await getPublishedNews();
+  const related = all.filter((n) => n.id !== article.id && (article.relatedIds.includes(n.id) || n.category === article.category)).slice(0, 3);
+  const fallbackRelated = all.filter((n) => n.id !== article.id).slice(0, 3);
   const relatedFinal = related.length ? related : fallbackRelated;
 
   return (

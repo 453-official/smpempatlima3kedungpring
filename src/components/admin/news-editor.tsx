@@ -6,11 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { createMockCollection, uid } from "@/lib/services/mock-store";
+import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { isUuid, newsToRow } from "@/lib/data/news-db";
 import { NEWS_CATEGORIES } from "@/lib/site";
 import { MOCK_NEWS } from "@/lib/data/news";
 import type { ContentStatus, NewsArticle } from "@/types";
 
-const store = createMockCollection<NewsArticle>("admin.berita", MOCK_NEWS);
+const mockStore = createMockCollection<NewsArticle>("admin.berita", MOCK_NEWS);
 
 const EMPTY: NewsArticle = {
   id: "", slug: "", title: "", category: NEWS_CATEGORIES[0], publishedAt: "", author: "", summary: "", content: "",
@@ -22,8 +25,10 @@ export function NewsEditor({ article }: { article?: NewsArticle }) {
   const [f, setF] = useState<NewsArticle>(article ? { ...article } : { ...EMPTY });
   const set = <K extends keyof NewsArticle>(k: K, v: NewsArticle[K]) => setF((x) => ({ ...x, [k]: v }));
   const [saved, setSaved] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const save = (status?: ContentStatus) => {
+  const save = async (status?: ContentStatus) => {
     const next: NewsArticle = {
       ...f,
       status: status ?? f.status,
@@ -33,7 +38,37 @@ export function NewsEditor({ article }: { article?: NewsArticle }) {
       publishedAt: (status ?? f.status) === "published" && !f.publishedAt ? new Date().toISOString() : f.publishedAt,
       updatedAt: new Date().toISOString(),
     };
-    if (store.list().some((n) => n.id === next.id)) store.update(next.id, next); else store.add(next);
+    setError(null);
+    setSaved(null);
+
+    const sb = createClient();
+    if (sb) {
+      setBusy(true);
+      try {
+        const row = newsToRow(next);
+        if (isUuid(f.id)) {
+          const { data, error: err } = await sb.from("news").update(row).eq("id", f.id).select("id").maybeSingle();
+          if (err) throw err;
+          if (!data) throw new Error("Berita tidak ditemukan atau Anda tidak berwenang mengubahnya.");
+          next.id = data.id as string;
+        } else {
+          const { id: _omit, ...insertRow } = row;
+          void _omit;
+          const { data, error: err } = await sb.from("news").insert(insertRow).select("id").single();
+          if (err) throw err;
+          next.id = data.id as string;
+        }
+        setF(next);
+        setSaved(status ?? f.status);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Gagal menyimpan ke Supabase.");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+
+    if (mockStore.list().some((n) => n.id === next.id)) mockStore.update(next.id, next); else mockStore.add(next);
     setSaved(status ?? f.status);
   };
 
@@ -61,13 +96,15 @@ export function NewsEditor({ article }: { article?: NewsArticle }) {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" onClick={() => save("draft")}>Simpan sebagai draft</Button>
-          <Button type="button" onClick={() => save("published")}>Publikasikan</Button>
-          <Button type="button" variant="outline" onClick={() => save("scheduled")}>Jadwalkan</Button>
-          <Button type="button" variant="outline" onClick={() => save("archived")}>Arsipkan</Button>
+          <Button type="button" variant="outline" disabled={busy} onClick={() => save("draft")}>Simpan sebagai draft</Button>
+          <Button type="button" disabled={busy} onClick={() => save("published")}>Publikasikan</Button>
+          <Button type="button" variant="outline" disabled={busy} onClick={() => save("scheduled")}>Jadwalkan</Button>
+          <Button type="button" variant="outline" disabled={busy} onClick={() => save("archived")}>Arsipkan</Button>
           <Button type="button" variant="ghost" onClick={() => router.push("/admin/berita")}>Batal</Button>
         </div>
-        {saved && <p className="text-sm text-emerald-700">Tersimpan (simulasi) sebagai {saved}.</p>}
+        {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        {busy && <p className="text-sm text-muted-foreground">Menyimpan…</p>}
+        {saved && <p className="text-sm text-emerald-700">Tersimpan{isSupabaseConfigured() ? "" : " (simulasi)"} sebagai {saved}.</p>}
       </div>
     </Card>
   );
