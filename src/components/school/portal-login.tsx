@@ -61,13 +61,19 @@ export function PortalLogin() {
         setCanSimulate(true);
         return;
       }
+      const userRole = session.user.role;
+      if (!userRole) {
+        setState("error");
+        setError("Login berhasil, tetapi peran profil tidak terbaca. Minta administrator memeriksa policy RLS tabel profiles.");
+        setCanSimulate(true);
+        return;
+      }
       if (role === "administrator" || role === "admin_pengelola") {
         try { window.localStorage.setItem("smp453.admin.role", session.user.role === "admin_pengelola" ? "admin_pengelola" : "administrator"); } catch {}
       }
-      const userRole = session.user.role;
       setLoginMode("real");
       setState("success");
-      setTimeout(() => router.push(landingForRole(userRole)), 700);
+      setTimeout(() => { window.location.assign(landingForRole(userRole)); }, 700);
       return;
     }
     // Mode simulasi Fase 1 (tanpa kredensial Supabase).

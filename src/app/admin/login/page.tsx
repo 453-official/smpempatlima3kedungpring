@@ -54,7 +54,7 @@ export default function Page() {
       const userRole = session.user.role;
       setLoginMode("real");
       setState("success");
-      setTimeout(() => router.push(landingForRole(userRole)), 700);
+      setTimeout(() => { window.location.assign(landingForRole(userRole)); }, 700);
       return;
     }
     // Mode simulasi Fase 1.
