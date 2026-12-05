@@ -20,6 +20,7 @@ export default function Page() {
   const [state, setState] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const [canSimulate, setCanSimulate] = useState(false);
+  const [loginMode, setLoginMode] = useState<"real" | "simulated">("simulated");
   const configured = isSupabaseConfigured();
 
   const captchaQ = { a: 3, b: 4, answer: 7 }; // simulasi captcha
@@ -51,6 +52,7 @@ export default function Page() {
       }
       try { window.localStorage.setItem("smp453.admin.role", session.user.role ?? role); } catch {}
       const userRole = session.user.role;
+      setLoginMode("real");
       setState("success");
       setTimeout(() => router.push(landingForRole(userRole)), 700);
       return;
@@ -59,6 +61,7 @@ export default function Page() {
     await new Promise((r) => setTimeout(r, 1000));
     if (account.trim().toLowerCase() === "salah") { setState("error"); setError("Kredensial salah: ID/Username/Email atau kata sandi tidak cocok."); return; }
     try { window.localStorage.setItem("smp453.admin.role", role); } catch {}
+    setLoginMode("simulated");
     setState("success");
     setTimeout(() => router.push("/admin"), 700);
   };
@@ -82,7 +85,7 @@ export default function Page() {
           )}
 
           {state === "success" ? (
-            <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center"><CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" aria-hidden /><p className="mt-2 font-bold text-emerald-900">Login berhasil (simulasi)</p><p className="mt-1 text-sm text-emerald-800">Mengarahkan ke dashboard…</p></div>
+            <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center"><CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" aria-hidden /><p className="mt-2 font-bold text-emerald-900">{loginMode === "real" ? "Login berhasil" : "Login berhasil (simulasi)"}</p><p className="mt-1 text-sm text-emerald-800">Mengarahkan ke dashboard…</p></div>
           ) : (
             <form onSubmit={onSubmit} noValidate className="grid gap-4">
               <label className="grid gap-1.5 text-sm">
@@ -109,7 +112,7 @@ export default function Page() {
 
               {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
               {configured && canSimulate && (
-                <button type="button" onClick={() => { setError(null); setCanSimulate(false); try { window.localStorage.setItem("smp453.admin.role", role); } catch {} setState("success"); setTimeout(() => router.push("/admin"), 700); }} className="text-xs font-semibold text-royal underline">
+                <button type="button" onClick={() => { setError(null); setCanSimulate(false); try { window.localStorage.setItem("smp453.admin.role", role); } catch {} setLoginMode("simulated"); setState("success"); setTimeout(() => router.push("/admin"), 700); }} className="text-xs font-semibold text-royal underline">
                   Lanjutkan mode simulasi UI (tanpa backend)
                 </button>
               )}

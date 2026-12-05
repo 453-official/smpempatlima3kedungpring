@@ -29,6 +29,7 @@ export function PortalLogin() {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [error, setError] = useState<string | null>(null);
   const [canSimulate, setCanSimulate] = useState(false);
+  const [loginMode, setLoginMode] = useState<"real" | "simulated">("simulated");
   const configured = isSupabaseConfigured();
 
   const validate = () => {
@@ -64,12 +65,14 @@ export function PortalLogin() {
         try { window.localStorage.setItem("smp453.admin.role", session.user.role === "admin_pengelola" ? "admin_pengelola" : "administrator"); } catch {}
       }
       const userRole = session.user.role;
+      setLoginMode("real");
       setState("success");
       setTimeout(() => router.push(landingForRole(userRole)), 700);
       return;
     }
     // Mode simulasi Fase 1 (tanpa kredensial Supabase).
     await new Promise((r) => setTimeout(r, 900));
+    setLoginMode("simulated");
     setState("success");
     const landing = USER_ROLES.find((r) => r.id === role)?.landing ?? "/siswa/dashboard";
     try { window.localStorage.setItem("smp453.admin.role", role === "admin_pengelola" ? "admin_pengelola" : "administrator"); } catch {}
@@ -137,8 +140,8 @@ export function PortalLogin() {
             {state === "success" ? (
               <div role="status" className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center">
                 <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" aria-hidden />
-                <p className="mt-2 font-bold text-emerald-900">Simulasi masuk berhasil</p>
-                <p className="mt-1 text-sm text-emerald-800">Mengarahkan sesuai peran… (simulasi Fase 1)</p>
+                <p className="mt-2 font-bold text-emerald-900">{loginMode === "real" ? "Masuk berhasil" : "Simulasi masuk berhasil"}</p>
+                <p className="mt-1 text-sm text-emerald-800">{loginMode === "real" ? "Mengarahkan ke halaman Anda…" : "Mengarahkan sesuai peran… (simulasi Fase 1)"}</p>
               </div>
             ) : (
               <form onSubmit={onSubmit} noValidate className="mt-5 grid gap-4">
@@ -178,7 +181,7 @@ export function PortalLogin() {
 
                 {state === "error" && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error ?? "Masuk gagal. Periksa email & kata sandi."}</p>}
                 {configured && canSimulate && (
-                  <button type="button" onClick={() => { setError(null); setCanSimulate(false); const landing = USER_ROLES.find((r) => r.id === role)?.landing ?? "/siswa/dashboard"; setState("success"); setTimeout(() => router.push(landing), 700); }} className="text-xs font-semibold text-royal underline">
+                  <button type="button" onClick={() => { setError(null); setCanSimulate(false); const landing = USER_ROLES.find((r) => r.id === role)?.landing ?? "/siswa/dashboard"; setLoginMode("simulated"); setState("success"); setTimeout(() => router.push(landing), 700); }} className="text-xs font-semibold text-royal underline">
                     Lanjutkan mode simulasi UI (tanpa backend)
                   </button>
                 )}
