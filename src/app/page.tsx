@@ -5,8 +5,9 @@ import {
   MapPin, Megaphone, MessageCircle, ShieldCheck, Sparkles, Star, Trophy, Users, Building2, Award, Flame,
 } from "lucide-react";
 import { SITE } from "@/lib/site";
-import { PUBLISHED_NEWS } from "@/lib/data/news";
-import { MOCK_ACHIEVEMENTS, MOCK_ANNOUNCEMENTS, MOCK_EVENTS, MOCK_PHOTOS, MOCK_PROGRAMS, MOCK_SOCIAL_POSTS, MOCK_STATS } from "@/lib/data/content";
+import { getPublishedNews } from "@/lib/data/news-server";
+import { getPublishedAchievements, getPublishedAnnouncements } from "@/lib/data/content-server";
+import { MOCK_EVENTS, MOCK_PHOTOS, MOCK_PROGRAMS, MOCK_SOCIAL_POSTS } from "@/lib/data/content";
 import { Container, SectionHeading, SimulatedBadge } from "@/components/school/common";
 import { AnimatedCounter } from "@/components/school/animated-counter";
 import { BarChart, DonutChart } from "@/components/school/charts";
@@ -19,12 +20,19 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
-export default function HomePage() {
-  const latestNews = PUBLISHED_NEWS.slice(0, 3);
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const [{ articles: newsItems }, { items: achievementItems, source: achievementSource }, { items: announcementItems, source: announcementSource }] = await Promise.all([
+    getPublishedNews(),
+    getPublishedAchievements(),
+    getPublishedAnnouncements(),
+  ]);
+  const latestNews = newsItems.slice(0, 3);
   const latestPhotos = [...MOCK_PHOTOS].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 8);
   const featuredPrograms = MOCK_PROGRAMS.slice(0, 6);
-  const achievements = MOCK_ACHIEVEMENTS.filter((a) => a.status === "published").slice(0, 3);
-  const announcements = MOCK_ANNOUNCEMENTS.filter((a) => a.status === "published").sort((a, b) => Number(b.priority) - Number(a.priority)).slice(0, 4);
+  const achievements = achievementItems.filter((a) => a.status === "published").slice(0, 3);
+  const announcements = announcementItems.filter((a) => a.status === "published").sort((a, b) => Number(b.priority) - Number(a.priority)).slice(0, 4);
   const socialPosts = MOCK_SOCIAL_POSTS.slice(0, 6);
   const events = [...MOCK_EVENTS].sort((a, b) => (a.date < b.date ? -1 : 1)).slice(0, 5);
 
@@ -213,7 +221,6 @@ export default function HomePage() {
             </Card>
           </div>
 
-          {MOCK_STATS.length === 0 && null}
           <div className="mt-6 text-center"><Button asChild variant="outline"><Link href="/profil/fasilitas">Lihat data fasilitas</Link></Button></div>
         </Container>
       </section>
@@ -253,7 +260,7 @@ export default function HomePage() {
       <section className="py-16 sm:py-20">
         <Container>
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-            <SectionHeading kicker="Berita & Artikel" title="Berita Terbaru" description="Konten contoh pengembangan; berita resmi dikelola melalui dashboard." />
+            <SectionHeading kicker="Berita & Artikel" title="Berita Terbaru" description="Berita dan informasi kegiatan sekolah yang dikelola melalui dashboard." />
             <Button asChild variant="outline"><Link href="/berita">Semua Berita <ArrowRight className="h-4 w-4" /></Link></Button>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
@@ -297,7 +304,7 @@ export default function HomePage() {
       {/* ================= PRESTASI ================= */}
       <section className="py-16 sm:py-20">
         <Container>
-          <SectionHeading kicker="Prestasi" title="Prestasi Siswa" description="Media publikasi prestasi akademik & nonakademik. Konten contoh; prestasi resmi dikelola administrator." align="center" className="mb-10" />
+          <SectionHeading kicker="Prestasi" title="Prestasi Siswa" description="Publikasi prestasi akademik & nonakademik sekolah." align="center" className="mb-10" />
           {achievements.length === 0 ? (
             <p className="text-center text-muted-foreground">Belum ada prestasi dipublikasikan.</p>
           ) : (
