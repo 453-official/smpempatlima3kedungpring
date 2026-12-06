@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SITE } from "@/lib/site";
+import { getNavigation, getSchoolProfile, getSeoSettings } from "@/lib/data/site-server";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -17,44 +18,50 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE.url),
+const DEFAULT_KEYWORDS = [
+  "SMP Empat Lima 3 Kedungpring",
+  "SMP Kedungpring",
+  "PPDB SMP Empat Lima 3 Kedungpring",
+  "Sekolah Lamongan",
+  "Yayasan Al-Ma'arif Nurul Huda Majenang",
+];
+
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getSeoSettings().catch(() => null);
+  return {
+  metadataBase: new URL(seo?.canonical || SITE.url),
   title: {
-    default: `${SITE.name} — Website Resmi Sekolah`,
+    default: seo?.title || `${SITE.name} — Website Resmi Sekolah`,
     template: `%s | ${SITE.shortName}`,
   },
-  description: SITE.description,
-  keywords: [
-    "SMP Empat Lima 3 Kedungpring",
-    "SMP Negeri 45 Lamongan",
-    "SMP Kedungpring",
-    "PPDB SMP Empat Lima 3 Kedungpring",
-    "Sekolah Lamongan",
-    "Yayasan Al-Ma'arif Nurul Huda Majenang",
-  ],
+  description: seo?.description || SITE.description,
+  keywords: seo?.keywords ? seo.keywords.split(",").map((k) => k.trim()).filter(Boolean) : DEFAULT_KEYWORDS,
   openGraph: {
     type: "website",
     siteName: SITE.name,
-    title: `${SITE.name} — Website Resmi Sekolah`,
-    description: SITE.description,
+    title: seo?.title || `${SITE.name} — Website Resmi Sekolah`,
+    description: seo?.description || SITE.description,
     locale: "id_ID",
+    ...(seo?.ogImage ? { images: [{ url: seo.ogImage }] } : {}),
   },
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
-};
+  };
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [{ items: nav }, { profile }] = await Promise.all([getNavigation(), getSchoolProfile()]);
   return (
     <html lang="id" className={`${inter.variable} ${jakarta.variable} h-full antialiased`}>
       <body className="min-h-screen flex flex-col bg-background text-foreground">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-navy-deep focus:shadow-lg">
           Lewati ke konten utama
         </a>
-        <SiteHeader />
+        <SiteHeader nav={nav} />
         <main id="main" className="flex-1">
           {children}
         </main>
-        <SiteFooter />
+        <SiteFooter nav={nav} contact={{ whatsapp: profile.whatsapp, email: profile.email, phone: profile.phone }} />
       </body>
     </html>
   );

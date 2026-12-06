@@ -14,6 +14,7 @@ export function ContactForm() {
   const [form, setForm] = useState<ContactMessage>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [state, setState] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [simulated, setSimulated] = useState(false);
 
   const set = (k: keyof ContactMessage, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -34,7 +35,9 @@ export function ContactForm() {
     try {
       const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
       if (!res.ok) throw new Error("gagal");
-      setState("success"); // backend menyimpan bila Supabase dikonfigurasi; jika tidak, simulasi
+      const data = await res.json().catch(() => ({}));
+      setSimulated(Boolean(data?.simulated));
+      setState("success");
     } catch { setState("error"); }
   };
 
@@ -42,8 +45,8 @@ export function ContactForm() {
     return (
       <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-center">
         <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" aria-hidden />
-        <h3 className="mt-3 text-lg font-bold text-emerald-900">Pesan terkirim (simulasi)</h3>
-        <p className="mt-2 text-sm text-emerald-800">Simulasi frontend. Pengiriman pesan ke server akan aktif pada Fase 2. Data tidak disimpan.</p>
+        <h3 className="mt-3 text-lg font-bold text-emerald-900">{simulated ? "Pesan terkirim (simulasi)" : "Pesan terkirim"}</h3>
+        <p className="mt-2 text-sm text-emerald-800">{simulated ? "Backend belum terkonfigurasi; pesan belum disimpan. Coba lagi setelah administrator menyelesaikan pengaturan." : "Terima kasih. Pesan Anda telah tersimpan dan akan dibaca administrator sekolah."}</p>
         <Button className="mt-5" variant="outline" onClick={() => { setForm(EMPTY); setState("idle"); }}>Kirim pesan lain</Button>
       </div>
     );
@@ -51,7 +54,6 @@ export function ContactForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-4">
-      <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><strong>Simulasi frontend.</strong> Pesan tidak dikirim ke server pada tahap ini.</div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5"><Label htmlFor="c-name">Nama *</Label><Input id="c-name" value={form.name} onChange={(e) => set("name", e.target.value)} aria-invalid={!!errors.name} />{errors.name && <p className="text-xs text-red-600" role="alert">{errors.name}</p>}</div>
         <div className="grid gap-1.5"><Label htmlFor="c-email">Email *</Label><Input id="c-email" type="email" value={form.email} onChange={(e) => set("email", e.target.value)} aria-invalid={!!errors.email} />{errors.email && <p className="text-xs text-red-600" role="alert">{errors.email}</p>}</div>

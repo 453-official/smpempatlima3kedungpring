@@ -7,8 +7,10 @@ import { usePathname } from "next/navigation";
 import { MapPin, Mail, Phone, MessageCircle, Music2 } from "lucide-react";
 import { Facebook, Instagram, Youtube } from "@/components/school/brand-icons";
 import { NAV_ITEMS, SITE } from "@/lib/site";
+import type { NavItem } from "@/types";
 
-export function SiteFooter() {
+export function SiteFooter({ nav, contact }: { nav?: NavItem[]; contact?: { whatsapp: string; email: string; phone: string } } = {}) {
+  const items = nav && nav.length ? nav : (NAV_ITEMS as NavItem[]);
   const pathname = usePathname();
   const hidden = pathname?.startsWith("/admin") || pathname?.startsWith("/login") || pathname?.startsWith("/siswa") || pathname?.startsWith("/wali-kelas") || pathname?.startsWith("/kepala-sekolah") || pathname?.startsWith("/guru");
   const [year, setYear] = useState<number | null>(null);
@@ -52,7 +54,7 @@ export function SiteFooter() {
         <nav aria-label="Navigasi footer">
           <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-white">Navigasi</h2>
           <ul className="grid gap-2 text-sm">
-            {[...NAV_ITEMS.slice(0, 8), { label: "Media Sosial", href: "/media-sosial" }].map((item) => (
+            {[...items.slice(0, 8), ...(items.some((i) => i.href === "/media-sosial") ? [] : [{ label: "Media Sosial", href: "/media-sosial" }])].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="transition-colors hover:text-white">{item.label}</Link>
               </li>
@@ -70,15 +72,15 @@ export function SiteFooter() {
             </li>
             <li className="flex items-start gap-2.5">
               <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-cyan-soft" aria-hidden />
-              <span>WhatsApp: {SITE.contact.whatsapp ?? <span className="italic text-slate-500">[nomor resmi diisi administrator]</span>}</span>
+              <span>WhatsApp: {contact?.whatsapp || SITE.contact.whatsapp || (<span className="italic text-slate-500">[nomor resmi diisi administrator]</span>)}</span>
             </li>
             <li className="flex items-start gap-2.5">
               <Phone className="mt-0.5 h-4 w-4 shrink-0 text-cyan-soft" aria-hidden />
-              <span>Telepon: {SITE.contact.phone ?? <span className="italic text-slate-500">[nomor resmi diisi administrator]</span>}</span>
+              <span>Telepon: {contact?.phone || SITE.contact.phone || (<span className="italic text-slate-500">[nomor resmi diisi administrator]</span>)}</span>
             </li>
             <li className="flex items-start gap-2.5">
               <Mail className="mt-0.5 h-4 w-4 shrink-0 text-cyan-soft" aria-hidden />
-              <span>Email: {SITE.contact.email ?? <span className="italic text-slate-500">[email resmi diisi administrator]</span>}</span>
+              <span>Email: {contact?.email || SITE.contact.email || (<span className="italic text-slate-500">[email resmi diisi administrator]</span>)}</span>
             </li>
           </ul>
           <div className="mt-5 flex items-center gap-3" aria-label="Media sosial">

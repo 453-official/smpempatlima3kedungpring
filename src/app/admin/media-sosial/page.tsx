@@ -1,29 +1,76 @@
 "use client";
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import { AdminPageHeader } from "@/components/admin/admin-kit";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { SocialAccountRow, SocialStatusBadge, SOCIAL_STATUS_LABELS } from "@/components/school/social";
-import { SimulatedBadge } from "@/components/school/common";
 import { MOCK_SOCIAL_ACCOUNTS, MOCK_SOCIAL_POSTS } from "@/lib/data/content";
+import { listRows, saveRows } from "@/lib/services/settings-store";
 import type { SocialConnectionStatus, SocialPlatformInfo } from "@/types";
 
 const STATUSES = Object.keys(SOCIAL_STATUS_LABELS) as SocialConnectionStatus[];
 
 export default function Page() {
   const [accounts, setAccounts] = useState<SocialPlatformInfo[]>(MOCK_SOCIAL_ACCOUNTS);
+  const [existingIds, setExistingIds] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    listRows<Record<string, unknown>>("social_accounts", { column: "order_idx" }).then((rows) => {
+      if (rows.length) {
+        setExistingIds(rows.map((r) => String(r.id)));
+        setAccounts(rows.map((r) => ({
+          id: String(r.id),
+          platform: (String(r.platform) as SocialPlatformInfo["platform"]) || "lainnya",
+          label: String(r.label ?? ""),
+          url: r.url ? String(r.url) : null,
+          username: r.username ? String(r.username) : null,
+          enabled: r.enabled !== false,
+          order: Number(r.order_idx ?? 0),
+          showFeed: r.show_feed !== false,
+          connectionStatus: (String(r.connection_status) as SocialConnectionStatus) || "belum_dikonfigurasi",
+        })).sort((a, b) => a.order - b.order));
+      }
+    }).finally(() => setLoading(false));
+  }, []);
+
   const update = (id: string, patch: Partial<SocialPlatformInfo>) => setAccounts((a) => a.map((x) => (x.id === id ? { ...x, ...patch } : x)));
   const move = (id: string, dir: -1 | 1) => {
     const list = [...accounts].sort((a, b) => a.order - b.order); const i = list.findIndex((x) => x.id === id); const j = i + dir;
     if (j < 0 || j >= list.length) return; const order = list[i].order; update(list[i].id, { order: list[j].order }); update(list[j].id, { order });
-    setAccounts((a) => [...a].sort((x, y) => x.order - y.order));
   };
 
-  return (<><AdminPageHeader title="Media sosial" description="Pengaturan akun, status koneksi, urutan, konten, & sinkronisasi." action={<SimulatedBadge label="Simulasi Fase 1" />} />
-    <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Koneksi aktual, token, & OAuth dikerjakan Fase 2. Status di bawah simulasi. Akun resmi belum dikonfirmasi.</div>
+  const save = async () => {
+    setBusy(true); setSaved(false); setError(null);
+    try {
+      const sorted = [...accounts].sort((a, b) => a.order - b.order);
+      const payload = sorted.map((a, idx) => ({
+        id: a.id,
+        platform: a.platform,
+        label: a.label,
+        url: a.url || null,
+        username: a.username || null,
+        enabled: a.enabled,
+        order_idx: idx + 1,
+        show_feed: a.showFeed,
+        connection_status: a.connectionStatus,
+      }));
+      await saveRows("social_accounts", payload as unknown as Record<string, unknown>[], existingIds);
+      setSaved(true);
+    } catch (err) { setError(err instanceof Error ? err.message : "Gagal menyimpan."); }
+    finally { setBusy(false); }
+  };
+
+  return (<><AdminPageHeader title="Media sosial" description="Pengaturan akun resmi, status koneksi, urutan, dan tampil feed. Tersimpan ke Supabase." />
+    {error && <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+    <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Koneksi API/OAuth aktual memerlukan kredensial resmi tiap platform dan belum dikonfigurasi. Sinkronisasi feed otomatis belum aktif; postingan contoh pada pratinjau ditandai simulasi.</div>
     <Card className="mb-6 border bg-white p-5">
       <h2 className="mb-4 font-bold text-navy-deep">Akun Media Sosial</h2>
-      <div className="grid gap-3">
+      {loading ? <p className="text-sm text-muted-foreground">Memuat…</p> : <div className="grid gap-3">
         {[...accounts].sort((a, b) => a.order - b.order).map((acc) => (
           <div key={acc.id} className="rounded-xl border p-3">
             <SocialAccountRow account={acc} onToggle={(id, enabled) => update(id, { enabled })} onChange={update} />
@@ -38,17 +85,16 @@ export default function Page() {
             </div>
           </div>
         ))}
-      </div>
+      </div>}
+      <div className="mt-4 flex items-center gap-3"><Button onClick={save} disabled={busy || loading}>{busy ? "Menyimpan…" : "Simpan akun"}</Button>{saved && <span className="text-sm text-emerald-700">Tersimpan ke Supabase.</span>}</div>
     </Card>
 
-    {/* Sinkronisasi */}
     <Card className="mb-6 border bg-white p-5">
       <h2 className="mb-3 font-bold text-navy-deep">Sinkronisasi Konten</h2>
-      <p className="text-sm text-muted-foreground">Arsitektur siap mengambil postingan terbaru via API resmi / embed resmi, update terjadwal, thumbnail, caption, tanggal, tautan asli. Tanpa scraping. Pada Fase 1 konten simulasi.</p>
-      <Button className="mt-3" variant="outline" disabled title="Aktif pada Fase 2">Sinkronkan sekarang (Fase 2)</Button>
+      <p className="text-sm text-muted-foreground">Arsitektur siap mengambil postingan terbaru via API resmi / embed resmi setelah token platform dikonfigurasi administrator. Tanpa scraping. Saat ini feed publik membaca tabel postingan di database.</p>
+      <Button className="mt-3" variant="outline" disabled title="Memerlukan kredensial platform resmi">Sinkronkan sekarang (menunggu kredensial)</Button>
     </Card>
 
-    {/* Feed preview */}
     <Card className="border bg-white p-5">
       <h2 className="mb-3 font-bold text-navy-deep">Pratinjau Feed ({MOCK_SOCIAL_POSTS.length} konten simulasi)</h2>
       <ul className="grid gap-2 text-sm">{MOCK_SOCIAL_POSTS.map((p) => <li key={p.id} className="flex items-center gap-2 border-b py-2 last:border-0"><span className="font-medium capitalize">{p.platform}</span><span className="line-clamp-1 text-muted-foreground">{p.caption}</span><span className="ml-auto shrink-0"><SocialStatusBadge status="belum_dikonfigurasi" /></span></li>)}</ul>

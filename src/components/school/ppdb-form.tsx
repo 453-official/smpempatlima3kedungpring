@@ -17,6 +17,7 @@ export function PpdbForm() {
   const [form, setForm] = useState<PpdbSubmission>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [state, setState] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [simulated, setSimulated] = useState(false);
 
   const set = <K extends keyof PpdbSubmission>(k: K, v: PpdbSubmission[K]) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -42,7 +43,9 @@ export function PpdbForm() {
     try {
       const res = await fetch("/api/ppdb", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
       if (!res.ok) throw new Error("gagal");
-      setState("success"); // backend menyimpan bila Supabase dikonfigurasi; jika tidak, simulasi
+      const data = await res.json().catch(() => ({}));
+      setSimulated(Boolean(data?.simulated));
+      setState("success");
     } catch { setState("error"); }
   };
 
@@ -50,10 +53,11 @@ export function PpdbForm() {
     return (
       <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-center">
         <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" aria-hidden />
-        <h3 className="mt-3 text-lg font-bold text-emerald-900">Simulasi pengiriman berhasil</h3>
+        <h3 className="mt-3 text-lg font-bold text-emerald-900">{simulated ? "Pengiriman tercatat (simulasi)" : "Pendaftaran terkirim"}</h3>
         <p className="mt-2 text-sm text-emerald-800">
-          Ini adalah simulasi frontend. Pada Fase 2, data akan dikirim ke backend PPDB dan nomor pendaftaran akan diterbitkan.
-          Kami tidak menyimpan data apa pun di server pada tahap ini.
+          {simulated
+            ? "Backend belum terkonfigurasi; data belum tersimpan. Silakan hubungi sekolah melalui kontak resmi."
+            : "Terima kasih. Data pendaftaran Anda telah tersimpan dan akan diverifikasi oleh panitia PPDB sekolah."}
         </p>
         <Button className="mt-5" variant="outline" onClick={() => { setForm(EMPTY); setState("idle"); }}>Isi lagi</Button>
       </div>
@@ -62,9 +66,6 @@ export function PpdbForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-5">
-      <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-        <strong>Simulasi frontend.</strong> Formulir ini untuk pengujian UI; data tidak dikirim ke server. Integrasi backend PPDB menunggu Fase 2.
-      </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Nama Lengkap *" error={errors.fullName} id="fullName"><Input id="fullName" value={form.fullName} onChange={(e) => set("fullName", e.target.value)} aria-invalid={!!errors.fullName} placeholder="Nama lengkap calon siswa" /></Field>

@@ -14,7 +14,7 @@ import { ADMIN_SYSTEM_HREFS } from "@/types/roles";
 import { useEffect, useState } from "react";
 import { SyncCenter } from "@/components/admin/sync-center";
 
-const STATS = [
+const MOCK_STATS = [
   { label: "Berita terbit", value: PUBLISHED_NEWS.length, icon: Newspaper, href: "/admin/berita" },
   { label: "Total berita", value: MOCK_NEWS.length, icon: FileText, href: "/admin/berita" },
   { label: "Foto galeri", value: MOCK_PHOTOS.length, icon: Image, href: "/admin/galeri" },
@@ -27,6 +27,30 @@ const STATS = [
 
 export default function AdminDashboard() {
   const [role, setRole] = useState("administrator");
+  const [stats, setStats] = useState(MOCK_STATS);
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { createClient } = await import("@/lib/supabase/client");
+        const sb = createClient();
+        if (!sb) return;
+        const tables = ["news", "news", "gallery_photos", "gallery_videos", "achievements", "announcements", "programs", "teachers"] as const;
+        const results = await Promise.all([
+          sb.from("news").select("*", { count: "exact", head: true }).eq("status", "published"),
+          ...tables.slice(1).map((t) => sb.from(t).select("*", { count: "exact", head: true })),
+        ]);
+        if (cancelled) return;
+        const counts = results.map((r) => (r as { count?: number | null }).count ?? 0);
+        if (counts.every((c) => typeof c === "number")) {
+          setStats(MOCK_STATS.map((s, i) => ({ ...s, value: counts[i] })));
+          setLive(true);
+        }
+      } catch { /* fallback mock */ }
+    })();
+    return () => { cancelled = true; };
+  }, []);
   useEffect(() => { try { setRole(window.localStorage.getItem("smp453.admin.role") ?? "administrator"); } catch {} }, []);
   const restricted = role === "admin_pengelola";
   const menus = restricted ? ADMIN_NAV.filter((m) => !ADMIN_SYSTEM_HREFS.includes(m.href)) : ADMIN_NAV;
@@ -35,11 +59,11 @@ export default function AdminDashboard() {
 
   return (
     <>
-      <AdminPageHeader title="Dashboard utama" description="Ringkasan konten & aktivitas. Data pada halaman ini contoh/simulasi." />
-      <div className="mb-4"><SimulatedBadge label="Simulasi dashboard — belum terhubung backend" /></div>
+      <AdminPageHeader title="Dashboard utama" description={live ? "Ringkasan konten dari Supabase (angka diperbarui langsung dari basis data)." : "Ringkasan konten & aktivitas. Data pada halaman ini contoh/simulasi."} />
+      {!live && <div className="mb-4"><SimulatedBadge label="Simulasi dashboard — belum terhubung backend" /></div>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {STATS.map((s) => (
+        {stats.map((s) => (
           <Card key={s.label} className="border bg-white p-5">
             <div className="flex items-center justify-between"><span className="grid h-10 w-10 place-items-center rounded-xl bg-royal/10 text-royal"><s.icon className="h-5 w-5" aria-hidden /></span><ArrowRight className="h-4 w-4 text-muted-foreground" aria-hidden /></div>
             <p className="mt-3 text-2xl font-bold text-navy-deep">{s.value}</p><p className="text-sm text-muted-foreground">{s.label}</p>

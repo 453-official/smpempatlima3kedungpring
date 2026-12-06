@@ -6,8 +6,8 @@ import {
 } from "lucide-react";
 import { SITE } from "@/lib/site";
 import { getPublishedNews } from "@/lib/data/news-server";
-import { getPublishedAchievements, getPublishedAnnouncements } from "@/lib/data/content-server";
-import { MOCK_EVENTS, MOCK_PHOTOS, MOCK_PROGRAMS, MOCK_SOCIAL_POSTS } from "@/lib/data/content";
+import { getCalendarEvents, getPublishedAchievements, getPublishedAnnouncements, getPublishedGallery } from "@/lib/data/content-server";
+import { getHomepageSettings, getPublishedPrograms, getSchoolProfile, getSocialData } from "@/lib/data/site-server";
 import { Container, SectionHeading, SimulatedBadge } from "@/components/school/common";
 import { AnimatedCounter } from "@/components/school/animated-counter";
 import { BarChart, DonutChart } from "@/components/school/charts";
@@ -23,25 +23,35 @@ import { Badge } from "@/components/ui/badge";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [{ articles: newsItems }, { items: achievementItems, source: achievementSource }, { items: announcementItems, source: announcementSource }] = await Promise.all([
+  const [{ articles: newsItems }, { items: achievementItems, source: achievementSource }, { items: announcementItems, source: announcementSource }, gallery, programData, socialData, calendarData, homepageData, profileData] = await Promise.all([
     getPublishedNews(),
     getPublishedAchievements(),
     getPublishedAnnouncements(),
+    getPublishedGallery(),
+    getPublishedPrograms(),
+    getSocialData(),
+    getCalendarEvents(),
+    getHomepageSettings(),
+    getSchoolProfile(),
   ]);
+  const hero = homepageData.settings;
+  const schoolName = profileData.profile.name;
+  const schoolTagline = profileData.profile.tagline;
+  const show = (key: string) => hero.sections[key] !== false;
   const latestNews = newsItems.slice(0, 3);
-  const latestPhotos = [...MOCK_PHOTOS].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 8);
-  const featuredPrograms = MOCK_PROGRAMS.slice(0, 6);
+  const latestPhotos = [...gallery.photos].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, 8);
+  const featuredPrograms = programData.items.slice(0, 6);
   const achievements = achievementItems.filter((a) => a.status === "published").slice(0, 3);
   const announcements = announcementItems.filter((a) => a.status === "published").sort((a, b) => Number(b.priority) - Number(a.priority)).slice(0, 4);
-  const socialPosts = MOCK_SOCIAL_POSTS.slice(0, 6);
-  const events = [...MOCK_EVENTS].sort((a, b) => (a.date < b.date ? -1 : 1)).slice(0, 5);
+  const socialPosts = socialData.posts.slice(0, 6);
+  const events = [...calendarData.items].sort((a, b) => (a.date < b.date ? -1 : 1)).slice(0, 5);
 
   return (
     <>
       {/* ================= HERO ================= */}
       <section className="relative overflow-hidden bg-navy-deep text-white">
         <div className="absolute inset-0">
-          <Image src="/images/foto-sekolah-hero.jpg" alt="Foto utama sekolah" fill priority sizes="100vw" className="object-cover opacity-25" />
+          <Image src={hero.heroImage || "/images/foto-sekolah-hero.jpg"} alt="Foto utama sekolah" fill priority sizes="100vw" className="object-cover opacity-25" />
           <div className="absolute inset-0 bg-gradient-to-r from-navy-deep via-navy-deep/85 to-navy-deep/40" />
           <div className="absolute inset-0 bg-gradient-to-t from-navy-deep via-transparent to-navy-deep/50" />
           <div aria-hidden className="absolute inset-0 grid-pattern opacity-30" />
@@ -52,19 +62,19 @@ export default async function HomePage() {
               <Sparkles className="mr-1 h-3.5 w-3.5" aria-hidden /> Website Resmi Sekolah
             </Badge>
             <h1 className="text-balance text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-              {SITE.name}
+              {hero.heroTitle || schoolName}
             </h1>
-            <p className="mt-4 max-w-xl text-lg text-slate-200 sm:text-xl">{SITE.tagline}</p>
+            <p className="mt-4 max-w-xl text-lg text-slate-200 sm:text-xl">{hero.heroSubtitle || schoolTagline}</p>
             <p className="mt-4 max-w-xl text-base text-slate-300">
               Sekolah Menengah Pertama di Kedungpring, Majenang, Lamongan, Jawa Timur — mengedepankan nilai religius,
               pendidikan karakter, prestasi akademik & nonakademik, kreativitas, kedisiplinan, dan hidup sehat.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="bg-orange-soft font-bold text-navy-deep hover:bg-orange-soft/90">
-                <Link href="/ppdb">Daftar PPDB <ArrowRight className="h-4 w-4" /></Link>
+                <Link href={hero.ctaPrimaryHref || "/ppdb"}>{hero.ctaPrimaryLabel || "Daftar PPDB"} <ArrowRight className="h-4 w-4" /></Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="border-white/30 bg-white/5 text-white hover:bg-white/10 hover:text-white">
-                <Link href="/profil">Profil Sekolah</Link>
+                <Link href={hero.ctaSecondaryHref || "/profil"}>{hero.ctaSecondaryLabel || "Profil Sekolah"}</Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="border-white/30 bg-white/5 text-white hover:bg-white/10 hover:text-white">
                 <Link href="/kontak">Hubungi Kami</Link>
@@ -163,6 +173,7 @@ export default async function HomePage() {
       </section>
 
       {/* ================= STATISTIK & INFOGRAFIS ================= */}
+      {show("showStats") && (<>
       <section className="py-16 sm:py-20">
         <Container>
           <SectionHeading
@@ -225,6 +236,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      </>)}
       {/* ================= RAPOR PENDIDIKAN 2025 (DATA RESMI KOSP) ================= */}
       <section className="bg-cream py-16 sm:py-20">
         <Container className="max-w-4xl">
@@ -239,6 +251,7 @@ export default async function HomePage() {
       </section>
 
       {/* ================= PROGRAM UNGGULAN ================= */}
+      {show("showPrograms") && (<>
       <section className="bg-navy-deep py-16 text-white sm:py-20">
         <Container>
           <SectionHeading kicker="Program Unggulan" title="Program Sekolah" description="Berbagai program unggulan untuk mengembangkan potensi siswa secara utuh." align="center" className="mb-10 [&_h2]:text-white [&_p]:text-slate-300" />
@@ -256,7 +269,9 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      </>)}
       {/* ================= BERITA TERBARU ================= */}
+      {show("showNews") && (<>
       <section className="py-16 sm:py-20">
         <Container>
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
@@ -283,11 +298,13 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      </>)}
       {/* ================= GALERI KEGIATAN TERBARU ================= */}
+      {show("showGallery") && (<>
       <section className="bg-cream py-16 sm:py-20">
         <Container>
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-            <SectionHeading kicker="Dokumentasi" title="Galeri Kegiatan Terbaru" description="Foto kegiatan sekolah (contoh); galeri resmi dikelola administrator." />
+            <SectionHeading kicker="Dokumentasi" title="Galeri Kegiatan Terbaru" description={gallery.source === "mock" ? "Foto kegiatan sekolah (contoh); galeri resmi dikelola administrator." : "Foto kegiatan sekolah yang dikelola melalui dashboard."} />
             <Button asChild variant="outline"><Link href="/galeri">Buka Galeri <ArrowRight className="h-4 w-4" /></Link></Button>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -301,7 +318,9 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      </>)}
       {/* ================= PRESTASI ================= */}
+      {show("showAchievements") && (<>
       <section className="py-16 sm:py-20">
         <Container>
           <SectionHeading kicker="Prestasi" title="Prestasi Siswa" description="Publikasi prestasi akademik & nonakademik sekolah." align="center" className="mb-10" />
@@ -326,7 +345,9 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      </>)}
       {/* ================= PENGUMUMAN ================= */}
+      {show("showAnnouncements") && (<>
       <section className="bg-cream py-16 sm:py-20">
         <Container className="grid gap-8 lg:grid-cols-[1.4fr_0.8fr]">
           <div>
@@ -358,7 +379,7 @@ export default async function HomePage() {
           <Card className="border bg-card p-6">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="flex items-center gap-2 font-bold text-navy-deep"><CalendarDays className="h-5 w-5 text-royal" aria-hidden /> Kalender Kegiatan</h3>
-              <Badge variant="outline">Contoh</Badge>
+              {calendarData.source === "mock" && <Badge variant="outline">Contoh</Badge>}
             </div>
             <ul className="grid gap-3">
               {events.map((e) => (
@@ -379,6 +400,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      </>)}
       {/* ================= PERKEMBANGAN KEGIATAN (TIMELINE) ================= */}
       <section className="py-16 sm:py-20">
         <Container className="max-w-4xl">
@@ -396,16 +418,19 @@ export default async function HomePage() {
       </section>
 
       {/* ================= MEDIA SOSIAL ================= */}
+      {show("showSocial") && (<>
       <section className="py-16 sm:py-20">
         <Container>
-          <SectionHeading kicker="Terhubung" title="Media Sosial" description="Pusat informasi yang terhubung dengan media sosial resmi sekolah. Konten di bawah ini data simulasi; akun resmi diisi administrator." align="center" className="mb-8" />
-          <div className="mb-6 flex justify-center"><SimulatedBadge label="Konten simulasi — bukan postingan akun resmi" /></div>
+          <SectionHeading kicker="Terhubung" title="Media Sosial" description={socialData.source === "mock" ? "Pusat informasi media sosial sekolah. Konten di bawah ini data simulasi; akun resmi diisi administrator." : "Postingan terbaru dari media sosial resmi sekolah."} align="center" className="mb-8" />
+          {socialData.source === "mock" && <div className="mb-6 flex justify-center"><SimulatedBadge label="Konten simulasi — bukan postingan akun resmi" /></div>}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{socialPosts.map((p) => <SocialPostCard key={p.id} post={p} />)}</div>
           <div className="mt-8 text-center"><Button asChild variant="outline"><Link href="/media-sosial">Social Media Gallery <ArrowRight className="h-4 w-4" /></Link></Button></div>
         </Container>
       </section>
 
+      </>)}
       {/* ================= LOKASI ================= */}
+      {show("showMap") && (<>
       <section className="bg-cream py-16 sm:py-20">
         <Container className="grid items-center gap-8 lg:grid-cols-2">
           <div>
@@ -429,7 +454,7 @@ export default async function HomePage() {
             />
           </div>
         </Container>
-      </section>
-    </>
+      </section></>)}
+        </>
   );
 }

@@ -1,0 +1,278 @@
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from "@/lib/supabase/env";
+import { NAV_ITEMS, SITE } from "@/lib/site";
+import { MOCK_PROGRAMS, MOCK_SOCIAL_ACCOUNTS, MOCK_SOCIAL_POSTS } from "@/lib/data/content";
+import type { NavItem, SchoolProgram, SocialPlatformInfo, SocialPost } from "@/types";
+
+type Row = Record<string, unknown>;
+const str = (v: unknown): string => (typeof v === "string" ? v : v == null ? "" : String(v));
+const bool = (v: unknown): boolean => v === true || v === "true";
+
+function anonClient(): SupabaseClient | null {
+  if (!isSupabaseConfigured()) return null;
+  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
+export interface SchoolProfileData {
+  name: string;
+  shortName: string;
+  tagline: string;
+  foundation: string;
+  principalName: string;
+  npsn: string;
+  nisp: string;
+  accreditation: string;
+  kurikulum: string;
+  address: string;
+  kelurahan: string;
+  kecamatan: string;
+  kota: string;
+  provinsi: string;
+  postalCode: string;
+  phone: string;
+  whatsapp: string;
+  email: string;
+  mapEmbedUrl: string;
+  logoUrl: string;
+  visi: string;
+  misi: string[];
+  sambutan: string;
+}
+
+const DEFAULT_PROFILE: SchoolProfileData = {
+  name: SITE.name,
+  shortName: SITE.shortName,
+  tagline: SITE.tagline,
+  foundation: SITE.foundation,
+  principalName: SITE.principal,
+  npsn: "",
+  nisp: "",
+  accreditation: "",
+  kurikulum: "Kurikulum Merdeka",
+  address: SITE.address.street,
+  kelurahan: SITE.address.kelurahan,
+  kecamatan: SITE.address.kecamatan,
+  kota: SITE.address.kota,
+  provinsi: SITE.address.provinsi,
+  postalCode: SITE.address.postalCode,
+  phone: "",
+  whatsapp: "",
+  email: "",
+  mapEmbedUrl: "",
+  logoUrl: "",
+  visi: SITE.visi,
+  misi: [],
+  sambutan: "",
+};
+
+export async function getSchoolProfile(): Promise<{ profile: SchoolProfileData; source: "supabase" | "mock" }> {
+  const sb = anonClient();
+  if (!sb) return { profile: DEFAULT_PROFILE, source: "mock" };
+  const { data, error } = await sb.from("school_profile").select("*").limit(1);
+  if (error || !(data ?? []).length) return { profile: DEFAULT_PROFILE, source: "mock" };
+  const r = data[0] as Row;
+  const misiRaw = r.misi;
+  const misi = Array.isArray(misiRaw) ? misiRaw.map((x) => String(x)) : [];
+  return {
+    source: "supabase",
+    profile: {
+      ...DEFAULT_PROFILE,
+      name: str(r.name) || DEFAULT_PROFILE.name,
+      shortName: str(r.short_name) || DEFAULT_PROFILE.shortName,
+      tagline: str(r.tagline) || DEFAULT_PROFILE.tagline,
+      foundation: str(r.foundation) || DEFAULT_PROFILE.foundation,
+      principalName: str(r.principal_name) || DEFAULT_PROFILE.principalName,
+      npsn: str(r.npsn),
+      nisp: str(r.nisp),
+      accreditation: str(r.accreditation),
+      kurikulum: str(r.kurikulum) || DEFAULT_PROFILE.kurikulum,
+      address: str(r.address) || DEFAULT_PROFILE.address,
+      kelurahan: str(r.kelurahan) || DEFAULT_PROFILE.kelurahan,
+      kecamatan: str(r.kecamatan) || DEFAULT_PROFILE.kecamatan,
+      kota: str(r.kota) || DEFAULT_PROFILE.kota,
+      provinsi: str(r.provinsi) || DEFAULT_PROFILE.provinsi,
+      postalCode: str(r.postal_code) || DEFAULT_PROFILE.postalCode,
+      phone: str(r.phone),
+      whatsapp: str(r.whatsapp),
+      email: str(r.email),
+      mapEmbedUrl: str(r.map_embed_url),
+      logoUrl: str(r.logo_url),
+      visi: str(r.visi) || DEFAULT_PROFILE.visi,
+      misi,
+      sambutan: str(r.sambutan),
+    },
+  };
+}
+
+export interface HomepageSettings {
+  heroTitle: string;
+  heroSubtitle: string;
+  heroImage: string;
+  ctaPrimaryLabel: string;
+  ctaPrimaryHref: string;
+  ctaSecondaryLabel: string;
+  ctaSecondaryHref: string;
+  sections: Record<string, boolean>;
+}
+
+export const DEFAULT_HOMEPAGE: HomepageSettings = {
+  heroTitle: SITE.name,
+  heroSubtitle: SITE.tagline,
+  heroImage: "/images/foto-sekolah-hero.jpg",
+  ctaPrimaryLabel: "Daftar PPDB",
+  ctaPrimaryHref: "/ppdb",
+  ctaSecondaryLabel: "Profil Sekolah",
+  ctaSecondaryHref: "/profil",
+  sections: {},
+};
+
+export async function getHomepageSettings(): Promise<{ settings: HomepageSettings; source: "supabase" | "mock" }> {
+  const sb = anonClient();
+  if (!sb) return { settings: DEFAULT_HOMEPAGE, source: "mock" };
+  const { data, error } = await sb.from("homepage_settings").select("data").limit(1);
+  if (error || !(data ?? []).length) return { settings: DEFAULT_HOMEPAGE, source: "mock" };
+  const d = (data[0] as Row)?.data as Record<string, unknown> | undefined;
+  if (!d) return { settings: DEFAULT_HOMEPAGE, source: "mock" };
+  return {
+    source: "supabase",
+    settings: {
+      ...DEFAULT_HOMEPAGE,
+      heroTitle: str(d.heroTitle) || DEFAULT_HOMEPAGE.heroTitle,
+      heroSubtitle: str(d.heroSubtitle) || DEFAULT_HOMEPAGE.heroSubtitle,
+      heroImage: str(d.heroImage) || DEFAULT_HOMEPAGE.heroImage,
+      ctaPrimaryLabel: str(d.ctaPrimaryLabel) || DEFAULT_HOMEPAGE.ctaPrimaryLabel,
+      ctaPrimaryHref: str(d.ctaPrimaryHref) || DEFAULT_HOMEPAGE.ctaPrimaryHref,
+      ctaSecondaryLabel: str(d.ctaSecondaryLabel) || DEFAULT_HOMEPAGE.ctaSecondaryLabel,
+      ctaSecondaryHref: str(d.ctaSecondaryHref) || DEFAULT_HOMEPAGE.ctaSecondaryHref,
+      sections: (d.sections as Record<string, boolean>) ?? {},
+    },
+  };
+}
+
+export interface SiteSeo {
+  title: string;
+  description: string;
+  keywords: string;
+  ogImage: string;
+  canonical: string;
+}
+
+export async function getSeoSettings(): Promise<SiteSeo | null> {
+  const sb = anonClient();
+  if (!sb) return null;
+  const { data, error } = await sb.from("seo_settings").select("data").eq("scope", "global").limit(1);
+  if (error || !(data ?? []).length) return null;
+  const d = (data[0] as Row)?.data as Record<string, unknown> | undefined;
+  if (!d) return null;
+  return { title: str(d.title), description: str(d.description), keywords: str(d.keywords), ogImage: str(d.ogImage), canonical: str(d.canonical) };
+}
+
+export async function getNavigation(): Promise<{ items: NavItem[]; source: "supabase" | "mock" }> {
+  const sb = anonClient();
+  if (!sb) return { items: NAV_ITEMS as NavItem[], source: "mock" };
+  const { data, error } = await sb.from("navigation_items").select("*").eq("enabled", true).order("order_idx", { ascending: true });
+  if (error) return { items: NAV_ITEMS as NavItem[], source: "mock" };
+  const rows = (data ?? []) as Row[];
+  if (!rows.length) return { items: NAV_ITEMS as NavItem[], source: "mock" };
+  const byId = new Map<string, NavItem>();
+  for (const r of rows) {
+    byId.set(str(r.id), { id: str(r.id), label: str(r.label), href: str(r.href) || "/", enabled: bool(r.enabled), order: Number(r.order_idx ?? 0), target: str(r.target) || undefined, children: [] });
+  }
+  const roots: NavItem[] = [];
+  for (const r of rows) {
+    const item = byId.get(str(r.id))!;
+    const parent = str(r.parent_id);
+    if (parent && byId.has(parent)) byId.get(parent)!.children!.push(item);
+    else roots.push(item);
+  }
+  for (const item of byId.values()) if (!item.children?.length) delete item.children;
+  return { items: roots, source: "supabase" };
+}
+
+export interface PpdbSettingsData {
+  academicYear: string;
+  quotaNote: string;
+  registrationUrl: string;
+  contactNote: string;
+  requirements: string[];
+  flow: { title: string; description: string }[];
+  faq: { q: string; a: string }[];
+}
+
+export async function getPpdbSettings(): Promise<{ settings: PpdbSettingsData | null; source: "supabase" | "mock" }> {
+  const sb = anonClient();
+  if (!sb) return { settings: null, source: "mock" };
+  const { data, error } = await sb.from("ppdb_settings").select("*").limit(1);
+  if (error || !(data ?? []).length) return { settings: null, source: "mock" };
+  const r = data[0] as Row;
+  const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+  return {
+    source: "supabase",
+    settings: {
+      academicYear: str(r.academic_year),
+      quotaNote: str(r.quota_note),
+      registrationUrl: str(r.registration_url),
+      contactNote: str(r.contact_note),
+      requirements: arr(r.requirements).map((x) => String(x)),
+      flow: arr(r.flow).map((x) => { const o = (x ?? {}) as Record<string, unknown>; return { title: str(o.title), description: str(o.description) }; }).filter((f) => f.title),
+      faq: arr(r.faq).map((x) => { const o = (x ?? {}) as Record<string, unknown>; return { q: str(o.q), a: str(o.a) }; }).filter((f) => f.q),
+    },
+  };
+}
+
+export async function getPublishedPrograms(): Promise<{ items: SchoolProgram[]; source: "supabase" | "mock" }> {
+  const sb = anonClient();
+  if (!sb) return { items: MOCK_PROGRAMS, source: "mock" };
+  const { data, error } = await sb.from("programs").select("*").eq("status", "published");
+  if (error) return { items: MOCK_PROGRAMS, source: "mock" };
+  const items = ((data ?? []) as Row[]).map((r): SchoolProgram => ({
+    id: str(r.id),
+    slug: str(r.slug),
+    title: str(r.title),
+    category: str(r.category),
+    summary: str(r.summary),
+    content: str(r.content),
+    icon: str(r.icon) || undefined,
+    schedule: str(r.schedule) || undefined,
+    photo: str(r.photo_url) || undefined,
+    status: "published",
+    createdAt: "",
+    updatedAt: "",
+  }));
+  return { items, source: "supabase" };
+}
+
+export async function getSocialData(): Promise<{ accounts: SocialPlatformInfo[]; posts: SocialPost[]; source: "supabase" | "mock" }> {
+  const sb = anonClient();
+  if (!sb) return { accounts: MOCK_SOCIAL_ACCOUNTS, posts: MOCK_SOCIAL_POSTS, source: "mock" };
+  const [a, p] = await Promise.all([
+    sb.from("social_accounts").select("*").order("order_idx", { ascending: true }),
+    sb.from("social_posts").select("*").order("published_at", { ascending: false }).limit(24),
+  ]);
+  if (a.error || p.error) return { accounts: MOCK_SOCIAL_ACCOUNTS, posts: MOCK_SOCIAL_POSTS, source: "mock" };
+  const accounts = ((a.data ?? []) as Row[]).map((r): SocialPlatformInfo => ({
+    id: str(r.id),
+    platform: (str(r.platform) as SocialPlatformInfo["platform"]) || "lainnya",
+    label: str(r.label),
+    url: str(r.url) || null,
+    username: str(r.username) || null,
+    enabled: bool(r.enabled),
+    order: Number(r.order_idx ?? 0),
+    showFeed: bool(r.show_feed),
+    connectionStatus: (str(r.connection_status) as SocialPlatformInfo["connectionStatus"]) || "belum_dikonfigurasi",
+  }));
+  const posts = ((p.data ?? []) as Row[]).map((r): SocialPost => ({
+    id: str(r.id),
+    platform: (str(r.platform) as SocialPost["platform"]) || "lainnya",
+    author: str(r.author),
+    caption: str(r.caption),
+    thumbnail: str(r.thumbnail_url) || "/images/gallery.svg",
+    url: str(r.url),
+    publishedAt: str(r.published_at),
+    type: (str(r.type) === "video" ? "video" : "image") as SocialPost["type"],
+    likes: typeof r.likes === "number" ? r.likes : undefined,
+    comments: typeof r.comments === "number" ? r.comments : undefined,
+    isSimulation: bool(r.is_simulation),
+  }));
+  return { accounts, posts, source: "supabase" };
+}

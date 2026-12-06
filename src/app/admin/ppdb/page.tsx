@@ -1,19 +1,68 @@
 "use client";
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import { AdminPageHeader } from "@/components/admin/admin-kit";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { SimulatedBadge } from "@/components/school/common";
+import { getFirstRow, saveFirstRow } from "@/lib/services/settings-store";
+
+interface Form { academic_year: string; quota_note: string; registration_url: string; contact_note: string; requirementsText: string; flowText: string; faqText: string }
+const EMPTY: Form = { academic_year: "", quota_note: "", registration_url: "", contact_note: "", requirementsText: "", flowText: "", faqText: "" };
+
 export default function Page() {
-  const [f, setF] = useState({ academicYear: "2026/2027", quotaNote: "", registrationUrl: "", contactNote: "" }); const [saved, setSaved] = useState(false);
-  const set = (k: string, v: string) => setF((x) => ({ ...x, [k]: v }));
-  return (<><AdminPageHeader title="PPDB" description="Kelola informasi pendaftaran, kuota, jadwal, tautan pendaftaran." action={<SimulatedBadge label="Konten contoh" />} />
-    <Card className="max-w-3xl border bg-white p-5"><form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); setSaved(true); }}>
-      <label className="grid gap-1 text-sm"><span className="font-medium">Tahun ajaran PPDB</span><input value={f.academicYear} onChange={(e)=>set("academicYear",e.target.value)} className="rounded-lg border px-3 py-2" /></label>
-      <label className="grid gap-1 text-sm"><span className="font-medium">Catatan kuota</span><textarea value={f.quotaNote} onChange={(e)=>set("quotaNote",e.target.value)} rows={2} className="rounded-lg border px-3 py-2" placeholder="Kuota resmi diisi administrator" /></label>
-      <label className="grid gap-1 text-sm"><span className="font-medium">Tautan pendaftaran resmi</span><input value={f.registrationUrl} onChange={(e)=>set("registrationUrl",e.target.value)} className="rounded-lg border px-3 py-2" placeholder="https://…" /></label>
-      <label className="grid gap-1 text-sm"><span className="font-medium">Catatan kontak PPDB</span><textarea value={f.contactNote} onChange={(e)=>set("contactNote",e.target.value)} rows={2} className="rounded-lg border px-3 py-2" /></label>
-      <p className="text-xs text-muted-foreground">Jadwal, persyaratan, alur, FAQ, dan data pendaftaran (struktur formulir) dikelola di sini; pengiriman formulir terhubung backend pada Fase 2.</p>
-      <div className="flex items-center gap-3"><Button type="submit">Simpan</Button>{saved && <span className="text-sm text-emerald-700">Tersimpan (simulasi)</span>}</div>
+  const [f, setF] = useState<Form>(EMPTY);
+  const [id, setId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    getFirstRow<Record<string, unknown>>("ppdb_settings").then(({ id, row }) => {
+      if (row) {
+        const reqs = Array.isArray(row.requirements) ? (row.requirements as unknown[]).map(String).join("\n") : "";
+        const flow = Array.isArray(row.flow) ? (row.flow as Record<string, unknown>[]).map((x) => `${String(x.title ?? "")} | ${String(x.description ?? "")}`).join("\n") : "";
+        const faq = Array.isArray(row.faq) ? (row.faq as Record<string, unknown>[]).map((x) => `${String(x.q ?? "")} | ${String(x.a ?? "")}`).join("\n") : "";
+        setF({
+          academic_year: String(row.academic_year ?? ""), quota_note: String(row.quota_note ?? ""), registration_url: String(row.registration_url ?? ""),
+          contact_note: String(row.contact_note ?? ""), requirementsText: reqs, flowText: flow, faqText: faq,
+        });
+      }
+      setId(id);
+    }).finally(() => setLoading(false));
+  }, []);
+
+  const set = (k: keyof Form, v: string) => setF((x) => ({ ...x, [k]: v }));
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true); setSaved(false); setError(null);
+    try {
+      const patch: Record<string, unknown> = {
+        academic_year: f.academic_year || null,
+        quota_note: f.quota_note || null,
+        registration_url: f.registration_url || null,
+        contact_note: f.contact_note || null,
+        requirements: f.requirementsText.split("\n").map((s) => s.trim()).filter(Boolean),
+        flow: f.flowText.split("\n").map((s) => s.trim()).filter(Boolean).map((line) => { const [title, ...rest] = line.split("|"); return { title: (title ?? "").trim(), description: rest.join("|").trim() }; }).filter((x) => x.title),
+        faq: f.faqText.split("\n").map((s) => s.trim()).filter(Boolean).map((line) => { const [q, ...rest] = line.split("|"); return { q: (q ?? "").trim(), a: rest.join("|").trim() }; }).filter((x) => x.q),
+      };
+      await saveFirstRow("ppdb_settings", patch, id);
+      setSaved(true);
+    } catch (err) { setError(err instanceof Error ? err.message : "Gagal menyimpan."); }
+    finally { setBusy(false); }
+  };
+
+  return (<><AdminPageHeader title="PPDB" description="Kelola informasi pendaftaran, kuota, tautan pendaftaran, persyaratan, alur, dan FAQ. Tersimpan ke Supabase." />
+    {error && <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+    <Card className="max-w-3xl border bg-white p-5"><form className="grid gap-3" onSubmit={save}>
+      <label className="grid gap-1 text-sm"><span className="font-medium">Tahun ajaran PPDB</span><input value={f.academic_year} onChange={(e) => set("academic_year", e.target.value)} className="rounded-lg border px-3 py-2" disabled={loading} /></label>
+      <label className="grid gap-1 text-sm"><span className="font-medium">Catatan kuota</span><textarea value={f.quota_note} onChange={(e) => set("quota_note", e.target.value)} rows={3} className="rounded-lg border px-3 py-2" placeholder="Kuota resmi diisi administrator" disabled={loading} /></label>
+      <label className="grid gap-1 text-sm"><span className="font-medium">Tautan pendaftaran resmi</span><input value={f.registration_url} onChange={(e) => set("registration_url", e.target.value)} className="rounded-lg border px-3 py-2" placeholder="https://…" disabled={loading} /></label>
+      <label className="grid gap-1 text-sm"><span className="font-medium">Catatan kontak PPDB</span><textarea value={f.contact_note} onChange={(e) => set("contact_note", e.target.value)} rows={2} className="rounded-lg border px-3 py-2" disabled={loading} /></label>
+      <label className="grid gap-1 text-sm"><span className="font-medium">Persyaratan (satu baris per dokumen)</span><textarea value={f.requirementsText} onChange={(e) => set("requirementsText", e.target.value)} rows={5} className="rounded-lg border px-3 py-2" disabled={loading} /></label>
+      <label className="grid gap-1 text-sm"><span className="font-medium">Alur (format: Judul | Deskripsi, satu tahap per baris)</span><textarea value={f.flowText} onChange={(e) => set("flowText", e.target.value)} rows={5} className="rounded-lg border px-3 py-2" disabled={loading} /></label>
+      <label className="grid gap-1 text-sm"><span className="font-medium">FAQ (format: Pertanyaan | Jawaban, satu per baris)</span><textarea value={f.faqText} onChange={(e) => set("faqText", e.target.value)} rows={5} className="rounded-lg border px-3 py-2" disabled={loading} /></label>
+      <div className="flex items-center gap-3"><Button type="submit" disabled={busy || loading}>{busy ? "Menyimpan…" : "Simpan"}</Button>{saved && <span className="text-sm text-emerald-700">Tersimpan ke Supabase.</span>}</div>
     </form></Card></>);
 }

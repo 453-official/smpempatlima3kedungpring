@@ -49,9 +49,13 @@ export function PhotoManager() {
   const [pending, setPending] = useState<{ file: File; name: string; url: string; caption: string; category: string }[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const [albums, setAlbums] = useState<{ id: string; title: string }[]>(MOCK_ALBUMS.map((a) => ({ id: a.id, title: a.title })));
+
   const refresh = async () => {
     const sb = createClient();
     if (!sb) { setPhotos(collection.list().sort((a, b) => a.order - b.order)); return; }
+    const { data: albumRows } = await sb.from("gallery_albums").select("id,title").order("date", { ascending: false });
+    if (albumRows?.length) setAlbums((albumRows as Row[]).map((r) => ({ id: str(r.id), title: str(r.title) })));
     const { data, error: err } = await sb.from("gallery_photos").select("*").order("order_idx", { ascending: true });
     if (err) setError(err.message); else setPhotos(((data ?? []) as Row[]).map(photoFromRow));
   };
@@ -168,6 +172,7 @@ export function PhotoManager() {
             <input value={p.caption} onChange={(e) => setPhotos((arr) => arr.map((x) => x.id === p.id ? { ...x, caption: e.target.value } : x))} onBlur={(e) => update(p.id, { caption: e.target.value })} aria-label="Caption" className="mt-2 w-full rounded border px-2 py-1 text-sm" />
             <div className="mt-2 grid gap-1.5">
               <select value={p.category} onChange={(e) => update(p.id, { category: e.target.value })} className="rounded border px-2 py-1 text-xs" aria-label="Kategori">{GALLERY_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</select>
+              <select value={p.albumId ?? ""} onChange={(e) => update(p.id, { albumId: e.target.value || undefined })} className="rounded border px-2 py-1 text-xs" aria-label="Album"><option value="">Tanpa album</option>{albums.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}</select>
               <input type="date" value={p.date} onChange={(e) => update(p.id, { date: e.target.value })} className="rounded border px-2 py-1 text-xs" aria-label="Tanggal" />
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-1">

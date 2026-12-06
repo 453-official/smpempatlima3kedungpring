@@ -2,22 +2,28 @@ import type { Metadata } from "next";
 import { Container, PageHero, SectionHeading } from "@/components/school/common";
 import { Card } from "@/components/ui/card";
 import { SITE } from "@/lib/site";
+import { getSchoolProfile } from "@/lib/data/site-server";
 import { KOSP, MISI_KOSP } from "@/lib/data/kosp";
 export const metadata: Metadata = { title: "Visi dan Misi" };
-export default function Page() {
+export const dynamic = "force-dynamic";
+
+export default async function Page() {
+  const { profile } = await getSchoolProfile();
+  const visi = profile.visi || SITE.visi;
+  const misi = profile.misi.length ? profile.misi : MISI_KOSP;
   return (
     <>
       <PageHero kicker="Profil Sekolah" title="Visi dan Misi" crumbs={[{ label: "Profil", href: "/profil" }, { label: "Visi dan Misi" }]} />
       <Container className="max-w-3xl py-12">
         <Card className="border-l-4 border-l-royal bg-card p-6">
           <SectionHeading kicker="Visi" title="Visi Sekolah" className="mb-3" />
-          <p className="text-lg font-medium leading-relaxed text-navy-deep">“{SITE.visi}”</p>
+          <p className="text-lg font-medium leading-relaxed text-navy-deep">“{visi}”</p>
         </Card>
 
         <Card className="mt-6 border bg-card p-6">
           <SectionHeading kicker="Misi" title="Misi Sekolah" className="mb-4" />
           <ol className="grid list-none gap-3">
-            {MISI_KOSP.map((m, i) => (
+            {misi.map((m, i) => (
               <li key={m} className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-royal text-xs font-bold text-white">{i + 1}</span><span className="leading-relaxed text-muted-foreground">{m}</span></li>
             ))}
           </ol>

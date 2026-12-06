@@ -6,12 +6,14 @@ import { useEffect, useState } from "react";
 import { ChevronDown, Menu, Search, X } from "lucide-react";
 import Image from "next/image";
 import { NAV_ITEMS, SITE } from "@/lib/site";
+import type { NavItem } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { GlobalSearch } from "@/components/layout/global-search";
 import { cn } from "@/lib/utils";
 
-export function SiteHeader() {
+export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
+  const items = nav && nav.length ? nav : (NAV_ITEMS as NavItem[]);
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -72,7 +74,7 @@ export function SiteHeader() {
 
         {/* Desktop nav */}
         <nav aria-label="Navigasi utama" className="hidden items-center gap-1 xl:flex">
-          {NAV_ITEMS.map((item) => {
+          {items.map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
             if (item.children) {
               return (
@@ -154,7 +156,7 @@ export function SiteHeader() {
               <SheetTitle className="sr-only">Menu navigasi</SheetTitle>
               <nav aria-label="Navigasi mobile" className="mt-8 flex flex-col gap-1 px-2">
                 <Link href="/" className="rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">Beranda</Link>
-                {NAV_ITEMS.filter((i) => i.href !== "/").map((item) => (
+                {items.filter((i) => i.href !== "/").map((item) => (
                   <div key={item.href}>
                     <Link href={item.href} className="block rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">{item.label}</Link>
                     {item.children && (
