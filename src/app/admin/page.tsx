@@ -94,6 +94,7 @@ export default function AdminDashboard() {
           <Link href="/admin/pengumuman" className="rounded-lg border px-3 py-2 text-sm hover:bg-cream"><Megaphone className="mr-1 inline h-4 w-4" /> Pengumuman</Link>
           <Link href="/admin/kalender" className="rounded-lg border px-3 py-2 text-sm hover:bg-cream"><CalendarDays className="mr-1 inline h-4 w-4" /> Kegiatan</Link>
           <Link href="/admin/media-sosial" className="rounded-lg border px-3 py-2 text-sm hover:bg-cream"><Share2 className="mr-1 inline h-4 w-4" /> Media sosial</Link>
+          <Link href="/admin/pengguna" className="rounded-lg border px-3 py-2 text-sm hover:bg-cream"><Users className="mr-1 inline h-4 w-4" /> Lihat semua pengguna</Link>
         </div>
       </Card>
 
