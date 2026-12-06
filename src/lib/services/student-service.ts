@@ -6,7 +6,7 @@
  */
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { getPortalProfile, recapAttendance, activeAcademicYear } from "@/lib/services/portal-session";
+import { getPortalProfile, recapAttendance, activeAcademicYear, todayName, hhmm } from "@/lib/services/portal-session";
 import type { Student, StudentData, AttendanceRecap, Assignment, Grade } from "@/types/student";
 
 const CURRENT_STUDENT_KEY = "smp453.student.session";
@@ -80,6 +80,22 @@ async function fetchRealStudentData(studentId: string, profileName: string): Pro
     sb.from("announcements").select("*").eq("status", "published").order("published_at", { ascending: false }).limit(10),
   ]);
 
+  const { data: sched } = classId
+    ? await sb.from("class_schedules").select("*").eq("class_id", classId).order("start_time", { ascending: true })
+    : { data: [] };
+  const today = todayName();
+  const scheduleToday = ((sched ?? []) as Row[])
+    .filter((r) => str(r.day) === today)
+    .map((r) => ({
+      id: str(r.id),
+      subject: str(r.subject),
+      teacher: str(r.teacher_name),
+      day: str(r.day),
+      startTime: hhmm(r.start_time),
+      endTime: hhmm(r.end_time),
+      room: str(r.room),
+    }));
+
   let homeroomTeacher = "";
   const homeroomTeacherId = str((cls as Row | null)?.homeroom_teacher_id);
   if (homeroomTeacherId) {
@@ -149,7 +165,7 @@ async function fetchRealStudentData(studentId: string, profileName: string): Pro
 
   return {
     student,
-    scheduleToday: [],
+    scheduleToday,
     attendance: recapAttendance(((att ?? []) as Row[]).map((r) => str(r.status))),
     assignmentsPendingCount: assignments.filter((a) => a.status === "belum" || a.status === "terlambat").length,
     subjects,

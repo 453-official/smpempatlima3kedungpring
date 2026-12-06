@@ -104,6 +104,8 @@ export async function getSchoolProfile(): Promise<{ profile: SchoolProfileData; 
   };
 }
 
+export interface TimelineItem { year: string; title: string; description: string }
+
 export interface HomepageSettings {
   heroTitle: string;
   heroSubtitle: string;
@@ -113,6 +115,7 @@ export interface HomepageSettings {
   ctaSecondaryLabel: string;
   ctaSecondaryHref: string;
   sections: Record<string, boolean>;
+  timeline: TimelineItem[];
 }
 
 export const DEFAULT_HOMEPAGE: HomepageSettings = {
@@ -124,6 +127,7 @@ export const DEFAULT_HOMEPAGE: HomepageSettings = {
   ctaSecondaryLabel: "Profil Sekolah",
   ctaSecondaryHref: "/profil",
   sections: {},
+  timeline: [],
 };
 
 export async function getHomepageSettings(): Promise<{ settings: HomepageSettings; source: "supabase" | "mock" }> {
@@ -145,6 +149,9 @@ export async function getHomepageSettings(): Promise<{ settings: HomepageSetting
       ctaSecondaryLabel: str(d.ctaSecondaryLabel) || DEFAULT_HOMEPAGE.ctaSecondaryLabel,
       ctaSecondaryHref: str(d.ctaSecondaryHref) || DEFAULT_HOMEPAGE.ctaSecondaryHref,
       sections: (d.sections as Record<string, boolean>) ?? {},
+      timeline: Array.isArray(d.timeline)
+        ? (d.timeline as Record<string, unknown>[]).map((t) => ({ year: str(t.year), title: str(t.title), description: str(t.description) })).filter((t) => t.year || t.title)
+        : [],
     },
   };
 }

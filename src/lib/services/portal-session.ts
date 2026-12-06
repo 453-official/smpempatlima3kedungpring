@@ -59,3 +59,16 @@ export async function classNameOf(sb: SB, classId: string | null): Promise<strin
 }
 
 export type { SB };
+
+const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
+/** Nama hari ini dalam bahasa Indonesia (Senin..Sabtu). */
+export function todayName(): string {
+  return DAY_NAMES[new Date().getDay()] ?? "";
+}
+
+/** Ubah "HH:MM:SS" dari Postgres menjadi "HH:MM". */
+export function hhmm(v: unknown): string {
+  const s = typeof v === "string" ? v : "";
+  return s.slice(0, 5);
+}

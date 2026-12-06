@@ -6,7 +6,7 @@
  */
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { getPortalProfile, recapAttendance } from "@/lib/services/portal-session";
+import { getPortalProfile, recapAttendance, todayName, hhmm } from "@/lib/services/portal-session";
 import type { Guru, GuruSummary } from "@/types/guru";
 
 const KEY = "smp453.guru.session";
@@ -57,13 +57,31 @@ export async function fetchGuruSummary(): Promise<GuruSummary> {
         attendance = recapAttendance(((att ?? []) as Row[]).map((a) => str(a.status)));
       }
 
+      let scheduleToday: GuruSummary["scheduleToday"] = [];
+      if (classIds.length) {
+        const [{ data: sched }, { data: clsRows }] = await Promise.all([
+          sb.from("class_schedules").select("*").in("class_id", classIds).eq("day", todayName()).order("start_time", { ascending: true }),
+          sb.from("classes").select("id,name").in("id", classIds),
+        ]);
+        const classNameById = new Map(((clsRows ?? []) as Row[]).map((c) => [str(c.id), str(c.name)]));
+        scheduleToday = ((sched ?? []) as Row[]).map((r) => ({
+          id: str(r.id),
+          subject: str(r.subject),
+          className: classNameById.get(str(r.class_id)) ?? "",
+          day: str(r.day),
+          startTime: hhmm(r.start_time),
+          endTime: hhmm(r.end_time),
+          room: str(r.room),
+        }));
+      }
+
       return {
         totalClasses: classIds.length,
         totalStudents,
         totalSubjects: subjects.length,
         attendance,
         assignmentsToGrade,
-        scheduleToday: [],
+        scheduleToday,
         syncConnected: true,
         lastSyncedAt: new Date().toISOString(),
       };

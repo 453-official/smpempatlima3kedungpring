@@ -404,10 +404,10 @@ export default async function HomePage() {
       {/* ================= PERKEMBANGAN KEGIATAN (TIMELINE) ================= */}
       <section className="py-16 sm:py-20">
         <Container className="max-w-4xl">
-          <SectionHeading kicker="Perkembangan Kegiatan Sekolah" title="Infographic Timeline" description="Garis waktu perkembangan kegiatan (contoh; dikelola administrator)." align="center" className="mb-10" />
+          <SectionHeading kicker="Perkembangan Kegiatan Sekolah" title="Infographic Timeline" description={hero.timeline.length ? "Garis waktu perkembangan kegiatan sekolah." : "Garis waktu perkembangan kegiatan (contoh; dikelola administrator)."} align="center" className="mb-10" />
           <Timeline
             title="Dokumentasi Tahunan"
-            items={[
+            items={hero.timeline.length ? hero.timeline : [
               { year: "2023/2024", title: "Peningkatan program literasi & numerasi", description: "Contoh entri timeline." },
               { year: "2024/2025", title: "Perkuatan kegiatan keagamaan & karakter", description: "Contoh entri timeline." },
               { year: "2025/2026", title: "Digitalisasi informasi & dokumentasi sekolah", description: "Contoh entri timeline." },

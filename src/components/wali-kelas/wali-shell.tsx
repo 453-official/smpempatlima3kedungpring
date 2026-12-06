@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GraduationCap, Home, Users, BookOpen, StickyNote, Megaphone, Settings, Bell, LogOut, ClipboardCheck } from "lucide-react";
+import { GraduationCap, Home, Users, BookOpen, StickyNote, Megaphone, Settings, Bell, LogOut, ClipboardCheck, FileText } from "lucide-react";
 import type { WaliKelas } from "@/types/wali-kelas";
 import { cn } from "@/lib/utils";
 import { SessionGuard, BackToSite } from "@/components/layout/session-guard";
@@ -11,6 +11,7 @@ const NAV = [
   { label: "Siswa Kelas", href: "/wali-kelas/siswa", icon: Users, short: "Siswa" },
   { label: "Kehadiran", href: "/wali-kelas/siswa", icon: ClipboardCheck, short: "Hadir" },
   { label: "Akademik", href: "/wali-kelas/siswa", icon: BookOpen, short: "Akademik" },
+  { label: "Rapor", href: "/wali-kelas/rapor", icon: FileText, short: "Rapor" },
   { label: "Catatan Wali", href: "/wali-kelas/catatan", icon: StickyNote, short: "Catatan" },
   { label: "Pengumuman", href: "/wali-kelas/pengumuman", icon: Megaphone, short: "Info" },
   { label: "Pengaturan", href: "/wali-kelas/pengaturan", icon: Settings, short: "Setelan" },

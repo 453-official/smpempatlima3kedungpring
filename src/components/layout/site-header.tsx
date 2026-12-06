@@ -19,6 +19,7 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [mobileMenu, setMobileMenu] = useState<string | null>(null);
   const isAdmin = pathname?.startsWith("/admin");
   const isLogin = pathname?.startsWith("/login");
   const isSiswa = pathname?.startsWith("/siswa");
@@ -36,6 +37,7 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
   useEffect(() => {
     setMobileOpen(false);
     setOpenMenu(null);
+    setMobileMenu(null);
   }, [pathname]);
 
   // Keyboard shortcut: Cmd/Ctrl + K opens global search
@@ -156,20 +158,39 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
               <SheetTitle className="sr-only">Menu navigasi</SheetTitle>
               <nav aria-label="Navigasi mobile" className="mt-8 flex flex-col gap-1 px-2">
                 <Link href="/" className="rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">Beranda</Link>
-                {items.filter((i) => i.href !== "/").map((item) => (
-                  <div key={item.href}>
-                    <Link href={item.href} className="block rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">{item.label}</Link>
-                    {item.children && (
-                      <ul className="ml-3 grid gap-0.5 border-l border-white/10 pl-3">
-                        {item.children.map((c) => (
-                          <li key={c.href}>
-                            <Link href={c.href} className="block rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/10 hover:text-white">{c.label}</Link>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                ))}
+                {items.filter((i) => i.href !== "/").map((item) => {
+                  const hasChildren = Boolean(item.children?.length);
+                  const expanded = mobileMenu === item.href;
+                  return (
+                    <div key={item.href}>
+                      {hasChildren ? (
+                        <div className="flex items-center">
+                          <Link href={item.href} className="min-w-0 flex-1 rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">{item.label}</Link>
+                          <button
+                            type="button"
+                            aria-expanded={expanded}
+                            aria-label={`${expanded ? "Tutup" : "Buka"} submenu ${item.label}`}
+                            onClick={() => setMobileMenu(expanded ? null : item.href)}
+                            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
+                          >
+                            <ChevronDown className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden />
+                          </button>
+                        </div>
+                      ) : (
+                        <Link href={item.href} className="block rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">{item.label}</Link>
+                      )}
+                      {hasChildren && expanded && (
+                        <ul className="ml-3 grid gap-0.5 border-l border-white/10 pl-3 pb-1">
+                          {item.children!.map((c) => (
+                            <li key={c.href}>
+                              <Link href={c.href} className="block rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/10 hover:text-white">{c.label}</Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  );
+                })}
                 <Link href="/media-sosial" className="rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">Media Sosial</Link>
                 <Link href="/login" className="mt-3 rounded-lg border border-white/25 px-3 py-3 text-center font-semibold hover:bg-white/10">Masuk</Link>
                 <Link href="/ppdb" className="mt-2 rounded-lg bg-orange-soft px-3 py-3 text-center font-bold text-navy-deep">PPDB</Link>
