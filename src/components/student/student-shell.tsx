@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Bell, GraduationCap, Home, CalendarDays, BookOpen, ClipboardList, Award, BarChart3, Megaphone, Settings, LogOut } from "lucide-react";
+import { Bell, GraduationCap, Home, CalendarDays, BookOpen, ClipboardList, Award, BarChart3, Megaphone, Settings, LogOut , PenLine } from "lucide-react";
 import type { Student } from "@/types/student";
 import { cn } from "@/lib/utils";
 import { SessionGuard, BackToSite } from "@/components/layout/session-guard";
@@ -15,6 +15,7 @@ const NAV = [
   { label: "Tugas", href: "/siswa/tugas", icon: ClipboardList, short: "Tugas" },
   { label: "Nilai", href: "/siswa/nilai", icon: Award, short: "Nilai" },
   { label: "Kehadiran", href: "/siswa/kehadiran", icon: BarChart3, short: "Hadir" },
+  { label: "Karya & Artikel", href: "/siswa/karya", icon: PenLine, short: "Karya" },
   { label: "Pengumuman", href: "/siswa/pengumuman", icon: Megaphone, short: "Info" },
   { label: "Pengaturan", href: "/siswa/pengaturan", icon: Settings, short: "Setelan" },
 ];

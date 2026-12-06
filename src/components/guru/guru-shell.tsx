@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link"; import { usePathname } from "next/navigation";
-import { GraduationCap, Home, CalendarDays, BookOpen, FileText, ClipboardList, HelpCircle, ClipboardCheck, Award, Megaphone, Settings, Bell, LogOut, Layers } from "lucide-react";
+import { GraduationCap, Home, CalendarDays, BookOpen, FileText, ClipboardList, HelpCircle, ClipboardCheck, Award, Megaphone, Settings, Bell, LogOut, Layers , Newspaper } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SessionGuard, BackToSite } from "@/components/layout/session-guard";
 
 const NAV = [
   { label: "Ringkasan", href: "/guru/dashboard", icon: Home, short: "Home" },
+  { label: "Berita & Karya", href: "/guru/berita", icon: Newspaper, short: "Berita" },
   { label: "Jadwal Mengajar", href: "/guru/jadwal", icon: CalendarDays, short: "Jadwal" },
   { label: "Mata Pelajaran", href: "/guru/mata-pelajaran", icon: BookOpen, short: "Mapel" },
   { label: "Materi", href: "/guru/materi", icon: FileText, short: "Materi" },
