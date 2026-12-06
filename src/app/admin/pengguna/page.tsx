@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
-interface ProfileRow { id: string; name: string; email: string | null; role: string; active: boolean }
+interface ProfileRow { id: string; name: string; email: string | null; role: string; active: boolean; student_id: string | null; class_id: string | null }
+interface RefOption { id: string; label: string }
 
 const ROLES = ["administrator", "admin_pengelola", "kepala_sekolah", "wali_kelas", "guru", "siswa", "viewer"];
 const ROLE_LABELS: Record<string, string> = {
@@ -23,6 +24,8 @@ const ROLE_LABELS: Record<string, string> = {
 export default function Page() {
   const configured = isSupabaseConfigured();
   const [rows, setRows] = useState<ProfileRow[]>([]);
+  const [studentOptions, setStudentOptions] = useState<RefOption[]>([]);
+  const [classOptions, setClassOptions] = useState<RefOption[]>([]);
   const [loading, setLoading] = useState(configured);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -34,9 +37,15 @@ export default function Page() {
   const refresh = async () => {
     const sb = createClient();
     if (!sb) return;
-    const { data, error: err } = await sb.from("profiles").select("id,name,email,role,active");
+    const [{ data, error: err }, { data: studs }, { data: cls }] = await Promise.all([
+      sb.from("profiles").select("id,name,email,role,active,student_id,class_id"),
+      sb.from("students").select("id,name,nis").order("name", { ascending: true }),
+      sb.from("classes").select("id,name").order("name", { ascending: true }),
+    ]);
     if (err) setError(err.message);
     else setRows(((data ?? []) as ProfileRow[]).map((r) => ({ ...r, role: r.role || "viewer", active: r.active !== false })));
+    setStudentOptions(((studs ?? []) as { id: string; name: string; nis: string | null }[]).map((s) => ({ id: s.id, label: s.nis ? `${s.name} (${s.nis})` : s.name })));
+    setClassOptions(((cls ?? []) as { id: string; name: string }[]).map((c) => ({ id: c.id, label: c.name })));
   };
 
   useEffect(() => { if (configured) { void refresh().finally(() => setLoading(false)); } }, [configured]);
@@ -48,7 +57,7 @@ export default function Page() {
     try {
       const sb = createClient();
       if (!sb) throw new Error("Supabase belum dikonfigurasi.");
-      const { error: err } = await sb.from("profiles").update({ name: row.name, role: row.role, active: row.active }).eq("id", row.id);
+      const { error: err } = await sb.from("profiles").update({ name: row.name, role: row.role, active: row.active, student_id: row.student_id || null, class_id: row.class_id || null }).eq("id", row.id);
       if (err) throw new Error(err.message);
       setSavedId(row.id);
     } catch (e) { setError(e instanceof Error ? e.message : "Gagal menyimpan."); }
@@ -94,7 +103,7 @@ export default function Page() {
       {loading ? <p className="text-sm text-muted-foreground">Memuat…</p> : rows.length === 0 ? <p className="text-sm text-muted-foreground">Belum ada profil pengguna.</p> : (
         <div className="grid gap-3">
           {rows.map((r) => (
-            <div key={r.id} className="grid gap-2 rounded-xl border p-3 md:grid-cols-[1fr_220px_auto_auto_auto] md:items-center">
+            <div key={r.id} className="grid gap-2 rounded-xl border p-3 md:grid-cols-[1fr_180px_180px_180px_auto_auto_auto] md:items-center">
               <div>
                 <input value={r.name} onChange={(e) => patchRow(r.id, { name: e.target.value })} aria-label="Nama pengguna" className="w-full rounded border px-2 py-1.5 text-sm" />
                 <p className="mt-1 text-xs text-muted-foreground">{r.email ?? "Email tidak tercatat"}</p>
@@ -102,6 +111,18 @@ export default function Page() {
               <label className="grid gap-1 text-xs"><span className="font-medium">Peran</span>
                 <select value={r.role} onChange={(e) => patchRow(r.id, { role: e.target.value })} className="rounded border px-2 py-1.5 text-sm">
                   {ROLES.map((role) => <option key={role} value={role}>{ROLE_LABELS[role]}</option>)}
+                </select>
+              </label>
+              <label className="grid gap-1 text-xs"><span className="font-medium">Terhubung ke siswa (portal siswa)</span>
+                <select value={r.student_id ?? ""} onChange={(e) => patchRow(r.id, { student_id: e.target.value || null })} className="rounded border px-2 py-1.5 text-sm">
+                  <option value="">— Tidak terhubung —</option>
+                  {studentOptions.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                </select>
+              </label>
+              <label className="grid gap-1 text-xs"><span className="font-medium">Kelas binaan (portal wali)</span>
+                <select value={r.class_id ?? ""} onChange={(e) => patchRow(r.id, { class_id: e.target.value || null })} className="rounded border px-2 py-1.5 text-sm">
+                  <option value="">— Tidak ada —</option>
+                  {classOptions.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
                 </select>
               </label>
               <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={r.active} onChange={(e) => patchRow(r.id, { active: e.target.checked })} className="h-3.5 w-3.5 accent-royal" />Aktif</label>
