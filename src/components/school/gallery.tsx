@@ -128,11 +128,11 @@ function PhotoTile({ photo, onOpen, square }: { photo: GalleryPhoto; onOpen: () 
   return (
     <button type="button" onClick={onOpen} className="group block w-full break-inside-avoid overflow-hidden rounded-xl border bg-muted text-left transition-all hover:shadow-lg">
       <div className={`relative w-full overflow-hidden ${square ? "aspect-square" : "aspect-[4/3]"}`}>
-        <Image src={photo.src} alt={photo.caption} fill sizes="(max-width: 640px) 50vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+        <Image src={photo.src || "/images/gallery.svg"} alt={photo.caption || "Foto galeri"} fill sizes="(max-width: 640px) 50vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105" unoptimized={photo.src?.startsWith("blob:")} />
         {photo.featured && <span className="absolute left-2 top-2 rounded-full bg-orange-soft px-2 py-0.5 text-[10px] font-bold text-navy-deep">Unggulan</span>}
       </div>
       <span className="block p-2.5">
-        <span className="block truncate text-xs font-medium text-navy-deep">{photo.caption}</span>
+        <span className="block truncate text-xs font-medium text-navy-deep">{photo.caption || "Foto kegiatan"}</span>
         <span className="block text-[11px] text-muted-foreground">{photo.category} · {photo.academicYear}</span>
       </span>
     </button>

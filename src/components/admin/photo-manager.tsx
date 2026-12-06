@@ -1,69 +1,148 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowDown, ArrowUp, ImagePlus, Star, Trash2, Upload } from "lucide-react";
 import { GALLERY_CATEGORIES } from "@/lib/site";
 import { Button } from "@/components/ui/button";
+import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { isUuid } from "@/lib/data/news-db";
 import { createMockCollection, uid } from "@/lib/services/mock-store";
-import type { GalleryPhoto } from "@/types";
 import { MOCK_ALBUMS, MOCK_PHOTOS } from "@/lib/data/content";
+import type { GalleryPhoto } from "@/types";
 
-const RATIOS = ["1:1", "4:3", "3:2", "16:9", "4:5", "3:4"];
-const STORAGE = "admin.galeri";
+const STORAGE_KEY = "admin.galeri";
+const BUCKET = "media";
+
+type Row = Record<string, unknown>;
+const str = (v: unknown): string => (typeof v === "string" ? v : v == null ? "" : String(v));
+const bool = (v: unknown): boolean => v === true || v === "true";
+const dateOnly = (v: unknown): string => (typeof v === "string" && v ? v.slice(0, 10) : "");
+const statusOf = (v: unknown): GalleryPhoto["status"] => (v === "draft" || v === "scheduled" || v === "archived" || v === "published" ? v : "draft");
+
+const photoFromRow = (r: Row): GalleryPhoto => ({
+  id: str(r.id),
+  src: str(r.url),
+  caption: str(r.caption),
+  category: str(r.category),
+  academicYear: str(r.academic_year),
+  albumId: str(r.album_id) || undefined,
+  date: dateOnly(r.date),
+  featured: bool(r.featured),
+  order: typeof r.order_idx === "number" ? r.order_idx : Number(r.order_idx ?? 0),
+  originalName: str(r.original_name) || undefined,
+  cropRatio: str(r.crop_ratio) || undefined,
+  compressed: bool(r.compressed),
+  status: statusOf(r.status),
+  createdAt: str(r.created_at),
+  updatedAt: str(r.created_at),
+});
 
 export function PhotoManager() {
-  const [collection] = useState(() => createMockCollection<GalleryPhoto>(STORAGE, MOCK_PHOTOS));
-  const [photos, setPhotos] = useState<GalleryPhoto[]>(() => collection.list().sort((a, b) => a.order - b.order));
-  const [pending, setPending] = useState<{ name: string; url: string; caption: string; category: string; ratio: string; compress: boolean }[]>([]);
+  const configured = isSupabaseConfigured();
+  const [collection] = useState(() => createMockCollection<GalleryPhoto>(STORAGE_KEY, MOCK_PHOTOS));
+  const [photos, setPhotos] = useState<GalleryPhoto[]>(() => (configured ? [] : collection.list().sort((a, b) => a.order - b.order)));
+  const [loading, setLoading] = useState(configured);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState<{ file: File; name: string; url: string; caption: string; category: string }[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
-  const refresh = () => setPhotos(collection.list().sort((a, b) => a.order - b.order));
+
+  const refresh = async () => {
+    const sb = createClient();
+    if (!sb) { setPhotos(collection.list().sort((a, b) => a.order - b.order)); return; }
+    const { data, error: err } = await sb.from("gallery_photos").select("*").order("order_idx", { ascending: true });
+    if (err) setError(err.message); else setPhotos(((data ?? []) as Row[]).map(photoFromRow));
+  };
+
+  useEffect(() => { if (configured) { void refresh().finally(() => setLoading(false)); } }, [configured]);
 
   const onFiles = (files: FileList | null) => {
     if (!files) return;
-    const next = Array.from(files).map((f) => ({ name: f.name, url: URL.createObjectURL(f), caption: f.name.replace(/\.[^.]+$/, ""), category: GALLERY_CATEGORIES[0], ratio: "4:3", compress: true }));
-    setPending((p) => [...p, ...next]); // Preview sebelum upload
+    const next = Array.from(files).map((f) => ({ file: f, name: f.name, url: URL.createObjectURL(f), caption: f.name.replace(/\.[^.]+$/, ""), category: GALLERY_CATEGORIES[0] }));
+    setPending((p) => [...p, ...next]);
   };
 
-  const setPendingField = (i: number, patch: Partial<(typeof pending)[number]>) => setPending((p) => p.map((x, idx) => (idx === i ? { ...x, ...patch } : x)));
-
-  const commitPending = () => {
-    const maxOrder = Math.max(0, ...photos.map((p) => p.order));
-    pending.forEach((p, i) => {
-      collection.add({
-        id: uid("photo"), src: p.url, caption: p.caption, category: p.category, academicYear: "2025/2026", date: new Date().toISOString().slice(0, 10),
-        featured: false, order: maxOrder + i + 1, status: "draft", createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
-        originalName: p.name, cropRatio: p.ratio, compressed: p.compress,
-      });
-    });
-    setPending([]);
-    refresh();
+  const commitPending = async () => {
+    setError(null);
+    const sb = createClient();
+    if (!sb) {
+      const maxOrder = Math.max(0, ...photos.map((p) => p.order));
+      pending.forEach((p, i) => collection.add({ id: uid("photo"), src: p.url, caption: p.caption, category: p.category, academicYear: "2025/2026", date: new Date().toISOString().slice(0, 10), featured: false, order: maxOrder + i + 1, status: "draft", createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), originalName: p.name }));
+      setPending([]); await refresh(); return;
+    }
+    setBusy(true);
+    try {
+      const maxOrder = Math.max(0, ...photos.map((p) => p.order));
+      for (let i = 0; i < pending.length; i++) {
+        const p = pending[i];
+        const ext = p.name.includes(".") ? p.name.split(".").pop()?.toLowerCase() || "jpg" : "jpg";
+        const path = `gallery/${new Date().getFullYear()}/${Date.now()}-${i}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const up = await sb.storage.from(BUCKET).upload(path, p.file, { cacheControl: "3600", upsert: false });
+        if (up.error) throw new Error(`Upload gagal (${p.name}): ${up.error.message}`);
+        const { data: pub } = sb.storage.from(BUCKET).getPublicUrl(path);
+        const row = { url: pub.publicUrl, storage_path: path, caption: p.caption, category: p.category, academic_year: "2025/2026", date: new Date().toISOString().slice(0, 10), featured: false, order_idx: maxOrder + i + 1, status: "draft", original_name: p.name };
+        const ins = await sb.from("gallery_photos").insert(row);
+        if (ins.error) throw new Error(ins.error.message);
+      }
+      setPending([]);
+      await refresh();
+    } catch (e) { setError(e instanceof Error ? e.message : "Gagal mengunggah foto."); }
+    finally { setBusy(false); }
   };
 
-  const update = (id: string, patch: Partial<GalleryPhoto>) => { collection.update(id, patch); refresh(); };
-  const remove = (id: string) => { collection.remove(id); refresh(); };
-  const move = (id: string, dir: -1 | 1) => {
-    const list = collection.list().sort((a, b) => a.order - b.order);
+  const update = async (id: string, patch: Partial<GalleryPhoto>) => {
+    setError(null);
+    const sb = createClient();
+    if (!sb || !isUuid(id)) { collection.update(id, patch); await refresh(); return; }
+    const row: Record<string, unknown> = {};
+    if (patch.caption !== undefined) row.caption = patch.caption;
+    if (patch.category !== undefined) row.category = patch.category;
+    if (patch.date !== undefined) row.date = patch.date || null;
+    if (patch.albumId !== undefined) row.album_id = patch.albumId || null;
+    if (patch.featured !== undefined) row.featured = patch.featured;
+    if (patch.status !== undefined) row.status = patch.status;
+    if (patch.order !== undefined) row.order_idx = patch.order;
+    const { error: err } = await sb.from("gallery_photos").update(row).eq("id", id);
+    if (err) setError(err.message); else await refresh();
+  };
+
+  const remove = async (id: string) => {
+    if (!confirm("Hapus foto ini?")) return;
+    setError(null);
+    const sb = createClient();
+    if (!sb || !isUuid(id)) { collection.remove(id); await refresh(); return; }
+    const { error: err } = await sb.from("gallery_photos").delete().eq("id", id);
+    if (err) setError(err.message); else await refresh();
+  };
+
+  const move = async (id: string, dir: -1 | 1) => {
+    const list = [...photos].sort((a, b) => a.order - b.order);
     const i = list.findIndex((p) => p.id === id);
     const j = i + dir;
     if (j < 0 || j >= list.length) return;
     const a = list[i], b = list[j];
-    collection.update(a.id, { order: b.order }); collection.update(b.id, { order: a.order });
-    refresh();
+    const sb = createClient();
+    if (!sb || !isUuid(a.id) || !isUuid(b.id)) { collection.update(a.id, { order: b.order }); collection.update(b.id, { order: a.order }); await refresh(); return; }
+    await sb.from("gallery_photos").update({ order_idx: b.order }).eq("id", a.id);
+    await sb.from("gallery_photos").update({ order_idx: a.order }).eq("id", b.id);
+    await refresh();
   };
 
   return (
     <div className="grid gap-6">
-      {/* Upload area */}
+      {configured ? <p className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-900"><strong>Terhubung Supabase.</strong> Foto diunggah ke Storage bucket <code>media</code> dan tampil di galeri publik setelah diterbitkan.</p> : <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900"><strong>Simulasi.</strong> Supabase belum terkonfigurasi; foto hanya lokal di perangkat ini.</p>}
+      {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+
       <div className="rounded-2xl border-2 border-dashed border-royal/30 bg-white p-6 text-center">
         <ImagePlus className="mx-auto h-8 w-8 text-royal" aria-hidden />
         <p className="mt-2 font-semibold text-navy-deep">Upload foto tunggal atau banyak sekaligus</p>
-        <p className="mt-1 text-sm text-muted-foreground">Pratinjau sebelum upload · kompresi · crop rasio · (penyimpanan lokal sementara; Supabase Storage Fase 2)</p>
+        <p className="mt-1 text-sm text-muted-foreground">{configured ? "Foto disimpan ke Supabase Storage. Tambahkan sebagai Draft lalu terbitkan." : "Mode simulasi lokal."}</p>
         <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
-        <Button className="mt-4" onClick={() => fileRef.current?.click()}><Upload className="h-4 w-4" /> Pilih Foto</Button>
+        <Button className="mt-4" onClick={() => fileRef.current?.click()} disabled={busy}><Upload className="h-4 w-4" /> Pilih Foto</Button>
       </div>
 
-      {/* Pending preview */}
       {pending.length > 0 && (
         <div className="rounded-2xl border bg-white p-4">
           <h3 className="mb-3 font-bold text-navy-deep">Pratinjau sebelum upload ({pending.length})</h3>
@@ -71,31 +150,25 @@ export function PhotoManager() {
             {pending.map((p, i) => (
               <div key={p.name + i} className="rounded-xl border p-3">
                 <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted"><Image src={p.url} alt={p.name} fill sizes="200px" className="object-cover" unoptimized /></div>
-                <input value={p.caption} onChange={(e) => setPendingField(i, { caption: e.target.value })} placeholder="Caption" aria-label="Caption" className="mt-2 w-full rounded border px-2 py-1 text-sm" />
-                <div className="mt-2 grid gap-1.5">
-                  <select value={p.category} onChange={(e) => setPendingField(i, { category: e.target.value })} className="rounded border px-2 py-1 text-xs" aria-label="Kategori">{GALLERY_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</select>
-                  <div className="flex items-center gap-2"><label className="text-xs">Rasio</label><select value={p.ratio} onChange={(e) => setPendingField(i, { ratio: e.target.value })} className="rounded border px-2 py-1 text-xs" aria-label="Rasio crop">{RATIOS.map((r) => <option key={r} value={r}>{r}</option>)}</select></div>
-                  <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={p.compress} onChange={(e) => setPendingField(i, { compress: e.target.checked })} className="h-3.5 w-3.5 accent-royal" />Kompresi gambar</label>
-                </div>
+                <input value={p.caption} onChange={(e) => setPending((arr) => arr.map((x, idx) => idx === i ? { ...x, caption: e.target.value } : x))} placeholder="Caption" aria-label="Caption" className="mt-2 w-full rounded border px-2 py-1 text-sm" />
+                <select value={p.category} onChange={(e) => setPending((arr) => arr.map((x, idx) => idx === i ? { ...x, category: e.target.value } : x))} className="mt-2 w-full rounded border px-2 py-1 text-xs" aria-label="Kategori">{GALLERY_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</select>
                 <button type="button" onClick={() => setPending((arr) => arr.filter((_, idx) => idx !== i))} className="mt-2 text-xs text-red-600 hover:underline">Batalkan</button>
               </div>
             ))}
           </div>
-          <div className="mt-4 flex justify-end gap-2"><Button variant="outline" onClick={() => setPending([])}>Batal</Button><Button onClick={commitPending}>Tambahkan ke galeri</Button></div>
-          <p className="mt-2 text-xs text-muted-foreground">Foto ditambahkan sebagai Draft; atur kategori/tanggal/album/unggulan & terbitkan di bawah. Crop visual dapat disempurnakan admin.</p>
+          <div className="mt-4 flex justify-end gap-2"><Button variant="outline" onClick={() => setPending([])} disabled={busy}>Batal</Button><Button onClick={commitPending} disabled={busy}>{busy ? "Mengunggah…" : "Tambahkan ke galeri"}</Button></div>
+          <p className="mt-2 text-xs text-muted-foreground">Foto ditambahkan sebagai Draft; terbitkan setelah diperiksa.</p>
         </div>
       )}
 
-      {/* Existing photos */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {photos.map((p) => (
+        {loading ? <div className="rounded-xl border bg-white p-6 text-center text-sm text-muted-foreground">Memuat…</div> : photos.length === 0 ? <div className="rounded-xl border bg-white p-6 text-center text-sm text-muted-foreground">Belum ada foto.</div> : photos.map((p) => (
           <div key={p.id} className="rounded-xl border bg-white p-3">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted"><Image src={p.src} alt={p.caption} fill sizes="200px" className="object-cover" unoptimized={p.src.startsWith("blob:")} /></div>
-            <input value={p.caption} onChange={(e) => update(p.id, { caption: e.target.value })} aria-label="Caption" className="mt-2 w-full rounded border px-2 py-1 text-sm" />
+            <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted"><Image src={p.src || "/images/gallery.svg"} alt={p.caption || "Foto"} fill sizes="200px" className="object-cover" unoptimized={p.src.startsWith("blob:")} /></div>
+            <input value={p.caption} onChange={(e) => setPhotos((arr) => arr.map((x) => x.id === p.id ? { ...x, caption: e.target.value } : x))} onBlur={(e) => update(p.id, { caption: e.target.value })} aria-label="Caption" className="mt-2 w-full rounded border px-2 py-1 text-sm" />
             <div className="mt-2 grid gap-1.5">
               <select value={p.category} onChange={(e) => update(p.id, { category: e.target.value })} className="rounded border px-2 py-1 text-xs" aria-label="Kategori">{GALLERY_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</select>
-              <div className="flex items-center gap-2"><input type="date" value={p.date} onChange={(e) => update(p.id, { date: e.target.value })} className="flex-1 rounded border px-2 py-1 text-xs" aria-label="Tanggal" /></div>
-              <select value={p.albumId ?? ""} onChange={(e) => update(p.id, { albumId: e.target.value || undefined })} className="rounded border px-2 py-1 text-xs" aria-label="Album"><option value="">Tanpa album</option>{MOCK_ALBUMS.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}</select>
+              <input type="date" value={p.date} onChange={(e) => update(p.id, { date: e.target.value })} className="rounded border px-2 py-1 text-xs" aria-label="Tanggal" />
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-1">
               <Button variant="outline" size="icon" className="h-7 w-7" aria-label="Naikkan urutan" onClick={() => move(p.id, -1)}><ArrowUp className="h-3.5 w-3.5" /></Button>

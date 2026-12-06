@@ -1,8 +1,8 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from "@/lib/supabase/env";
-import { MOCK_ACHIEVEMENTS, MOCK_ANNOUNCEMENTS, MOCK_EVENTS } from "@/lib/data/content";
+import { MOCK_ACHIEVEMENTS, MOCK_ANNOUNCEMENTS, MOCK_ALBUMS, MOCK_EVENTS, MOCK_PHOTOS, MOCK_VIDEOS } from "@/lib/data/content";
 import { GTY_ROSTER } from "@/lib/data/gty";
-import type { Achievement, Announcement, CalendarEvent, ContentStatus, SchoolStat, Teacher } from "@/types";
+import type { Achievement, Announcement, CalendarEvent, ContentStatus, GalleryAlbum, GalleryPhoto, GalleryVideo, SchoolStat, Teacher } from "@/types";
 
 type Row = Record<string, unknown>;
 
@@ -133,6 +133,58 @@ const statFromRow = (r: Row): SchoolStat => ({
   category: str(r.category) || undefined,
 });
 
+const albumFromRow = (r: Row): GalleryAlbum => ({
+  id: str(r.id),
+  slug: str(r.slug),
+  title: str(r.title),
+  category: str(r.category),
+  academicYear: str(r.academic_year),
+  cover: str(r.cover_url) || "/images/gallery.svg",
+  description: str(r.description),
+  date: dateOnly(r.date),
+  featured: bool(r.featured),
+  status: statusOf(r.status),
+  createdAt: str(r.created_at),
+  updatedAt: str(r.created_at),
+});
+
+const photoFromRow = (r: Row): GalleryPhoto => ({
+  id: str(r.id),
+  src: str(r.url),
+  caption: str(r.caption),
+  category: str(r.category),
+  academicYear: str(r.academic_year),
+  albumId: str(r.album_id) || undefined,
+  date: dateOnly(r.date),
+  featured: bool(r.featured),
+  order: typeof r.order_idx === "number" ? r.order_idx : Number(r.order_idx ?? 0),
+  width: typeof r.width === "number" ? r.width : undefined,
+  height: typeof r.height === "number" ? r.height : undefined,
+  originalName: str(r.original_name) || undefined,
+  cropRatio: str(r.crop_ratio) || undefined,
+  compressed: bool(r.compressed),
+  status: statusOf(r.status),
+  createdAt: str(r.created_at),
+  updatedAt: str(r.created_at),
+});
+
+const videoFromRow = (r: Row): GalleryVideo => ({
+  id: str(r.id),
+  title: str(r.title),
+  description: str(r.description),
+  category: str(r.category),
+  academicYear: str(r.academic_year),
+  type: (str(r.type) as GalleryVideo["type"]) || "youtube",
+  url: str(r.url),
+  thumbnail: str(r.thumbnail_url) || "/images/gallery.svg",
+  date: dateOnly(r.date),
+  duration: str(r.duration) || undefined,
+  order: typeof r.order_idx === "number" ? r.order_idx : Number(r.order_idx ?? 0),
+  status: statusOf(r.status),
+  createdAt: "",
+  updatedAt: "",
+});
+
 export async function getPublicTeachers(): Promise<ContentResult<Teacher>> {
   const sb = anonClient();
   if (!sb) return { items: [...GTY_ROSTER], source: "mock" };
@@ -157,4 +209,36 @@ export async function getSchoolStats(): Promise<ContentResult<SchoolStat>> {
   const { data, error } = await sb.from("school_stats").select("*").order("order_idx", { ascending: true });
   if (error) return { items: [], source: "mock" };
   return { items: ((data ?? []) as Row[]).map(statFromRow), source: "supabase" };
+}
+
+export async function getPublishedGallery(): Promise<{ albums: GalleryAlbum[]; photos: GalleryPhoto[]; videos: GalleryVideo[]; source: "supabase" | "mock" }> {
+  const sb = anonClient();
+  if (!sb) return { albums: [...MOCK_ALBUMS], photos: MOCK_PHOTOS.filter((p) => p.status === "published"), videos: MOCK_VIDEOS.filter((v) => v.status === "published"), source: "mock" };
+  const [a, p, v] = await Promise.all([
+    sb.from("gallery_albums").select("*").eq("status", "published").order("date", { ascending: false }),
+    sb.from("gallery_photos").select("*").eq("status", "published").order("order_idx", { ascending: true }),
+    sb.from("gallery_videos").select("*").eq("status", "published").order("order_idx", { ascending: true }),
+  ]);
+  if (a.error || p.error || v.error) return { albums: [...MOCK_ALBUMS], photos: MOCK_PHOTOS.filter((x) => x.status === "published"), videos: MOCK_VIDEOS.filter((x) => x.status === "published"), source: "mock" };
+  return {
+    albums: ((a.data ?? []) as Row[]).map(albumFromRow),
+    photos: ((p.data ?? []) as Row[]).map(photoFromRow),
+    videos: ((v.data ?? []) as Row[]).map(videoFromRow),
+    source: "supabase",
+  };
+}
+
+export async function getGalleryAlbumBySlug(slug: string): Promise<{ album?: GalleryAlbum; photos: GalleryPhoto[]; source: "supabase" | "mock" }> {
+  const sb = anonClient();
+  if (sb) {
+    const { data: album, error } = await sb.from("gallery_albums").select("*").eq("slug", slug).eq("status", "published").maybeSingle();
+    if (!error && album) {
+      const { data: photos } = await sb.from("gallery_photos").select("*").eq("album_id", album.id).eq("status", "published").order("order_idx", { ascending: true });
+      return { album: albumFromRow(album as Row), photos: ((photos ?? []) as Row[]).map(photoFromRow), source: "supabase" };
+    }
+    if (!error && !album) return { photos: [], source: "supabase" };
+  }
+  const a = MOCK_ALBUMS.find((x) => x.slug === slug);
+  const photos = a ? MOCK_PHOTOS.filter((p) => p.albumId === a.id || p.category === a.category) : [];
+  return { album: a, photos, source: "mock" };
 }

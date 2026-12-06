@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/client";
 import { isUuid } from "@/lib/data/news-db";
 import type { CrudAdapter } from "@/components/admin/admin-kit";
-import type { Achievement, Announcement, CalendarEvent, ContentStatus, SchoolProgram, Teacher } from "@/types";
+import type { Achievement, Announcement, CalendarEvent, ContentStatus, GalleryAlbum, GalleryPhoto, GalleryVideo, SchoolProgram, Teacher } from "@/types";
 
 /**
  * Adapter CRUD Supabase untuk modul CMS (admin). Dipakai oleh AdminCrud.
@@ -245,4 +245,71 @@ const statToRow = (s: SchoolStatRow): Row => ({
 });
 
 export const statAdapter = makeAdapter<SchoolStatRow>("school_stats", { column: "order_idx", ascending: true }, statFromRow, statToRow);
+
+/* ----------------------------------- Album ------------------------------------- */
+
+const albumFromRow = (r: Row): GalleryAlbum => ({
+  id: str(r.id),
+  slug: str(r.slug),
+  title: str(r.title),
+  category: str(r.category),
+  academicYear: str(r.academic_year),
+  cover: str(r.cover_url),
+  description: str(r.description),
+  date: dateOnly(r.date),
+  featured: bool(r.featured),
+  status: statusOf(r.status),
+  createdAt: str(r.created_at),
+  updatedAt: str(r.created_at),
+});
+
+const albumToRow = (a: GalleryAlbum): Row => ({
+  slug: a.slug || slugify(a.title) || `album-${Date.now().toString(36)}`,
+  title: a.title,
+  category: a.category,
+  academic_year: a.academicYear || null,
+  cover_url: a.cover || null,
+  description: a.description || null,
+  date: a.date || null,
+  featured: Boolean(a.featured),
+  status: a.status,
+});
+
+export const albumAdapter = makeAdapter<GalleryAlbum>("gallery_albums", { column: "date" }, albumFromRow, albumToRow);
+
+/* ----------------------------------- Video ------------------------------------- */
+
+const videoFromRow = (r: Row): GalleryVideo => ({
+  id: str(r.id),
+  title: str(r.title),
+  description: str(r.description),
+  category: str(r.category),
+  academicYear: str(r.academic_year),
+  type: (str(r.type) as GalleryVideo["type"]) || "youtube",
+  url: str(r.url),
+  thumbnail: str(r.thumbnail_url),
+  date: dateOnly(r.date),
+  duration: str(r.duration) || undefined,
+  order: typeof r.order_idx === "number" ? r.order_idx : Number(r.order_idx ?? 0),
+  status: statusOf(r.status),
+  createdAt: "",
+  updatedAt: "",
+});
+
+const videoToRow = (v: GalleryVideo): Row => ({
+  title: v.title,
+  description: v.description || null,
+  category: v.category || null,
+  academic_year: v.academicYear || null,
+  type: v.type || "youtube",
+  url: v.url || null,
+  thumbnail_url: v.thumbnail || null,
+  date: v.date || null,
+  duration: v.duration || null,
+  order_idx: v.order ?? 0,
+  status: v.status,
+});
+
+export const videoAdapter = makeAdapter<GalleryVideo>("gallery_videos", { column: "order_idx", ascending: true }, videoFromRow, videoToRow);
+
 
