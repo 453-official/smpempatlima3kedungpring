@@ -30,7 +30,7 @@ export default function Page() {
 
   return (<div className="mx-auto max-w-3xl space-y-6">
     <SectionTitle title="Pengaturan Akun" />
-    <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><strong>Simulasi Fase 1.</strong> Perubahan tidak menyimpan data server. Backend Fase 2.</div>
+    <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><strong>Catatan.</strong> Perubahan profil belum tersimpan ke server. Ganti kata sandi tersimpan bila akun terhubung Supabase.</div>
 
     {/* Data basis */}
     <Card className="border bg-white p-5">
