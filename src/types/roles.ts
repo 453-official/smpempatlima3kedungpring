@@ -31,6 +31,31 @@ export const ADMIN_SYSTEM_HREFS = [
 /** Menu konten/informasi situs (diizinkan Admin Pengelola Dasar). */
 export const ADMIN_CONTENT_LABEL = "Seluruh informasi situs";
 
+/**
+ * Halaman yang boleh diakses Admin Pengelola: HANYA perubahan postingan/konten.
+ * Semua pengaturan situs, profil, PPDB, media sosial, menu, homepage, pesan,
+ * pendaftar, dan pengguna tetap milik Administrator.
+ */
+export const ADMIN_PENGELOLA_ALLOWED_HREFS = [
+  "/admin",             // dashboard ringkasan
+  "/admin/berita",
+  "/admin/galeri",
+  "/admin/video",
+  "/admin/album",
+  "/admin/prestasi",
+  "/admin/pengumuman",
+  "/admin/program",
+  "/admin/guru",
+  "/admin/kalender",
+  "/admin/statistik",
+];
+
+/** Cek apakah sebuah path admin boleh dibuka Admin Pengelola (hanya konten). */
+export function isAdminPengelolaPath(pathname: string): boolean {
+  if (pathname === "/admin") return true;
+  return ADMIN_PENGELOLA_ALLOWED_HREFS.some((h) => h !== "/admin" && (pathname === h || pathname.startsWith(h + "/")));
+}
+
 /** @deprecated diganti filter ADMIN_SYSTEM_HREFS; disimpan kompatibilitas. */
 export const ADMIN_PENGELOLA_HREFS = [
   "/admin", "/admin/profil", "/admin/sambutan", "/admin/berita", "/admin/galeri", "/admin/video", "/admin/album", "/admin/prestasi",

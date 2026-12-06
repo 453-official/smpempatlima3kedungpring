@@ -10,7 +10,7 @@ import { SimulatedBadge } from "@/components/school/common";
 import { PUBLISHED_NEWS, MOCK_NEWS } from "@/lib/data/news";
 import { MOCK_PHOTOS, MOCK_VIDEOS, MOCK_ANNOUNCEMENTS, MOCK_PROGRAMS, MOCK_TEACHERS, MOCK_ACHIEVEMENTS } from "@/lib/data/content";
 import { ADMIN_NAV } from "@/lib/admin-nav";
-import { ADMIN_SYSTEM_HREFS } from "@/types/roles";
+import { isAdminPengelolaPath } from "@/types/roles";
 import { useEffect, useState } from "react";
 import { SyncCenter } from "@/components/admin/sync-center";
 
@@ -26,7 +26,7 @@ const MOCK_STATS = [
 ];
 
 export default function AdminDashboard() {
-  const [role, setRole] = useState("administrator");
+  const [role, setRole] = useState<string | null>(null);
   const [stats, setStats] = useState(MOCK_STATS);
   const [live, setLive] = useState(false);
   useEffect(() => {
@@ -51,9 +51,12 @@ export default function AdminDashboard() {
     })();
     return () => { cancelled = true; };
   }, []);
-  useEffect(() => { try { setRole(window.localStorage.getItem("smp453.admin.role") ?? "administrator"); } catch {} }, []);
+  useEffect(() => {
+    // Ambil peran asli dari sesi Supabase (bukan localStorage yang bisa dipalsukan).
+    fetch("/api/auth/session").then((r) => r.json()).then((d) => setRole(d?.user?.role ?? "administrator")).catch(() => setRole("administrator"));
+  }, []);
   const restricted = role === "admin_pengelola";
-  const menus = restricted ? ADMIN_NAV.filter((m) => !ADMIN_SYSTEM_HREFS.includes(m.href)) : ADMIN_NAV;
+  const menus = restricted ? ADMIN_NAV.filter((m) => isAdminPengelolaPath(m.href)) : ADMIN_NAV;
   const drafts = MOCK_NEWS.filter((n) => n.status === "draft").length;
   const scheduled = MOCK_NEWS.filter((n) => n.status === "scheduled").length;
 
