@@ -9,7 +9,7 @@ export default function Page() {
   const pct = total ? Math.round(((a!.hadir) / total) * 100) : 0;
   return (<div className="mx-auto max-w-5xl space-y-4">
     <SectionTitle title="Rekap Kehadiran Pribadi" />
-    <p className="text-sm text-muted-foreground">Kehadiran khusus siswa sesi aktif. (Simulasi.)</p>
+    <p className="text-sm text-muted-foreground">Kehadiran khusus siswa sesi aktif. {data?.student.isSimulation ? " (Simulasi.)" : ""}</p>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard label="Hadir" value={a?.hadir ?? 0} accent="emerald-600" />
       <StatCard label="Sakit" value={a?.sakit ?? 0} accent="amber-600" />

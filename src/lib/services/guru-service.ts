@@ -1,7 +1,92 @@
-/** Guru data service (Fase 1 simulasi; filter guru + kelas/mapel diampu; Fase 2 Supabase+RLS). */
+/**
+ * Guru data service.
+ * Bila login Supabase sungguhan, ringkasan diambil dari tugas yang dibuat
+ * guru tersebut (created_by = auth.uid()) beserta kelas diampu dari tugas itu.
+ * Kebijakan RLS membatasi sesuai peran. Tanpa sesi Supabase → simulasi.
+ */
+import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { getPortalProfile, recapAttendance } from "@/lib/services/portal-session";
 import type { Guru, GuruSummary } from "@/types/guru";
+
 const KEY = "smp453.guru.session";
 export const SAMPLE_GURU: Guru = { id: "guru-sim-001", name: "[Nama Guru — sesi aktif]", photoUrl: null, username: "guru", subjects: [], classes: [], academicYear: "2026/2027", isSimulation: true };
-export function getCurrentGuru(): Guru { if (typeof window !== "undefined") { try { const r = window.localStorage.getItem(KEY); if (r) return JSON.parse(r) as Guru; } catch {} } return SAMPLE_GURU; }
-export async function fetchGuruSummary(): Promise<GuruSummary> { await new Promise((r) => setTimeout(r, 600)); return { totalClasses: 0, totalStudents: 0, totalSubjects: 0, attendance: { hadir: 0, sakit: 0, izin: 0, alpa: 0 }, assignmentsToGrade: 0, scheduleToday: [], syncConnected: false, lastSyncedAt: null }; }
-export async function changeGuruPasswordSimulated(_c: string, _n: string): Promise<{ ok: boolean; message: string }> { await new Promise((r) => setTimeout(r, 700)); return { ok: true, message: "Simulasi: kata sandi akan diubah pada backend Fase 2." }; }
+
+export function getCurrentGuru(): Guru {
+  if (typeof window !== "undefined") {
+    try { const r = window.localStorage.getItem(KEY); if (r) return JSON.parse(r) as Guru; } catch { /* ignore */ }
+  }
+  return SAMPLE_GURU;
+}
+
+type Row = Record<string, unknown>;
+const str = (v: unknown): string => (typeof v === "string" ? v : v == null ? "" : String(v));
+
+export async function fetchGuruSummary(): Promise<GuruSummary> {
+  if (isSupabaseConfigured()) {
+    const profile = await getPortalProfile();
+    const sb = createClient();
+    if (profile && sb) {
+      const { data: asg } = await sb.from("assignments").select("id,subject,class_id,title").eq("created_by", profile.userId);
+      const myAssignments = (asg ?? []) as Row[];
+      const classIds = [...new Set(myAssignments.map((a) => str(a.class_id)).filter(Boolean))];
+      const subjects = [...new Set(myAssignments.map((a) => str(a.subject)).filter(Boolean))];
+
+      let totalStudents = 0;
+      if (classIds.length) {
+        const { count } = await sb.from("students").select("*", { count: "exact", head: true }).in("class_id", classIds).eq("active", true);
+        totalStudents = count ?? 0;
+      }
+
+      let assignmentsToGrade = 0;
+      const myAssignmentIds = myAssignments.map((a) => str(a.id));
+      if (myAssignmentIds.length) {
+        const [{ data: subs }, { data: grd }] = await Promise.all([
+          sb.from("submissions").select("student_id,assignment_id").in("assignment_id", myAssignmentIds),
+          sb.from("grades").select("student_id,title").in("subject", subjects.length ? subjects : ["__none__"]),
+        ]);
+        const gradedKeys = new Set(((grd ?? []) as Row[]).map((g) => `${str(g.student_id)}|${str(g.title)}`));
+        const titleByAssignment = new Map(myAssignments.map((a) => [str(a.id), str(a.title)]));
+        assignmentsToGrade = ((subs ?? []) as Row[]).filter((s2) => !gradedKeys.has(`${str(s2.student_id)}|${titleByAssignment.get(str(s2.assignment_id)) ?? ""}`)).length;
+      }
+
+      let attendance = { hadir: 0, sakit: 0, izin: 0, alpa: 0 };
+      if (classIds.length) {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const { data: att } = await sb.from("attendance").select("status").in("class_id", classIds).eq("date", todayStr);
+        attendance = recapAttendance(((att ?? []) as Row[]).map((a) => str(a.status)));
+      }
+
+      return {
+        totalClasses: classIds.length,
+        totalStudents,
+        totalSubjects: subjects.length,
+        attendance,
+        assignmentsToGrade,
+        scheduleToday: [],
+        syncConnected: true,
+        lastSyncedAt: new Date().toISOString(),
+      };
+    }
+  }
+  await new Promise((r) => setTimeout(r, 300));
+  return { totalClasses: 0, totalStudents: 0, totalSubjects: 0, attendance: { hadir: 0, sakit: 0, izin: 0, alpa: 0 }, assignmentsToGrade: 0, scheduleToday: [], syncConnected: false, lastSyncedAt: null };
+}
+
+export async function changeGuruPasswordSimulated(current: string, next: string): Promise<{ ok: boolean; message: string }> {
+  if (next.length < 8) return { ok: false, message: "Kata sandi baru minimal 8 karakter." };
+  if (isSupabaseConfigured()) {
+    const sb = createClient();
+    if (sb) {
+      const { data: { user } } = await sb.auth.getUser();
+      if (user?.email) {
+        const re = await sb.auth.signInWithPassword({ email: user.email, password: current });
+        if (re.error) return { ok: false, message: "Kata sandi saat ini salah." };
+        const up = await sb.auth.updateUser({ password: next });
+        if (up.error) return { ok: false, message: up.error.message };
+        return { ok: true, message: "Kata sandi berhasil diubah." };
+      }
+    }
+  }
+  return { ok: false, message: "Simulasi: kata sandi akan diubah pada backend Fase 2." };
+}

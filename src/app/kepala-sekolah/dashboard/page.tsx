@@ -11,7 +11,7 @@ function Inner() {
   if (loading) return <KsLoading label="Memuat dashboard kepala sekolah…" />; if (error) return <KsError message={error} onRetry={reload} />; if (!data) return <KsEmpty title="Data sekolah belum tersedia" />;
   const a = data.attendancePeriod; const total = a.hadir + a.sakit + a.izin + a.alpa; const pct = total ? Math.round((a.hadir / total) * 100) : 0;
   return (<div className="mx-auto max-w-6xl space-y-6">
-    <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><strong>Simulasi Fase 1.</strong> Data lintas kelas contoh & difilter cakupan sekolah; belum terhubung backend. Angka resmi (siswa/GTY) dari data sekolah; sisanya disinkronkan sistem.</div>
+    {data.headmaster.isSimulation && (<div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><strong>Simulasi Fase 1.</strong> Data lintas kelas contoh & difilter cakupan sekolah; belum terhubung backend. Angka resmi (siswa/GTY) dari data sekolah; sisanya disinkronkan sistem.</div>)}
     {/* Header info periode */}
     <Card className="flex flex-wrap items-center justify-between gap-2 border bg-white p-4 text-sm"><span><strong className="text-navy-deep">Periode aktif:</strong> {data.period}</span><span className="inline-flex items-center gap-1.5 text-muted-foreground"><RefreshCw className="h-3.5 w-3.5" /> Sistem: {data.sync.connected ? "Terhubung" : "Belum terhubung"} · sumber {data.sync.sourceApps} · sinkron {data.sync.lastSyncedAt ? new Date(data.sync.lastSyncedAt).toLocaleString("id-ID") : "—"}</span></Card>
 

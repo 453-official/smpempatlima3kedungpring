@@ -19,7 +19,7 @@ function Dashboard() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><strong>Simulasi Fase 1.</strong> Data kelas binaan contoh & difilter kelas wali; belum terhubung backend. Tidak ada siswa sungguhan.</div>
+      {data.wali.isSimulation && (<div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><strong>Simulasi Fase 1.</strong> Data kelas binaan contoh & difilter kelas wali; belum terhubung backend. Tidak ada siswa sungguhan.</div>)}
 
       {/* Ringkasan kelas binaan */}
       <section aria-label="Ringkasan kelas binaan">

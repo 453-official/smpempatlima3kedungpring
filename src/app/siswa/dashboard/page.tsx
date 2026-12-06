@@ -20,9 +20,9 @@ export default function Page() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       {/* Simulasi note */}
-      <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+      {s.isSimulation && (<div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
         <strong>Simulasi Fase 1.</strong> Data di bawah ini contoh & difilter khusus siswa sesi aktif; belum terhubung backend. Data siswa sungguhan tidak ditampilkan.
-      </div>
+      </div>)}
 
       {/* Header profil singkat siswa */}
       <Card className="border bg-white p-5">

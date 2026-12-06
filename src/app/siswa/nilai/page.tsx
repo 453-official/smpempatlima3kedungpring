@@ -9,7 +9,7 @@ export default function Page() {
   const grades = data?.grades ?? []; const rep = data?.report;
   return (<div className="mx-auto max-w-5xl space-y-6">
     <SectionTitle title="Nilai Pribadi & Capaian Belajar" />
-    <p className="text-sm text-muted-foreground">Rekap nilai tugas/ulangan & rapor khusus siswa sesi aktif. (Simulasi.)</p>
+    <p className="text-sm text-muted-foreground">Rekap nilai tugas/ulangan & rapor khusus siswa sesi aktif. {data?.student.isSimulation ? " (Simulasi.)" : ""}</p>
     {/* Rekap */}
     <div className="grid gap-3 sm:grid-cols-3">
       <Card className="border bg-white p-4"><p className="text-xs font-semibold uppercase text-muted-foreground">Rerata sementara</p><p className="mt-1 text-2xl font-bold text-royal">{rep?.average || "—"}</p></Card>

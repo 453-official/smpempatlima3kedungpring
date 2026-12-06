@@ -13,7 +13,7 @@ function Inner() {
   if (loading) return <div role="status" className="flex items-center justify-center gap-3 rounded-2xl border bg-white p-8 text-sm text-muted-foreground"><span className="h-4 w-4 animate-spin rounded-full border-2 border-royal border-t-transparent" />Memuat…</div>;
   const a = sum?.attendance ?? { hadir: 0, sakit: 0, izin: 0, alpa: 0 };
   return (<div className="mx-auto max-w-6xl space-y-6">
-    <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><strong>Simulasi Fase 1.</strong> Data kelas/mapel diampu contoh & difilter guru; belum terhubung backend. Tidak ada data sungguhan dikarang.</div>
+    {!sum?.syncConnected && (<div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><strong>Simulasi Fase 1.</strong> Data kelas/mapel diampu contoh & difilter guru; belum terhubung backend. Tidak ada data sungguhan dikarang.</div>)}
     <div><h1 className="text-xl font-bold text-navy-deep">Ringkasan Guru</h1><p className="text-sm text-muted-foreground">Kelas diampu, jadwal, materi, tugas, kuis, kehadiran, nilai.</p></div>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <Card className="border bg-white p-4"><div className="flex items-center gap-1.5 text-xs text-muted-foreground"><Layers className="h-3.5 w-3.5" /> Kelas diampu</div><p className="mt-1 text-2xl font-bold text-navy-deep">{sum?.totalClasses ?? 0}</p></Card>
