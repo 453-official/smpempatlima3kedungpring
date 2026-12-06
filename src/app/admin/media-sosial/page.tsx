@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { SocialAccountRow, SocialStatusBadge, SOCIAL_STATUS_LABELS } from "@/components/school/social";
 import { MOCK_SOCIAL_ACCOUNTS, MOCK_SOCIAL_POSTS } from "@/lib/data/content";
 import { listRows, saveRows } from "@/lib/services/settings-store";
+import { RefCrud } from "@/components/admin/ref-crud";
 import type { SocialConnectionStatus, SocialPlatformInfo } from "@/types";
 
 const STATUSES = Object.keys(SOCIAL_STATUS_LABELS) as SocialConnectionStatus[];
@@ -94,6 +95,32 @@ export default function Page() {
       <p className="text-sm text-muted-foreground">Arsitektur siap mengambil postingan terbaru via API resmi / embed resmi setelah token platform dikonfigurasi administrator. Tanpa scraping. Saat ini feed publik membaca tabel postingan di database.</p>
       <Button className="mt-3" variant="outline" disabled title="Memerlukan kredensial platform resmi">Sinkronkan sekarang (menunggu kredensial)</Button>
     </Card>
+
+    <div className="mb-6">
+      <RefCrud
+        hideHeader
+        table="social_posts"
+        title="Postingan media sosial"
+        description="Kelola postingan yang tampil di beranda dan halaman media sosial."
+        orderBy="published_at"
+        searchKeys={["caption", "author", "platform"]}
+        defaults={{ is_simulation: false, type: "image", platform: "instagram" }}
+        fields={[
+          { key: "platform", label: "Platform", type: "select", options: [
+            { value: "instagram", label: "Instagram" }, { value: "facebook", label: "Facebook" },
+            { value: "youtube", label: "YouTube" }, { value: "tiktok", label: "TikTok" },
+            { value: "whatsapp", label: "WhatsApp" }, { value: "lainnya", label: "Lainnya" },
+          ] },
+          { key: "author", label: "Penulis/akun" },
+          { key: "caption", label: "Caption", placeholder: "Teks postingan" },
+          { key: "thumbnail_url", label: "Thumbnail (URL)" },
+          { key: "url", label: "Tautan postingan asli" },
+          { key: "published_at", label: "Tanggal terbit", type: "date" },
+          { key: "type", label: "Jenis", type: "select", options: [{ value: "image", label: "Foto" }, { value: "video", label: "Video" }] },
+          { key: "is_simulation", label: "Tandai sebagai simulasi", type: "checkbox" },
+        ]}
+      />
+    </div>
 
     <Card className="border bg-white p-5">
       <h2 className="mb-3 font-bold text-navy-deep">Pratinjau Feed ({MOCK_SOCIAL_POSTS.length} konten simulasi)</h2>

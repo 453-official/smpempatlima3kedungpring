@@ -48,6 +48,7 @@ export const ADMIN_PENGELOLA_ALLOWED_HREFS = [
   "/admin/guru",
   "/admin/kalender",
   "/admin/statistik",
+  "/admin/media-sosial",
 ];
 
 /** Cek apakah sebuah path admin boleh dibuka Admin Pengelola (hanya konten). */

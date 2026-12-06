@@ -25,6 +25,8 @@ interface Props {
   defaults?: Record<string, unknown>;
   /** Bila=true pada field checkbox ini, baris lain dinonaktifkan dulu (mis. tahun ajaran aktif). */
   uniqueActiveKey?: string;
+  /** Sembunyikan header halaman (saat dipakai dalam halaman yang sudah punya header). */
+  hideHeader?: boolean;
 }
 
 type Row = Record<string, unknown> & { id: string };
@@ -32,7 +34,7 @@ type Form = Record<string, string | boolean>;
 
 const str = (v: unknown): string => (typeof v === "string" ? v : v == null ? "" : String(v));
 
-export function RefCrud({ table, title, description, fields, orderBy, searchKeys, defaults = {}, uniqueActiveKey }: Props) {
+export function RefCrud({ table, title, description, fields, orderBy, searchKeys, defaults = {}, uniqueActiveKey, hideHeader }: Props) {
   const configured = isSupabaseConfigured();
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(configured);
@@ -141,7 +143,7 @@ export function RefCrud({ table, title, description, fields, orderBy, searchKeys
   };
 
   return (<>
-    <AdminPageHeader title={title} description={description} />
+    {!hideHeader && <AdminPageHeader title={title} description={description} />}
     {error && <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     {!configured && <p className="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Supabase belum terkonfigurasi; data asli tidak dapat dimuat atau disimpan.</p>}
 
