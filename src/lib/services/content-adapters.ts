@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/client";
 import { isUuid } from "@/lib/data/news-db";
 import type { CrudAdapter } from "@/components/admin/admin-kit";
-import type { Achievement, Announcement, ContentStatus, SchoolProgram, Teacher } from "@/types";
+import type { Achievement, Announcement, CalendarEvent, ContentStatus, SchoolProgram, Teacher } from "@/types";
 
 /**
  * Adapter CRUD Supabase untuk modul CMS (admin). Dipakai oleh AdminCrud.
@@ -181,3 +181,68 @@ const teacherToRow = (t: Teacher): Row => ({
 });
 
 export const teacherAdapter = makeAdapter<Teacher>("teachers", { column: "order_idx", ascending: true }, teacherFromRow, teacherToRow);
+
+/* ---------------------------------- Kalender ----------------------------------- */
+
+export type CalendarRow = CalendarEvent & { id: string };
+
+const calendarFromRow = (r: Row): CalendarRow => ({
+  id: str(r.id),
+  title: str(r.title),
+  date: dateOnly(r.date),
+  endDate: dateOnly(r.end_date) || undefined,
+  category: str(r.category),
+  description: str(r.description) || undefined,
+  color: str(r.color) || undefined,
+});
+
+const calendarToRow = (e: CalendarRow): Row => ({
+  title: e.title,
+  date: e.date || null,
+  end_date: e.endDate || null,
+  category: e.category || null,
+  description: e.description || null,
+  color: e.color || null,
+});
+
+export const calendarAdapter = makeAdapter<CalendarRow>("calendar_events", { column: "date", ascending: true }, calendarFromRow, calendarToRow);
+
+/* ---------------------------------- Statistik ---------------------------------- */
+
+export interface SchoolStatRow {
+  id: string;
+  label: string;
+  value: number;
+  suffix?: string;
+  prefix?: string;
+  note?: string;
+  isOfficial: boolean;
+  category?: string;
+  orderIdx?: number;
+}
+
+const statFromRow = (r: Row): SchoolStatRow => ({
+  id: str(r.id),
+  label: str(r.label),
+  value: typeof r.value === "number" ? r.value : Number(r.value ?? 0),
+  suffix: str(r.suffix) || undefined,
+  prefix: str(r.prefix) || undefined,
+  note: str(r.note) || undefined,
+  isOfficial: bool(r.is_official),
+  category: str(r.category) || undefined,
+  orderIdx: typeof r.order_idx === "number" ? r.order_idx : undefined,
+});
+
+const statToRow = (s: SchoolStatRow): Row => ({
+  label: s.label,
+  value: s.value,
+  suffix: s.suffix || null,
+  prefix: s.prefix || null,
+  note: s.note || null,
+  is_official: Boolean(s.isOfficial),
+  category: s.category || null,
+  order_idx: s.orderIdx ?? 0,
+});
+
+export const statAdapter = makeAdapter<SchoolStatRow>("school_stats", { column: "order_idx", ascending: true }, statFromRow, statToRow);
+

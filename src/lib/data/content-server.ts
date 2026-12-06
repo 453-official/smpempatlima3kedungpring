@@ -1,7 +1,8 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from "@/lib/supabase/env";
-import { MOCK_ACHIEVEMENTS, MOCK_ANNOUNCEMENTS } from "@/lib/data/content";
-import type { Achievement, Announcement, ContentStatus } from "@/types";
+import { MOCK_ACHIEVEMENTS, MOCK_ANNOUNCEMENTS, MOCK_EVENTS } from "@/lib/data/content";
+import { GTY_ROSTER } from "@/lib/data/gty";
+import type { Achievement, Announcement, CalendarEvent, ContentStatus, SchoolStat, Teacher } from "@/types";
 
 type Row = Record<string, unknown>;
 
@@ -99,4 +100,61 @@ export async function getAchievementByIdForAdmin(id: string): Promise<Achievemen
   const { data, error } = await sb.from("achievements").select("*").eq("id", id).maybeSingle();
   if (error || !data) return undefined;
   return achievementFromRow(data as Row);
+}
+
+const teacherFromRow = (r: Row): Teacher => ({
+  id: str(r.id),
+  name: str(r.name),
+  role: str(r.role),
+  subject: str(r.subject) || undefined,
+  photo: str(r.photo_url) || "/images/profile.svg",
+  nip: str(r.nip) || undefined,
+  email: str(r.email) || undefined,
+});
+
+const calendarFromRow = (r: Row): CalendarEvent => ({
+  id: str(r.id),
+  title: str(r.title),
+  date: dateOnly(r.date),
+  endDate: dateOnly(r.end_date) || undefined,
+  category: str(r.category),
+  description: str(r.description) || undefined,
+  color: str(r.color) || undefined,
+});
+
+const statFromRow = (r: Row): SchoolStat => ({
+  id: str(r.id),
+  label: str(r.label),
+  value: typeof r.value === "number" ? r.value : Number(r.value ?? 0),
+  suffix: str(r.suffix) || undefined,
+  prefix: str(r.prefix) || undefined,
+  note: str(r.note) || undefined,
+  isOfficial: bool(r.is_official),
+  category: str(r.category) || undefined,
+});
+
+export async function getPublicTeachers(): Promise<ContentResult<Teacher>> {
+  const sb = anonClient();
+  if (!sb) return { items: [...GTY_ROSTER], source: "mock" };
+  const { data, error } = await sb.from("teachers").select("*").order("order_idx", { ascending: true }).order("name", { ascending: true });
+  if (error) return { items: [...GTY_ROSTER], source: "mock" };
+  const items = ((data ?? []) as Row[]).map(teacherFromRow);
+  // Jangan tampilkan daftar kosong bila DB belum diisi; pakai roster resmi GTY.
+  return items.length > 0 ? { items, source: "supabase" } : { items: [...GTY_ROSTER], source: "mock" };
+}
+
+export async function getCalendarEvents(): Promise<ContentResult<CalendarEvent>> {
+  const sb = anonClient();
+  if (!sb) return { items: [...MOCK_EVENTS], source: "mock" };
+  const { data, error } = await sb.from("calendar_events").select("*").order("date", { ascending: true });
+  if (error) return { items: [...MOCK_EVENTS], source: "mock" };
+  return { items: ((data ?? []) as Row[]).map(calendarFromRow), source: "supabase" };
+}
+
+export async function getSchoolStats(): Promise<ContentResult<SchoolStat>> {
+  const sb = anonClient();
+  if (!sb) return { items: [], source: "mock" };
+  const { data, error } = await sb.from("school_stats").select("*").order("order_idx", { ascending: true });
+  if (error) return { items: [], source: "mock" };
+  return { items: ((data ?? []) as Row[]).map(statFromRow), source: "supabase" };
 }
