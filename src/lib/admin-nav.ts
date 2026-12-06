@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   LayoutDashboard, School, MessageSquareQuote, Newspaper, Image, Video, Layers, Trophy, Megaphone,
-  GraduationCap, Users, BarChart3, CalendarDays, ClipboardList, Share2, Menu, Settings2, Search, SlidersHorizontal, UserCog,
+  GraduationCap, Users, BarChart3, CalendarDays, ClipboardList, ClipboardCheck, Mail, Share2, Menu, Settings2, Search, SlidersHorizontal, UserCog,
 } from "lucide-react";
 
 export interface AdminNavItem {
@@ -25,6 +25,8 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { label: "Statistik sekolah", href: "/admin/statistik", icon: BarChart3 },
   { label: "Kalender kegiatan", href: "/admin/kalender", icon: CalendarDays },
   { label: "PPDB", href: "/admin/ppdb", icon: ClipboardList },
+  { label: "Pendaftar PPDB", href: "/admin/pendaftar", icon: ClipboardCheck },
+  { label: "Pesan kontak", href: "/admin/pesan", icon: Mail },
   { label: "Media sosial", href: "/admin/media-sosial", icon: Share2 },
   { label: "Menu navigasi", href: "/admin/menu", icon: Menu },
   { label: "Pengaturan homepage", href: "/admin/homepage", icon: SlidersHorizontal },
