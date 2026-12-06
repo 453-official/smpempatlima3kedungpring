@@ -108,6 +108,7 @@ export default async function HomePage() {
       </section>
 
       {/* ================= SAMBUTAN KEPALA SEKOLAH ================= */}
+      {show("showWelcome") && (<>
       <section className="py-16 sm:py-20">
         <Container className="grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-2xl border bg-muted shadow-xl">
@@ -139,7 +140,9 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      </>)}
       {/* ================= PROFIL SINGKAT ================= */}
+      {show("showAbout") && (<>
       <section className="bg-cream py-16 sm:py-20">
         <Container className="grid items-center gap-10 lg:grid-cols-2">
           <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border shadow-lg">
@@ -172,6 +175,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      </>)}
       {/* ================= STATISTIK & INFOGRAFIS ================= */}
       {show("showStats") && (<>
       <section className="py-16 sm:py-20">
@@ -238,6 +242,7 @@ export default async function HomePage() {
 
       </>)}
       {/* ================= RAPOR PENDIDIKAN 2025 (DATA RESMI KOSP) ================= */}
+      {show("showRapor") && (<>
       <section className="bg-cream py-16 sm:py-20">
         <Container className="max-w-4xl">
           <SectionHeading kicker={`Sumber resmi · KOSP TP ${KOSP.academicYear}`} title="Rapor Pendidikan 2025" description="Capaian riil sekolah (bukan data simulasi). Menjadi dasar Perencanaan Berbasis Data (PBD) siklus Identifikasi–Refleksi–Benahi (IRB)." align="center" className="mb-8" />
@@ -250,6 +255,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      </>)}
       {/* ================= PROGRAM UNGGULAN ================= */}
       {show("showPrograms") && (<>
       <section className="bg-navy-deep py-16 text-white sm:py-20">
@@ -376,7 +382,7 @@ export default async function HomePage() {
           </div>
 
           {/* Kalender kegiatan */}
-          <Card className="border bg-card p-6">
+          {show("showCalendar") && <Card className="border bg-card p-6">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="flex items-center gap-2 font-bold text-navy-deep"><CalendarDays className="h-5 w-5 text-royal" aria-hidden /> Kalender Kegiatan</h3>
               {calendarData.source === "mock" && <Badge variant="outline">Contoh</Badge>}
@@ -396,12 +402,13 @@ export default async function HomePage() {
               ))}
             </ul>
             <div className="mt-4"><Button asChild variant="outline" size="sm" className="w-full"><Link href="/akademik/kalender-akademik">Lihat Kalender <ArrowRight className="h-4 w-4" /></Link></Button></div>
-          </Card>
+          </Card>}
         </Container>
       </section>
 
       </>)}
       {/* ================= PERKEMBANGAN KEGIATAN (TIMELINE) ================= */}
+      {show("showTimeline") && (<>
       <section className="py-16 sm:py-20">
         <Container className="max-w-4xl">
           <SectionHeading kicker="Perkembangan Kegiatan Sekolah" title="Infographic Timeline" description={hero.timeline.length ? "Garis waktu perkembangan kegiatan sekolah." : "Garis waktu perkembangan kegiatan (contoh; dikelola administrator)."} align="center" className="mb-10" />
@@ -417,6 +424,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      </>)}
       {/* ================= MEDIA SOSIAL ================= */}
       {show("showSocial") && (<>
       <section className="py-16 sm:py-20">

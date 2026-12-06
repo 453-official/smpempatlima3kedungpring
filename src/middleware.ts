@@ -19,7 +19,7 @@ const PROTECTED: { prefix: string; login: string; roles: string[] }[] = [
 ];
 
 // Rute sistem yang hanya boleh diakses Administrator Website (bukan Admin Pengelola).
-const ADMIN_ONLY = ["/admin/pengguna", "/admin/pengaturan"];
+const ADMIN_ONLY = ["/admin/pengguna", "/admin/pengaturan", "/admin/homepage"];
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;

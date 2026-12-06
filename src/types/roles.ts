@@ -25,6 +25,7 @@ export const USER_ROLES: { id: UserRole; label: string; description: string; lan
 export const ADMIN_SYSTEM_HREFS = [
   "/admin/pengguna",    // manajemen pengguna / hak akses
   "/admin/pengaturan",  // pengaturan website, keamanan, maintenance mode
+  "/admin/homepage",    // tampilan beranda publik (administrator utama)
 ];
 
 /** Menu konten/informasi situs (diizinkan Admin Pengelola Dasar). */
