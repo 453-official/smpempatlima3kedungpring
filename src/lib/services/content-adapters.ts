@@ -196,6 +196,7 @@ const teacherFromRow = (r: Row): Teacher => ({
   subject: str(r.subject) || undefined,
   photo: str(r.photo_url),
   nip: str(r.nip) || undefined,
+  nuptk: str(r.nuptk) || undefined,
   email: str(r.email) || undefined,
 });
 
@@ -204,6 +205,7 @@ const teacherToRow = (t: Teacher): Row => ({
   role: t.role,
   subject: t.subject || null,
   nip: t.nip || null,
+  nuptk: t.nuptk || null,
   email: t.email || null,
   photo_url: t.photo || null,
 });

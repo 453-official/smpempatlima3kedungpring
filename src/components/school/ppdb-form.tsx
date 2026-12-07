@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Loader2, Send } from "lucide-react";
+import { CheckCircle2, Loader2, Paperclip, Send } from "lucide-react";
 import type { PpdbSubmission } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +18,17 @@ export function PpdbForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [state, setState] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [simulated, setSimulated] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
+  const [fileError, setFileError] = useState<string | null>(null);
+
+  const pickFiles = (list: FileList | null) => {
+    const next = list ? Array.from(list) : [];
+    if (next.length > 5) { setFileError("Maksimal 5 berkas."); return; }
+    const bad = next.find((f) => f.size > 5 * 1024 * 1024);
+    if (bad) { setFileError(`Berkas "${bad.name}" melebihi 5 MB.`); return; }
+    setFileError(null);
+    setFiles(next);
+  };
 
   const set = <K extends keyof PpdbSubmission>(k: K, v: PpdbSubmission[K]) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -41,7 +52,15 @@ export function PpdbForm() {
     if (!validate()) return;
     setState("submitting");
     try {
-      const res = await fetch("/api/ppdb", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      let res: Response;
+      if (files.length) {
+        const fd = new FormData();
+        for (const [k, v] of Object.entries(form)) fd.set(k, k === "documents" ? JSON.stringify(v) : String(v ?? ""));
+        files.forEach((f) => fd.append("files", f));
+        res = await fetch("/api/ppdb", { method: "POST", body: fd });
+      } else {
+        res = await fetch("/api/ppdb", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      }
       if (!res.ok) throw new Error("gagal");
       const data = await res.json().catch(() => ({}));
       setSimulated(Boolean(data?.simulated));
@@ -59,7 +78,7 @@ export function PpdbForm() {
             ? "Backend belum terkonfigurasi; data belum tersimpan. Silakan hubungi sekolah melalui kontak resmi."
             : "Terima kasih. Data pendaftaran Anda telah tersimpan dan akan diverifikasi oleh panitia PPDB sekolah."}
         </p>
-        <Button className="mt-5" variant="outline" onClick={() => { setForm(EMPTY); setState("idle"); }}>Isi lagi</Button>
+        <Button className="mt-5" variant="outline" onClick={() => { setForm(EMPTY); setFiles([]); setState("idle"); }}>Isi lagi</Button>
       </div>
     );
   }
@@ -97,8 +116,21 @@ export function PpdbForm() {
         </div>
       </fieldset>
 
+      <div className="grid gap-1.5">
+        <Label htmlFor="ppdbFiles">Unggah Berkas (opsional)</Label>
+        <div className="rounded-xl border-2 border-dashed border-royal/25 bg-cream/60 p-4">
+          <input id="ppdbFiles" type="file" accept=".pdf,image/jpeg,image/png,image/webp" multiple className="w-full text-sm" onChange={(e) => pickFiles(e.target.files)} aria-describedby="ppdbFilesHint" />
+          <p id="ppdbFilesHint" className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Paperclip className="h-3.5 w-3.5" aria-hidden />
+            PDF atau gambar (JPG/PNG/WebP), maks. 5 berkas × 5 MB. Boleh dikosongkan.
+          </p>
+          {files.length > 0 && <ul className="mt-2 grid gap-1 text-xs text-navy-deep">{files.map((f) => <li key={f.name + f.size}>• {f.name} ({(f.size / 1024).toFixed(0)} KB)</li>)}</ul>}
+          {fileError && <p className="mt-1 text-xs text-red-600" role="alert">{fileError}</p>}
+        </div>
+      </div>
+
       <Button type="submit" size="lg" disabled={state === "submitting"} className="w-full sm:w-auto">
-        {state === "submitting" ? <><Loader2 className="h-4 w-4 animate-spin" /> Mengirim…</> : <><Send className="h-4 w-4" /> Kirim (Simulasi)</>}
+        {state === "submitting" ? <><Loader2 className="h-4 w-4 animate-spin" /> Mengirim…</> : <><Send className="h-4 w-4" /> Kirim Pendaftaran</>}
       </Button>
       {state === "error" && <p role="alert" className="text-sm text-red-600">Terjadi kesalahan. Coba lagi.</p>}
     </form>

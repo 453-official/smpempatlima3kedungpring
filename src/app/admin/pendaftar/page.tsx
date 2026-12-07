@@ -57,7 +57,16 @@ export default function Page() {
     finally { setBusyId(null); }
   };
 
-  const docsOf = (d: unknown): string[] => (Array.isArray(d) ? d.map(String) : []);
+  const docsOf = (d: unknown): { label: string; url?: string }[] =>
+    Array.isArray(d)
+      ? d.map((x) => {
+          if (x && typeof x === "object") {
+            const o = x as Record<string, unknown>;
+            return { label: String(o.name ?? "Berkas"), url: typeof o.url === "string" ? o.url : undefined };
+          }
+          return { label: String(x) };
+        })
+      : [];
 
   return (<><AdminPageHeader title="Pendaftar PPDB" description="Data formulir pendaftaran PPDB yang masuk dari situs. Hanya admin yang dapat melihat dan mengubah statusnya." />
     {error && <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
@@ -76,7 +85,17 @@ export default function Page() {
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">Orang tua/wali: {r.parent_name ?? "-"} ({r.parent_phone ?? "-"}){r.created_at ? ` · masuk ${new Date(r.created_at).toLocaleString("id-ID")}` : ""}</p>
                 {r.address && <p className="mt-1 text-sm text-muted-foreground">Alamat: {r.address}</p>}
-                {docsOf(r.documents).length > 0 && <p className="mt-1 text-xs text-muted-foreground">Dokumen dicentang: {docsOf(r.documents).join(", ")}</p>}
+                {docsOf(r.documents).length > 0 && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Dokumen/berkas:{" "}
+                    {docsOf(r.documents).map((d, i) => (
+                      <span key={i}>
+                        {i > 0 && ", "}
+                        {d.url ? <a className="font-semibold text-royal underline" href={d.url} target="_blank" rel="noopener noreferrer">{d.label}</a> : d.label}
+                      </span>
+                    ))}
+                  </p>
+                )}
               </div>
               <label className="grid gap-1 text-xs"><span className="font-medium">Status</span>
                 <select value={r.status ?? "menunggu"} onChange={(e) => setStatus(r, e.target.value)} disabled={busyId === r.id} className="rounded-lg border px-2 py-1.5 text-sm">

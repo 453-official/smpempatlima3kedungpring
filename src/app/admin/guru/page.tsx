@@ -14,6 +14,6 @@ export default function Page() {
       adapter: isSupabaseConfigured() ? (teacherAdapter as unknown as import("@/components/admin/admin-kit").CrudAdapter<Teacher & Record<string, unknown>>) : undefined,
       columns: [{ key: "name", label: "Nama" }, { key: "role", label: "Jabatan" }, { key: "subject", label: "Bidang" }],
       fields: [
-        { key: "name", label: "Nama", required: true }, { key: "role", label: "Jabatan", required: true }, { key: "subject", label: "Bidang studi" }, { key: "nip", label: "NIP" }, { key: "email", label: "Email", type: "url" }, { key: "photo", label: "Foto (URL)", type: "url" },
+        { key: "name", label: "Nama", required: true }, { key: "role", label: "Jabatan", required: true }, { key: "subject", label: "Bidang studi" }, { key: "nip", label: "NIP" }, { key: "nuptk", label: "NUPTK (verifikasi registrasi akun)" }, { key: "email", label: "Email", type: "url" }, { key: "photo", label: "Foto (URL)", type: "url" },
       ] }} /></>);
 }

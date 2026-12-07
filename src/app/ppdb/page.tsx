@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CalendarDays, CheckCircle2, ClipboardList, FileText, HelpCircle, MessageCircle, Users } from "lucide-react";
+import { CalendarDays, CheckCircle2, ClipboardCheck, ClipboardList, FileText, HelpCircle, MessageCircle, Users } from "lucide-react";
 import { Container, PageHero, SectionHeading, SimulatedBadge } from "@/components/school/common";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -82,8 +82,13 @@ export default async function Page() {
           <Card className="border bg-card p-5 sm:p-6"><PpdbForm /></Card>
         </section>
 
+        <Card className="mt-8 flex flex-wrap items-center gap-3 border bg-royal/5 p-5 text-sm">
+          <ClipboardCheck className="h-5 w-5 text-royal" aria-hidden />
+          <span>Siswa aktif yang akan melanjutkan ke tahun pelajaran berikutnya melakukan <a className="font-semibold text-royal underline" href="/daftar-ulang">daftar ulang di sini</a>.</span>
+        </Card>
+
         {/* Kontak */}
-        <Card className="mt-8 flex flex-wrap items-center gap-3 border bg-cream p-5 text-sm">
+        <Card className="mt-4 flex flex-wrap items-center gap-3 border bg-cream p-5 text-sm">
           <MessageCircle className="h-5 w-5 text-royal" aria-hidden />
           <span>Kontak PPDB: {settings?.contactNote || profile.whatsapp || SITE.contact.whatsapp || <em className="text-muted-foreground">[nomor WhatsApp resmi diisi administrator]</em>}. Lihat <a className="text-royal underline" href="/kontak">Kontak</a>.</span>
         </Card>

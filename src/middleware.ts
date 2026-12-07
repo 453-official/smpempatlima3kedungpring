@@ -11,12 +11,15 @@ import { isAdminPengelolaPath } from "@/types/roles";
  */
 const ENFORCE = process.env.NEXT_PUBLIC_AUTH_ENFORCE === "true";
 
+const ALL_ROLES = ["administrator", "admin_pengelola", "kepala_sekolah", "wali_kelas", "guru", "siswa", "alumni", "viewer"];
 const PROTECTED: { prefix: string; login: string; roles: string[] }[] = [
   { prefix: "/admin", login: "/admin/login", roles: ["administrator", "admin_pengelola", "kepala_sekolah"] },
   { prefix: "/siswa", login: "/login", roles: ["siswa"] },
   { prefix: "/wali-kelas", login: "/wali-kelas/login", roles: ["wali_kelas"] },
   { prefix: "/kepala-sekolah", login: "/kepala-sekolah/login", roles: ["kepala_sekolah"] },
   { prefix: "/guru", login: "/guru/login", roles: ["guru"] },
+  { prefix: "/akun", login: "/login", roles: ALL_ROLES },
+  { prefix: "/pilih-kategori", login: "/login", roles: ALL_ROLES },
 ];
 
 export async function middleware(req: NextRequest) {
@@ -44,11 +47,33 @@ export async function middleware(req: NextRequest) {
 
   const { data: profile } = await sb.from("profiles").select("role,active").eq("id", user.id).maybeSingle();
   if (profile?.active === false) return NextResponse.redirect(new URL(rule.login, req.url));
-  if (profile?.role && !rule.roles.includes(profile.role)) return NextResponse.redirect(new URL(rule.login, req.url));
+  if (profile?.role && !rule.roles.includes(profile.role)) {
+    // Pengguna multi-kategori: kategori aktif (cookie) yang masih ditetapkan
+    // administrator dapat membuka dashboard kategorinya sendiri.
+    const code = req.cookies.get("smp453_active_category")?.value;
+    let allowedByCategory = false;
+    if (code) {
+      const { data: cat } = await sb.from("access_categories").select("legacy_role,active").eq("code", code).maybeSingle();
+      if (cat?.active && rule.roles.includes(String(cat.legacy_role))) {
+        const { data: cats } = await sb.from("access_categories").select("id").eq("code", code).maybeSingle();
+        if (cats?.id) {
+          const { data: rel } = await sb
+            .from("user_categories")
+            .select("id")
+            .eq("user_id", user.id)
+            .eq("category_id", cats.id)
+            .is("revoked_at", null)
+            .maybeSingle();
+          allowedByCategory = Boolean(rel);
+        }
+      }
+    }
+    if (!allowedByCategory) return NextResponse.redirect(new URL(rule.login, req.url));
+  }
   if (profile?.role === "admin_pengelola" && !isAdminPengelolaPath(pathname)) {
     return NextResponse.redirect(new URL("/admin", req.url));
   }
   return res;
 }
 
-export const config = { matcher: ["/admin/:path*", "/siswa/:path*", "/wali-kelas/:path*", "/kepala-sekolah/:path*", "/guru/:path*"] };
+export const config = { matcher: ["/admin/:path*", "/siswa/:path*", "/wali-kelas/:path*", "/kepala-sekolah/:path*", "/guru/:path*", "/akun/:path*", "/pilih-kategori/:path*"] };

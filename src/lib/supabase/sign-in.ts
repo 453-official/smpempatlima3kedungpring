@@ -51,6 +51,9 @@ export function landingForRole(role?: string): string {
       return "/guru/dashboard";
     case "siswa":
       return "/siswa/dashboard";
+    case "viewer":
+    case "alumni":
+      return "/akun";
     default:
       return "/login";
   }

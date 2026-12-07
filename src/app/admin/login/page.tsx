@@ -111,11 +111,7 @@ export default function Page() {
               <label className="grid gap-1.5 text-sm"><span className="font-medium text-navy-deep">Peran</span><select value={role} onChange={(e) => setRole(e.target.value as typeof role)} className="rounded-lg border px-3 py-2"><option value="administrator">Administrator Website (SSO)</option><option value="admin_pengelola">Admin Pengelola Dasar</option><option value="kepala_sekolah">Kepala Sekolah</option></select></label>
 
               {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-              {configured && canSimulate && (
-                <button type="button" onClick={() => { setError(null); setCanSimulate(false); try { window.localStorage.setItem("smp453.admin.role", role); } catch {} setLoginMode("simulated"); setState("success"); setTimeout(() => router.push("/admin"), 700); }} className="text-xs font-semibold text-royal underline">
-                  Lanjutkan mode simulasi UI (tanpa backend)
-                </button>
-              )}
+              
 
               <button type="submit" disabled={state === "submitting"} className="inline-flex items-center justify-center gap-2 rounded-lg bg-royal px-4 py-2.5 text-sm font-bold text-white hover:bg-royal/90 disabled:opacity-60">
                 {state === "submitting" ? <><Loader2 className="h-4 w-4 animate-spin" /> Memproses…</> : <>Masuk</>}

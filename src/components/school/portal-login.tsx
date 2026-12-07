@@ -73,6 +73,19 @@ export function PortalLogin() {
       }
       setLoginMode("real");
       setState("success");
+      // Multi-kategori: routing menurut kategori akses yang ditetapkan administrator.
+      try {
+        const meRes = await fetch("/api/category/me", { cache: "no-store" });
+        const me = await meRes.json().catch(() => ({}));
+        const cats = (me?.categories ?? []) as { code: string; dashboard_path: string }[];
+        if (cats.length > 1) { window.location.assign("/pilih-kategori"); return; }
+        if (cats.length === 1) {
+          await fetch("/api/category/switch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: cats[0].code }) }).catch(() => {});
+          window.location.assign(cats[0].dashboard_path);
+          return;
+        }
+        if (userRole === "viewer" || userRole === "alumni") { window.location.assign("/akun"); return; }
+      } catch { /* lanjut routing peran lama */ }
       setTimeout(() => { window.location.assign(landingForRole(userRole)); }, 700);
       return;
     }
@@ -176,7 +189,7 @@ export function PortalLogin() {
                   {errors.password && <span className="text-xs text-red-600" role="alert">{errors.password}</span>}
                 </label>
 
-                <label className="grid gap-1.5 text-sm"><span className="font-medium text-navy-deep">Peran Anda <span className="text-xs font-normal text-muted-foreground">(satu portal; routing simulasi)</span></span>
+                <label className="grid gap-1.5 text-sm"><span className="font-medium text-navy-deep">Peran Anda <span className="text-xs font-normal text-muted-foreground">(satu portal; kategori Anda ditentukan server)</span></span>
                   <select value={role} onChange={(e) => setRole(e.target.value as UserRole)} className="rounded-lg border bg-white px-3 py-2.5">{USER_ROLES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</select></label>
                 <p className="-mt-1 text-xs text-muted-foreground">{USER_ROLES.find((r) => r.id === role)?.description}</p>
 
@@ -186,11 +199,7 @@ export function PortalLogin() {
                 </div>
 
                 {state === "error" && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error ?? "Masuk gagal. Periksa email & kata sandi."}</p>}
-                {configured && canSimulate && (
-                  <button type="button" onClick={() => { setError(null); setCanSimulate(false); const landing = USER_ROLES.find((r) => r.id === role)?.landing ?? "/siswa/dashboard"; setLoginMode("simulated"); setState("success"); setTimeout(() => router.push(landing), 700); }} className="text-xs font-semibold text-royal underline">
-                    Lanjutkan mode simulasi UI (tanpa backend)
-                  </button>
-                )}
+                
 
                 <button type="submit" disabled={state === "submitting"} className="inline-flex items-center justify-center gap-2 rounded-lg bg-royal px-4 py-2.5 text-sm font-bold text-white transition hover:bg-royal/90 disabled:opacity-60">
                   {state === "submitting" ? <><Loader2 className="h-4 w-4 animate-spin" /> Memproses…</> : <>Masuk <ArrowRight className="h-4 w-4" /></>}
@@ -198,7 +207,8 @@ export function PortalLogin() {
               </form>
             )}
 
-            <p className="mt-5 text-center text-xs text-muted-foreground">Dengan masuk, Anda menyetujui kebijakan penggunaan portal sekolah. <Link href="/kontak" className="text-royal hover:underline">Butuh bantuan?</Link></p>
+            <p className="mt-5 text-center text-sm text-muted-foreground">Belum memiliki akun? <Link href="/register" className="font-bold text-royal hover:underline">Daftar sekarang</Link></p>
+            <p className="mt-2 text-center text-xs text-muted-foreground">Dengan masuk, Anda menyetujui kebijakan penggunaan portal sekolah. <Link href="/kontak" className="text-royal hover:underline">Butuh bantuan?</Link></p>
           </div>
 
           <p className="mt-6 text-center text-sm text-muted-foreground"><Link href="/" className="inline-flex items-center gap-1.5 text-royal hover:underline">← Kembali ke website utama</Link></p>

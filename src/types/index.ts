@@ -168,6 +168,7 @@ export interface Teacher {
   subject?: string;
   photo: string;
   nip?: string; // placeholder
+  nuptk?: string;
   email?: string;
 }
 
