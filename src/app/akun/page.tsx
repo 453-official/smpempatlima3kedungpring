@@ -58,7 +58,6 @@ export default function Page() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="text-xl font-bold text-navy-deep">{data.user.name || "Pengguna"}</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">{data.user.email}</p>
                     {data.user.identityMasked && <p className="mt-1 text-xs text-muted-foreground">Identitas terverifikasi: {data.user.identityMasked}</p>}
                   </div>
                   <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${data.user.verificationStatus === "disetujui" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>

@@ -31,11 +31,13 @@ export default function Page() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [oauthEmail, setOauthEmail] = useState<string | null>(null);
+  // Hanya status "sedang login via Google" yang disimpan — alamat email sesi
+  // tidak pernah ditampilkan di halaman publik mana pun.
+  const [hasGoogleSession, setHasGoogleSession] = useState(false);
 
   useEffect(() => {
     void fetchSession().then((s) => {
-      if (s?.user?.email) setOauthEmail(s.user.email);
+      if (s?.user?.email) setHasGoogleSession(true);
     }).catch(() => {});
   }, []);
 
@@ -56,7 +58,6 @@ export default function Page() {
         return;
       }
       setVerified({ token: data.token, fullName: data.fullName, masked: data.masked });
-      if (oauthEmail) setEmail(oauthEmail);
       setStep(3);
     } catch {
       setError("Identitas tidak ditemukan atau tidak sesuai dengan database sekolah. Silakan periksa kembali data Anda atau hubungi administrator.");
@@ -67,14 +68,14 @@ export default function Page() {
     e.preventDefault();
     setError(null);
     if (!verified) return;
-    if (!oauthEmail && password.length < 8) return setError("Kata sandi minimal 8 karakter.");
-    if (!oauthEmail && password !== confirm) return setError("Konfirmasi kata sandi tidak sama.");
+    if (!hasGoogleSession && password.length < 8) return setError("Kata sandi minimal 8 karakter.");
+    if (!hasGoogleSession && password !== confirm) return setError("Konfirmasi kata sandi tidak sama.");
     setSubmitting(true);
     try {
       const res = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: verified.token, email, whatsapp, password: oauthEmail ? undefined : password }),
+        body: JSON.stringify({ token: verified.token, email, whatsapp, password: hasGoogleSession ? undefined : password }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { setError(data?.error || "Gagal membuat akun."); return; }
@@ -98,7 +99,7 @@ export default function Page() {
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" aria-hidden />
             <h2 className="mt-3 text-xl font-bold text-emerald-900">Akun berhasil dibuat</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-emerald-800">
-              {oauthEmail
+              {hasGoogleSession
                 ? "Profil akun Anda telah dibuat dan menunggu persetujuan administrator. Anda dapat langsung login sebagai Viewer."
                 : "Periksa kotak masuk email Anda lalu klik tautan verifikasi. Setelah terverifikasi, Anda dapat login sebagai Viewer sambil menunggu persetujuan administrator."}
             </p>
@@ -177,15 +178,15 @@ export default function Page() {
                   <Label htmlFor="regEmail">Email Aktif *</Label>
                   <div className="relative">
                     <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                    <Input id="regEmail" type="email" required value={email} readOnly={Boolean(oauthEmail)} onChange={(e) => setEmail(e.target.value)} className="pl-9" placeholder="nama@email.com" autoComplete="email" />
+                    <Input id="regEmail" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="pl-9" placeholder="nama@email.com" autoComplete="email" />
                   </div>
-                  <p className="text-xs text-muted-foreground">Tautan verifikasi email akan dikirim ke alamat ini{oauthEmail ? " (dari akun Google Anda)" : ""}.</p>
+                  <p className="text-xs text-muted-foreground">{hasGoogleSession ? "Isi dengan alamat email yang sama dengan akun Google yang baru digunakan, agar akun terhubung otomatis." : "Tautan verifikasi email akan dikirim ke alamat ini."}</p>
                 </div>
                 <div className="grid gap-1.5">
                   <Label htmlFor="regWa">Nomor WhatsApp (opsional)</Label>
                   <Input id="regWa" type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="08xxxxxxxxxx" autoComplete="tel" />
                 </div>
-                {!oauthEmail && (<>
+                {!hasGoogleSession && (<>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="grid gap-1.5">
                       <Label htmlFor="regPass">Kata Sandi *</Label>
@@ -215,7 +216,7 @@ export default function Page() {
             <div className="rounded-2xl border bg-card p-4">
               <Button type="button" variant="outline" className="w-full" onClick={googleLogin}>
                 <span className="mr-2 grid h-5 w-5 place-items-center rounded-full bg-white font-black text-royal ring-1 ring-slate-200" aria-hidden>G</span>
-                {oauthEmail ? `Lanjutkan dengan Google (${oauthEmail})` : "Daftar / Login dengan Google"}
+                Daftar / Login dengan Google
               </Button>
               <p className="mt-2 text-center text-xs text-muted-foreground">Login Google tetap wajib melewati verifikasi identitas database sekolah pada langkah 2.</p>
             </div>
