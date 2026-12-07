@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, Clock3, Layers, LogOut, MailWarning, ShieldAlert } from "lucide-react";
+import { BadgeCheck, CheckCircle2, Clock3, Layers, Loader2, LogOut, MailWarning, Settings, ShieldAlert } from "lucide-react";
 import { Container, PageHero } from "@/components/school/common";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { signOut } from "@/lib/supabase/sign-in";
 
 interface MeData {
@@ -29,6 +31,12 @@ export default function Page() {
   const router = useRouter();
   const [data, setData] = useState<MeData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [whatsapp, setWhatsapp] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,6 +46,7 @@ export default function Page() {
         if (cancelled) return;
         if (!d?.user) { router.replace("/login?next=/akun"); return; }
         setData(d);
+        setWhatsapp(d.user.whatsapp ?? "");
       })
       .catch(() => { if (!cancelled) router.replace("/login?next=/akun"); })
       .finally(() => { if (!cancelled) setLoading(false); });
@@ -45,6 +54,27 @@ export default function Page() {
   }, [router]);
 
   const logout = async () => { await signOut(); window.location.assign("/"); };
+
+  const saveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaveError(null); setSavedMsg(null);
+    const wantsPassword = newPassword.trim() !== "";
+    if (wantsPassword && newPassword.length < 8) { setSaveError("Kata sandi baru minimal 8 karakter."); return; }
+    if (wantsPassword && newPassword !== confirmPassword) { setSaveError("Konfirmasi kata sandi baru tidak sama."); return; }
+    setSaving(true);
+    try {
+      const res = await fetch("/api/akun/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ whatsapp, ...(wantsPassword ? { password: newPassword } : {}) }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) { setSaveError(d?.error || "Gagal menyimpan pengaturan."); return; }
+      setNewPassword(""); setConfirmPassword("");
+      setSavedMsg(wantsPassword ? "Pengaturan tersimpan. Kata sandi baru berlaku pada login berikutnya." : "Pengaturan tersimpan.");
+    } catch { setSaveError("Gagal menyimpan pengaturan. Periksa koneksi lalu coba lagi."); }
+    finally { setSaving(false); }
+  };
 
   return (
     <>
@@ -81,6 +111,30 @@ export default function Page() {
                   Peran profil: <strong className="text-navy-deep">{data.user.role ?? "viewer"}</strong>
                   {data.user.verificationStatus !== "disetujui" && " — Anda dapat membuka halaman publik dan halaman status ini. Dashboard khusus akan terbuka setelah disetujui administrator."}
                 </p>
+              </Card>
+
+              <Card id="pengaturan" className="scroll-mt-24 border bg-card p-6">
+                <h3 className="flex items-center gap-2 font-bold text-navy-deep"><Settings className="h-5 w-5 text-royal" aria-hidden /> Pengaturan Dasar Akun</h3>
+                <p className="mt-1 text-sm text-muted-foreground">Nama dan identitas berasal dari database induk sekolah dan tidak dapat diubah di sini. Bila ada kekeliruan data, hubungi pihak sekolah.</p>
+                <form onSubmit={saveSettings} className="mt-4 grid gap-4">
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="accWa">Nomor WhatsApp</Label>
+                    <Input id="accWa" type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="08xxxxxxxxxx" autoComplete="tel" />
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="accNewPw">Kata Sandi Baru</Label>
+                      <Input id="accNewPw" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Kosongkan bila tidak diganti" autoComplete="new-password" />
+                    </div>
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="accConfirmPw">Konfirmasi Kata Sandi Baru</Label>
+                      <Input id="accConfirmPw" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Ulangi kata sandi baru" autoComplete="new-password" />
+                    </div>
+                  </div>
+                  {saveError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{saveError}</p>}
+                  {savedMsg && <p role="status" className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800"><CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden />{savedMsg}</p>}
+                  <div><Button type="submit" disabled={saving}>{saving ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Menyimpan…</> : "Simpan Pengaturan"}</Button></div>
+                </form>
               </Card>
 
               <Card className="border bg-card p-6">

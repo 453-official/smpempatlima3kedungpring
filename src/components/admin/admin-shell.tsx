@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LogOut, Menu, Search, Bell, ChevronLeft, Home } from "lucide-react";
+import { LogOut, Menu, Search, Bell, ChevronLeft, Home, UserRound } from "lucide-react";
 import Image from "next/image";
 import { ADMIN_NAV } from "@/lib/admin-nav";
 import { clearSession } from "@/hooks/use-auto-logout";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { SessionGuard, BackToSite } from "@/components/layout/session-guard";
+import { AccountMenu } from "@/components/layout/account-menu";
 import { isAdminPengelolaPath } from "@/types/roles";
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
@@ -77,7 +78,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </div>
         <div className="flex-1 overflow-y-auto py-3">{NavList}</div>
         <div className="border-t border-sidebar-border p-3">
-          <div className="flex flex-col gap-1"><Link href="/" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"><Home className="h-4 w-4" aria-hidden /> Kembali ke website utama</Link></div>
+          <div className="flex flex-col gap-1"><Link href="/" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"><Home className="h-4 w-4" aria-hidden /> Kembali ke website utama</Link><Link href="/akun" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"><UserRound className="h-4 w-4" aria-hidden /> Profil & Pengaturan Akun</Link></div>
           <button type="button" onClick={async () => { clearSession(); window.location.href = "/admin/login"; }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"><LogOut className="h-4 w-4" aria-hidden /> Keluar</button>
         </div>
       </aside>
@@ -96,6 +97,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   <p className="text-sm font-bold">Dashboard Admin</p>
                 </div>
                 <div className="py-3">{NavList}</div>
+                <div className="border-t border-sidebar-border p-3">
+                  <Link href="/akun" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"><UserRound className="h-4 w-4" aria-hidden /> Profil & Pengaturan Akun</Link>
+                  <button type="button" onClick={async () => { clearSession(); window.location.href = "/admin/login"; }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"><LogOut className="h-4 w-4" aria-hidden /> Keluar</button>
+                </div>
               </SheetContent>
             </Sheet>
             <Button variant="ghost" size="icon" aria-label="Kembali" asChild><Link href="/admin"><ChevronLeft className="h-5 w-5" /></Link></Button>
@@ -108,7 +113,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <span className="hidden items-center gap-1.5 rounded-full border bg-cream px-2.5 py-1 text-xs font-medium text-navy-deep sm:inline-flex" title={live ? "Terhubung ke Supabase — peran dari profil server" : "Mode simulasi (belum ada sesi Supabase)"}><span className={`h-2 w-2 rounded-full ${live ? "bg-emerald-500" : "bg-amber-500"}`} aria-hidden /> {live ? "Terhubung Supabase" : "Mode simulasi"}</span>
             <Button variant="ghost" size="icon" aria-label="Notifikasi log sistem & sinkronisasi"><Bell className="h-5 w-5" /></Button>
             <span className="hidden text-right leading-tight sm:block"><span className="block text-xs font-semibold text-navy-deep">Admin</span><span className="block text-[11px] text-muted-foreground">{isRestricted ? "Admin" : "Super Administrator"}{live ? "" : " (simulasi)"}</span></span>
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-royal text-xs font-bold text-white" aria-label="Akun admin">A</span>
+            <AccountMenu loginPath="/admin/login" />
           </div>
         </header>
         <div className="p-4 lg:p-6">{children}</div>

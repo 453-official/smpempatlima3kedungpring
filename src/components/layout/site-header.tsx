@@ -13,6 +13,9 @@ import type { NavItem } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { GlobalSearch } from "@/components/layout/global-search";
+import { AccountMenu } from "@/components/layout/account-menu";
+import { clearSession } from "@/hooks/use-auto-logout";
+import { signOut } from "@/lib/supabase/sign-in";
 import { cn } from "@/lib/utils";
 
 const NAV_ICONS: Record<string, typeof Home> = {
@@ -36,6 +39,22 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileMenu, setMobileMenu] = useState<string | null>(null);
+  const [loggedIn, setLoggedIn] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/category/me", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => { if (!cancelled) setLoggedIn(Boolean(d?.user)); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
+  const logout = async () => {
+    try { clearSession(); } catch {}
+    await signOut();
+    window.location.assign("/login");
+  };
   const isAdmin = pathname?.startsWith("/admin");
   const isLogin = pathname?.startsWith("/login");
   const isSiswa = pathname?.startsWith("/siswa");
@@ -170,9 +189,13 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
           >
             <Search className="h-5 w-5" aria-hidden />
           </Button>
-          <Button asChild variant="outline" className="hidden border-white/25 bg-white/5 text-white hover:bg-white/10 hover:text-white sm:inline-flex">
-            <Link href="/login">Masuk</Link>
-          </Button>
+          {loggedIn ? (
+            <AccountMenu loginPath="/login" />
+          ) : (
+            <Button asChild variant="outline" className="hidden border-white/25 bg-white/5 text-white hover:bg-white/10 hover:text-white sm:inline-flex">
+              <Link href="/login">Masuk</Link>
+            </Button>
+          )}
           <Button asChild className="hidden bg-orange-soft text-navy-deep hover:bg-orange-soft/90 sm:inline-flex">
             <Link href="/ppdb">PPDB</Link>
           </Button>
@@ -232,7 +255,15 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
                   );
                 })}
                 <Link href="/media-sosial" className="rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">Media Sosial</Link>
-                <Link href="/login" className="mt-3 rounded-lg border border-white/25 px-3 py-3 text-center font-semibold hover:bg-white/10">Masuk</Link>
+                {loggedIn ? (
+                  <>
+                    <Link href="/akun" className="rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">Profil Akun</Link>
+                    <Link href="/akun#pengaturan" className="rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">Pengaturan Dasar</Link>
+                    <button type="button" onClick={logout} className="mt-3 rounded-lg border border-red-300/40 px-3 py-3 text-center font-semibold text-red-200 hover:bg-white/10">Keluar</button>
+                  </>
+                ) : (
+                  <Link href="/login" className="mt-3 rounded-lg border border-white/25 px-3 py-3 text-center font-semibold hover:bg-white/10">Masuk</Link>
+                )}
                 <Link href="/ppdb" className="mt-2 rounded-lg bg-orange-soft px-3 py-3 text-center font-bold text-navy-deep">PPDB</Link>
               </nav>
             </SheetContent>

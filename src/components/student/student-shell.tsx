@@ -7,6 +7,8 @@ import { Bell, GraduationCap, Home, CalendarDays, BookOpen, ClipboardList, Award
 import type { Student } from "@/types/student";
 import { cn } from "@/lib/utils";
 import { SessionGuard, BackToSite } from "@/components/layout/session-guard";
+import { AccountMenu } from "@/components/layout/account-menu";
+import { clearSession } from "@/hooks/use-auto-logout";
 
 const NAV = [
   { label: "Ringkasan", href: "/siswa/dashboard", icon: Home, short: "Home" },
@@ -42,7 +44,7 @@ export function StudentShell({ student, children, notifications = 0 }: { student
         </nav>
         <div className="border-t border-white/10 p-3">
           <Link href="/" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"><Home className="h-4 w-4" /> Situs sekolah</Link>
-          <button type="button" className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"><LogOut className="h-4 w-4" /> Keluar (simulasi)</button>
+          <button type="button" onClick={() => { clearSession(); window.location.href = "/login"; }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"><LogOut className="h-4 w-4" /> Keluar</button>
         </div>
       </aside>
 
@@ -55,10 +57,13 @@ export function StudentShell({ student, children, notifications = 0 }: { student
           <p className="truncate text-xs text-muted-foreground">{student ? `NIS ${student.nis} · NISN ${student.nisn} · ${student.className} · TP ${student.academicYear}` : " "}</p>
           </div>
         </div>
-        <Link href="/siswa/pengumuman" aria-label="Notifikasi" className="relative grid h-10 w-10 place-items-center rounded-lg border hover:bg-cream">
-          <Bell className="h-5 w-5" aria-hidden />
-          {notifications > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-orange-soft px-1 text-[10px] font-bold text-navy-deep">{notifications}</span>}
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link href="/siswa/pengumuman" aria-label="Notifikasi" className="relative grid h-10 w-10 place-items-center rounded-lg border hover:bg-cream">
+            <Bell className="h-5 w-5" aria-hidden />
+            {notifications > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-orange-soft px-1 text-[10px] font-bold text-navy-deep">{notifications}</span>}
+          </Link>
+          <AccountMenu loginPath="/login" />
+        </div>
       </header>
 
       {/* Profil header (mobile + ringkasan) */}
