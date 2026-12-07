@@ -1,23 +1,48 @@
+import sanitizeHtmlLib from "sanitize-html";
+
 /**
- * Sanitasi HTML ringan untuk konten artikel dan sambutan.
- * Dipakai di server sebelum/render saat konten ditampilkan. Ini bukan pengganti
- * sanitizer berbasis parser (DOMPurify); konten dari editor admin tetap dipercaya
- * dibatasi oleh hak akses penulis, tetapi tag/aksesoris berbahaya dibuang di sini.
+ * Sanitasi HTML berbasis parser (sanitize-html/htmlparser2) untuk konten artikel
+ * dan sambutan. Hanya tag/atribut allowlist yang dipertahankan; skrip, handler
+ * on*, URL javascript:, iframe/svg/form, atribut style, dan atribut data-*
+ * (kotoran tempel dari Google Docs) dibuang. Dipakai di server sebelum konten
+ * ditampilkan — pertahanan kedua setelah hak akses penulis.
  */
 export function sanitizeHtml(html: string): string {
   if (!html) return "";
-  return html
-    // remove script/style/iframe/object/embed/svg/math/form blocks
-    .replace(/<(script|style|iframe|object|embed|noscript|svg|math|form)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
-    .replace(/<(script|style|iframe|object|embed|noscript|svg|math|form)\b[^>]*\/?>/gi, "")
-    // remove inline style attributes (cegah injeksi CSS)
-    .replace(/\sstyle\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    // remove event handler attributes onXxx="..."
-    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    // remove javascript: URLs
-    .replace(/(href|src)\s*=\s*("|')\s*javascript:[^"']*("|')/gi, '$1=$2#$2')
-    // remove data: URLs in src (except images inline safe)
-    .replace(/src\s*=\s*("|')\s*data:(?!image\/)[^"']*("|')/gi, 'src=$1#$2');
+  return sanitizeHtmlLib(html, {
+    allowedTags: [
+      "a", "abbr", "b", "blockquote", "br", "caption", "cite", "code", "div", "em",
+      "figcaption", "figure", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "i", "img",
+      "li", "ol", "p", "pre", "q", "s", "small", "source", "span", "strong", "sub",
+      "sup", "table", "tbody", "td", "tfoot", "th", "thead", "tr", "u", "ul", "video",
+    ],
+    allowedAttributes: {
+      "*": ["class", "title"],
+      a: ["href", "name", "target", "rel"],
+      img: ["src", "alt", "title", "width", "height", "loading"],
+      video: ["src", "controls", "preload", "width", "height", "poster"],
+      source: ["src", "type"],
+      td: ["colspan", "rowspan"],
+      th: ["colspan", "rowspan", "scope"],
+      blockquote: ["cite"],
+      q: ["cite"],
+      time: ["datetime"],
+    },
+    allowedSchemes: ["http", "https", "mailto", "tel"],
+    allowedSchemesByTag: {
+      img: ["http", "https", "data"],
+      video: ["http", "https"],
+      source: ["http", "https"],
+    },
+    disallowedTagsMode: "discard",
+    nonTextTags: ["script", "style", "iframe", "object", "embed", "svg", "math", "form", "noscript", "textarea", "title"],
+    transformTags: {
+      a: (tagName, attribs) => ({
+        tagName,
+        attribs: attribs.target === "_blank" ? { ...attribs, rel: "noopener noreferrer" } : attribs,
+      }),
+    },
+  });
 }
 
 export function stripTags(html: string): string {

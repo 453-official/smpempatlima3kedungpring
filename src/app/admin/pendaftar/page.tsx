@@ -21,6 +21,7 @@ export default function Page() {
   const [loading, setLoading] = useState(configured);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
 
   const refresh = async () => {
     const sb = createClient();
@@ -57,16 +58,37 @@ export default function Page() {
     finally { setBusyId(null); }
   };
 
-  const docsOf = (d: unknown): { label: string; url?: string }[] =>
+  const docsOf = (d: unknown): { label: string; url?: string; path?: string }[] =>
     Array.isArray(d)
       ? d.map((x) => {
           if (x && typeof x === "object") {
             const o = x as Record<string, unknown>;
-            return { label: String(o.name ?? "Berkas"), url: typeof o.url === "string" ? o.url : undefined };
+            return { label: String(o.name ?? "Berkas"), url: typeof o.url === "string" && o.url ? o.url : undefined, path: typeof o.path === "string" ? o.path : undefined };
           }
           return { label: String(x) };
         })
       : [];
+
+  // Berkas baru tersimpan di bucket privat `documents`: buat signed URL berumur 1 jam.
+  // Berkas lama (bucket publik) tetap memakai URL tersimpan sebagai fallback.
+  useEffect(() => {
+    if (!configured) return;
+    const paths = Array.from(new Set(rows.flatMap((r) => docsOf(r.documents)).filter((d) => d.path && !d.url).map((d) => d.path as string)));
+    if (!paths.length) return;
+    let cancelled = false;
+    (async () => {
+      const sb = createClient();
+      if (!sb) return;
+      const entries: [string, string][] = [];
+      for (const p of paths) {
+        const { data } = await sb.storage.from("documents").createSignedUrl(p, 3600);
+        if (data?.signedUrl) entries.push([p, data.signedUrl]);
+      }
+      if (!cancelled && entries.length) setSignedUrls((prev) => ({ ...prev, ...Object.fromEntries(entries) }));
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows, configured]);
 
   return (<><AdminPageHeader title="Pendaftar PPDB" description="Data formulir pendaftaran PPDB yang masuk dari situs. Hanya admin yang dapat melihat dan mengubah statusnya." />
     {error && <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
@@ -91,7 +113,7 @@ export default function Page() {
                     {docsOf(r.documents).map((d, i) => (
                       <span key={i}>
                         {i > 0 && ", "}
-                        {d.url ? <a className="font-semibold text-royal underline" href={d.url} target="_blank" rel="noopener noreferrer">{d.label}</a> : d.label}
+                        {(d.path ? signedUrls[d.path] : undefined) ?? d.url ? <a className="font-semibold text-royal underline" href={(d.path ? signedUrls[d.path] : undefined) ?? d.url} target="_blank" rel="noopener noreferrer">{d.label}</a> : d.label}
                       </span>
                     ))}
                   </p>

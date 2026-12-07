@@ -25,11 +25,17 @@ export function validateAttachmentFiles(files: File[]): string | null {
   return null;
 }
 
-/** Unggah berkas lampiran ke bucket media (service-role di server). */
+/**
+ * Unggah berkas lampiran (service-role di server).
+ * Bucket `documents` bersifat privat: URL publik tidak dibuat (disimpan kosong),
+ * halaman admin membuka berkas lewat signed URL dari `path`.
+ * Bucket `media` (lama) tetap menghasilkan URL publik.
+ */
 export async function uploadAttachments(
   sb: SupabaseClient,
   files: File[],
-  folder: string
+  folder: string,
+  bucket: string = "media"
 ): Promise<UploadedDoc[]> {
   const docs: UploadedDoc[] = [];
   for (let i = 0; i < files.length; i++) {
@@ -38,10 +44,10 @@ export async function uploadAttachments(
     // Nama acak kriptografis yang panjang: dokumen pendaftar tidak mudah ditebak walau bucket media bersifat publik.
     const rand = Array.from(crypto.getRandomValues(new Uint8Array(10))).map((b) => b.toString(16).padStart(2, "0")).join("");
     const path = `${folder}/${Date.now()}-${i}-${rand}.${ext}`;
-    const up = await sb.storage.from("media").upload(path, file, { contentType: file.type, cacheControl: "3600", upsert: false });
+    const up = await sb.storage.from(bucket).upload(path, file, { contentType: file.type, cacheControl: "3600", upsert: false });
     if (up.error) throw new Error(`Gagal mengunggah berkas "${file.name}".`);
-    const { data: pub } = sb.storage.from("media").getPublicUrl(path);
-    docs.push({ name: file.name, url: pub.publicUrl, path });
+    const url = bucket === "media" ? sb.storage.from(bucket).getPublicUrl(path).data.publicUrl : "";
+    docs.push({ name: file.name, url, path });
   }
   return docs;
 }

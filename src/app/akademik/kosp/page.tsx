@@ -2,9 +2,22 @@ import type { Metadata } from "next";
 import { Container, PageHero } from "@/components/school/common";
 import { Card } from "@/components/ui/card";
 import { KOSP, PROGRAM_PENDUKUNG, PEMBIASAAN } from "@/lib/data/kosp";
+import { getPublishedPrograms } from "@/lib/data/site-server";
 import { FileText, CheckCircle2 } from "lucide-react";
 export const metadata: Metadata = { title: `KOSP/KSP TP ${KOSP.academicYear}` };
-export default function Page() {
+export const dynamic = "force-dynamic";
+
+export default async function Page() {
+  const { items: programItems, source: programSource } = await getPublishedPrograms();
+  // Arsip akademik hanya dari database nyata (bukan data contoh).
+  const archive = programSource === "supabase"
+    ? programItems.reduce<Record<string, string[]>>((acc, p) => {
+        const year = p.academicYear?.trim() || "Tahun pelajaran belum dicatat";
+        acc[year] = [...(acc[year] ?? []), p.title];
+        return acc;
+      }, {})
+    : {};
+  const archiveYears = Object.keys(archive).sort((a, b) => b.localeCompare(a));
   return (
     <>
       <PageHero kicker="Akademik" title={`${KOSP.title}`} description={`Kurikulum Operasional Satuan Pendidikan SMP Empat Lima 3 Kedungpring TP ${KOSP.academicYear}.`} crumbs={[{ label: "Akademik", href: "/akademik" }, { label: "KOSP" }]} />
@@ -31,6 +44,23 @@ export default function Page() {
         {/* Pembiasaan */}
         <h2 className="mb-4 mt-8 text-xl font-bold text-navy-deep">Pembiasaan Karakter & Ibadah Harian</h2>
         <Card className="border bg-card p-5"><ul className="grid gap-2 sm:grid-cols-2">{PEMBIASAAN.map((p) => <li key={p} className="flex gap-2 text-sm"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />{p}</li>)}</ul></Card>
+
+        {/* Arsip program akademik per tahun pelajaran (dari database, bila ada) */}
+        {archiveYears.length > 0 && (
+          <>
+            <h2 className="mb-4 mt-8 text-xl font-bold text-navy-deep">Arsip Program per Tahun Pelajaran</h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {archiveYears.map((year) => (
+                <Card key={year} className="border bg-card p-5">
+                  <h3 className="font-bold text-navy-deep">{year}</h3>
+                  <ul className="mt-2 grid gap-1.5 text-sm text-muted-foreground">
+                    {archive[year].map((t) => <li key={t} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />{t}</li>)}
+                  </ul>
+                </Card>
+              ))}
+            </div>
+          </>
+        )}
 
         <p className="mt-5 text-xs text-muted-foreground">Sumber: dokumen resmi KOSP/KSP TP {KOSP.academicYear}. Konten dapat disesuaikan administrator.</p>
       </Container>

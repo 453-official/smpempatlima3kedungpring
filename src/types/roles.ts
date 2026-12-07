@@ -30,6 +30,7 @@ export const ADMIN_SYSTEM_HREFS = [
   "/admin/verifikasi-akun", // persetujuan akun & penetapan kategori (administrator)
   "/admin/impor-data",      // impor CSV data induk calon pengguna (administrator)
   "/admin/struktur-organisasi", // pejabat struktur organisasi (administrator)
+  "/admin/kategori-akun",     // master kategori akses akun (administrator)
 ];
 
 /** Menu konten/informasi situs (diizinkan Admin Pengelola Dasar). */

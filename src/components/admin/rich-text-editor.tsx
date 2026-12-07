@@ -116,7 +116,7 @@ export function RichTextEditor({ value, onChange, label = "Konten artikel" }: { 
           className="prose prose-slate min-h-[240px] max-w-none p-4 outline-none focus:ring-0 [&_img]:max-w-full [&_figure]:my-3"
         />
       )}
-      <p className="border-t px-3 py-2 text-xs text-muted-foreground">Editor rich text: heading, paragraf, bold/italic, daftar, tautan, gambar, video embed, caption, preview. Konten disanitasi pada Fase 2.</p>
+      <p className="border-t px-3 py-2 text-xs text-muted-foreground">Editor rich text: heading, paragraf, bold/italic, daftar, tautan, gambar, video embed, caption, preview. Konten disanitasi otomatis sebelum tampil di situs.</p>
     </div>
   );
 }

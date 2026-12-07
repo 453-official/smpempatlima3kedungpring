@@ -268,6 +268,51 @@ const orgToRow = (o: OrgPositionRow): Row => ({
 
 export const orgAdapter = makeAdapter<OrgPositionRow>("org_positions", { column: "order_idx", ascending: true }, orgFromRow, orgToRow);
 
+/* ------------------------------ Kategori akun ------------------------------ */
+
+export interface AccessCategoryRow {
+  id: string;
+  code: string;
+  label: string;
+  description?: string;
+  dashboardPath?: string;
+  legacyRole: string;
+  sortOrder?: number;
+  active?: boolean;
+}
+
+const accessCategoryFromRow = (r: Row): AccessCategoryRow => ({
+  id: str(r.id),
+  code: str(r.code),
+  label: str(r.label),
+  description: str(r.description) || undefined,
+  dashboardPath: str(r.dashboard_path) || undefined,
+  legacyRole: str(r.legacy_role),
+  sortOrder: typeof r.sort_order === "number" ? r.sort_order : Number(r.sort_order ?? 0),
+  active: r.active !== false,
+});
+
+const accessCategoryToRow = (c: AccessCategoryRow): Row => ({
+  code: c.code.trim().toUpperCase(),
+  label: c.label.trim(),
+  description: c.description?.trim() ? c.description.trim() : null,
+  dashboard_path: c.dashboardPath?.trim() ? c.dashboardPath.trim() : null,
+  legacy_role: c.legacyRole,
+  sort_order: Number.isFinite(Number(c.sortOrder)) ? Number(c.sortOrder) : 0,
+  active: c.active !== false,
+});
+
+const accessCategoryBase = makeAdapter<AccessCategoryRow>("access_categories", { column: "sort_order", ascending: true }, accessCategoryFromRow, accessCategoryToRow);
+
+/** Adapter kategori akun: status terbit di AdminCrud dipetakan ke kolom `active`. */
+export const accessCategoryAdapter = {
+  ...accessCategoryBase,
+  async setStatus(id: string, status: ContentStatus) {
+    const { error } = await client().from("access_categories").update({ active: status === "published" }).eq("id", id);
+    if (error) throw new Error(error.message);
+  },
+};
+
 /* ---------------------------------- Statistik ---------------------------------- */
 
 export interface SchoolStatRow {

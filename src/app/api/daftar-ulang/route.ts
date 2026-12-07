@@ -38,7 +38,7 @@ export async function POST(req: Request) {
 
     let uploaded: UploadedDoc[] = [];
     if (files.length) {
-      try { uploaded = await uploadAttachments(sb, files, "daftar-ulang"); }
+      try { uploaded = await uploadAttachments(sb, files, "daftar-ulang", "documents"); }
       catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : "Gagal mengunggah berkas." }, { status: 500 }); }
     }
 

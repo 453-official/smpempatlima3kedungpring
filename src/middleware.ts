@@ -47,6 +47,14 @@ export async function middleware(req: NextRequest) {
 
   const { data: profile } = await sb.from("profiles").select("role,active").eq("id", user.id).maybeSingle();
   if (profile?.active === false) return NextResponse.redirect(new URL(rule.login, req.url));
+  // Fail-closed untuk area admin: sesi tanpa profil/role tidak lolos hanya karena
+  // pemeriksaan role di bawah dilewati bila role kosong. Portal lain tidak diubah
+  // (akun baru multi-kategori bisa saja belum mempunyai role utama).
+  if (rule.prefix === "/admin" && !profile?.role) {
+    const url = new URL(rule.login, req.url);
+    url.searchParams.set("next", pathname);
+    return NextResponse.redirect(url);
+  }
   if (profile?.role && !rule.roles.includes(profile.role)) {
     // Pengguna multi-kategori: kategori aktif (cookie) yang masih ditetapkan
     // administrator dapat membuka dashboard kategorinya sendiri.

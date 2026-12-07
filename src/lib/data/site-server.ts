@@ -225,6 +225,7 @@ export interface PpdbSettingsData {
   requirements: string[];
   flow: { title: string; description: string }[];
   faq: { q: string; a: string }[];
+  schedule: { phase: string; start: string; end: string; description: string }[];
 }
 
 export async function getPpdbSettings(): Promise<{ settings: PpdbSettingsData | null; source: "supabase" | "mock" }> {
@@ -244,6 +245,7 @@ export async function getPpdbSettings(): Promise<{ settings: PpdbSettingsData | 
       requirements: arr(r.requirements).map((x) => String(x)),
       flow: arr(r.flow).map((x) => { const o = (x ?? {}) as Record<string, unknown>; return { title: str(o.title), description: str(o.description) }; }).filter((f) => f.title),
       faq: arr(r.faq).map((x) => { const o = (x ?? {}) as Record<string, unknown>; return { q: str(o.q), a: str(o.a) }; }).filter((f) => f.q),
+      schedule: arr(r.schedule).map((x) => { const o = (x ?? {}) as Record<string, unknown>; return { phase: str(o.phase), start: str(o.start), end: str(o.end), description: str(o.description) }; }).filter((s) => s.phase),
     },
   };
 }

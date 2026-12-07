@@ -6,8 +6,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getFirstRow, saveFirstRow } from "@/lib/services/settings-store";
 
-interface Form { academic_year: string; quota_note: string; registration_url: string; contact_note: string; requirementsText: string; flowText: string; faqText: string }
-const EMPTY: Form = { academic_year: "", quota_note: "", registration_url: "", contact_note: "", requirementsText: "", flowText: "", faqText: "" };
+interface Form { academic_year: string; quota_note: string; registration_url: string; contact_note: string; requirementsText: string; flowText: string; faqText: string; scheduleText: string }
+const EMPTY: Form = { academic_year: "", quota_note: "", registration_url: "", contact_note: "", requirementsText: "", flowText: "", faqText: "", scheduleText: "" };
 
 export default function Page() {
   const [f, setF] = useState<Form>(EMPTY);
@@ -26,9 +26,10 @@ export default function Page() {
         const reqs = Array.isArray(row.requirements) ? (row.requirements as unknown[]).map(String).join("\n") : "";
         const flow = Array.isArray(row.flow) ? (row.flow as Record<string, unknown>[]).map((x) => `${String(x.title ?? "")} | ${String(x.description ?? "")}`).join("\n") : "";
         const faq = Array.isArray(row.faq) ? (row.faq as Record<string, unknown>[]).map((x) => `${String(x.q ?? "")} | ${String(x.a ?? "")}`).join("\n") : "";
+        const schedule = Array.isArray(row.schedule) ? (row.schedule as Record<string, unknown>[]).map((x) => `${String(x.phase ?? "")} | ${String(x.start ?? "")} | ${String(x.end ?? "")} | ${String(x.description ?? "")}`.trim()).join("\n") : "";
         setF({
           academic_year: String(row.academic_year ?? ""), quota_note: String(row.quota_note ?? ""), registration_url: String(row.registration_url ?? ""),
-          contact_note: String(row.contact_note ?? ""), requirementsText: reqs, flowText: flow, faqText: faq,
+          contact_note: String(row.contact_note ?? ""), requirementsText: reqs, flowText: flow, faqText: faq, scheduleText: schedule,
         });
       }
       setId(id);
@@ -49,6 +50,7 @@ export default function Page() {
         requirements: f.requirementsText.split("\n").map((s) => s.trim()).filter(Boolean),
         flow: f.flowText.split("\n").map((s) => s.trim()).filter(Boolean).map((line) => { const [title, ...rest] = line.split("|"); return { title: (title ?? "").trim(), description: rest.join("|").trim() }; }).filter((x) => x.title),
         faq: f.faqText.split("\n").map((s) => s.trim()).filter(Boolean).map((line) => { const [q, ...rest] = line.split("|"); return { q: (q ?? "").trim(), a: rest.join("|").trim() }; }).filter((x) => x.q),
+        schedule: f.scheduleText.split("\n").map((s) => s.trim()).filter(Boolean).map((line) => { const parts = line.split("|").map((s) => s.trim()); return { phase: parts[0] ?? "", start: parts[1] ?? "", end: parts[2] ?? "", description: parts.slice(3).join(" | ") }; }).filter((x) => x.phase),
       };
       await saveFirstRow("ppdb_settings", patch, id);
       setSaved(true);
@@ -79,6 +81,7 @@ export default function Page() {
       <label className="grid gap-1 text-sm"><span className="font-medium">Catatan kuota</span><textarea value={f.quota_note} onChange={(e) => set("quota_note", e.target.value)} rows={3} className="rounded-lg border px-3 py-2" placeholder="Kuota resmi diisi administrator" disabled={loading} /></label>
       <label className="grid gap-1 text-sm"><span className="font-medium">Tautan pendaftaran resmi</span><input value={f.registration_url} onChange={(e) => set("registration_url", e.target.value)} className="rounded-lg border px-3 py-2" placeholder="https://…" disabled={loading} /></label>
       <label className="grid gap-1 text-sm"><span className="font-medium">Catatan kontak PPDB</span><textarea value={f.contact_note} onChange={(e) => set("contact_note", e.target.value)} rows={2} className="rounded-lg border px-3 py-2" disabled={loading} /></label>
+      <label className="grid gap-1 text-sm"><span className="font-medium">Jadwal tahapan PPDB (format: Fase | Mulai | Selesai | Keterangan, satu tahap per baris)</span><textarea value={f.scheduleText} onChange={(e) => set("scheduleText", e.target.value)} rows={5} className="rounded-lg border px-3 py-2" placeholder={"Pendaftaran | 1 Juli 2026 | 31 Juli 2026 | Gelombang 1\nPengumuman | 5 Agustus 2026 | 5 Agustus 2026"} disabled={loading} /></label>
       <label className="grid gap-1 text-sm"><span className="font-medium">Persyaratan (satu baris per dokumen)</span><textarea value={f.requirementsText} onChange={(e) => set("requirementsText", e.target.value)} rows={5} className="rounded-lg border px-3 py-2" disabled={loading} /></label>
       <label className="grid gap-1 text-sm"><span className="font-medium">Alur Pendaftaran PPDB (tampil di halaman publik; format: Judul | Deskripsi, satu tahap per baris)</span><textarea value={f.flowText} onChange={(e) => set("flowText", e.target.value)} rows={5} className="rounded-lg border px-3 py-2" disabled={loading} /></label>
       <label className="grid gap-1 text-sm"><span className="font-medium">FAQ (format: Pertanyaan | Jawaban, satu per baris)</span><textarea value={f.faqText} onChange={(e) => set("faqText", e.target.value)} rows={5} className="rounded-lg border px-3 py-2" disabled={loading} /></label>
