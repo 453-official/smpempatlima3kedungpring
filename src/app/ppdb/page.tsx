@@ -20,7 +20,7 @@ const FLOW = [
   { title: "Daftar Ulang", description: "Siswa diterima melakukan daftar ulang." },
 ];
 const FAQ = [
-  { q: "Apakah PPDB online sudah aktif?", a: "Formulir di halaman ini adalah simulasi frontend. PPDB online akan diaktifkan setelah backend (Fase 2). Tautan resmi dan jadwal diisi administrator." },
+  { q: "Apakah PPDB online sudah aktif?", a: "Sudah aktif. Calon peserta didik dapat mengisi formulir pendaftaran di halaman ini; data tersimpan ke basis data sekolah dan akan diverifikasi panitia." },
   { q: "Berapa kuota penerimaan?", a: "Informasi kuota resmi akan diumumkan melalui halaman ini dan Pengumuman. Kami tidak mencantumkan angka yang belum dikonfirmasi." },
   { q: "Apakah ada jalur khusus?", a: "Rincian jalur dan ketentuan akan diperbarui administrator sesuai kebijakan sekolah." },
   { q: "Dokumen apa yang harus disiapkan?", a: "Lihat daftar persyaratan di atas. Kelengkapan final dikonfirmasi saat verifikasi." },
@@ -89,8 +89,8 @@ export default async function Page() {
         {/* CTA + formulir */}
         <section className="mt-12" aria-label="Pendaftaran" id="daftar">
           <Card className="mb-8 flex flex-col items-center gap-4 border-royal/20 bg-royal/5 p-6 text-center sm:flex-row sm:justify-between sm:text-left">
-            <div><h3 className="font-bold text-navy-deep">Tombol pendaftaran</h3><p className="text-sm text-muted-foreground">Tautan pendaftaran resmi diisi administrator. Formulir di bawah tersimpan ke basis data sekolah.</p></div>
-            {settings?.registrationUrl ? (<Button asChild size="lg" className="bg-orange-soft text-navy-deep hover:bg-orange-soft/90"><a href={settings.registrationUrl} target="_blank" rel="noreferrer"><ClipboardList className="h-4 w-4" /> Daftar Sekarang</a></Button>) : (<Button size="lg" className="bg-orange-soft text-navy-deep hover:bg-orange-soft/90" disabled title="Tautan pendaftaran resmi akan diumumkan administrator"><ClipboardList className="h-4 w-4" /> Pendaftaran Segera Dibuka</Button>)}
+            <div><h3 className="font-bold text-navy-deep">Pendaftaran Telah Dibuka</h3><p className="text-sm text-muted-foreground">Isi formulir di bawah — data Anda tersimpan ke basis data sekolah dan akan diverifikasi panitia PPDB.</p></div>
+            {settings?.registrationUrl ? (<Button asChild size="lg" className="bg-orange-soft font-bold text-navy-deep shadow-lg shadow-orange-soft/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-orange-soft/90"><a href={settings.registrationUrl} target="_blank" rel="noreferrer"><ClipboardList className="h-4 w-4" /> Daftar Sekarang</a></Button>) : (<Button asChild size="lg" className="bg-orange-soft font-bold text-navy-deep shadow-lg shadow-orange-soft/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-orange-soft/90"><a href="#daftar"><ClipboardList className="h-4 w-4" /> Daftar Sekarang</a></Button>)}
           </Card>
 
           <SectionHeading kicker="Formulir PPDB" title="Struktur Formulir Pendaftaran" description="Formulir pendaftaran calon peserta didik; data tersimpan ke basis data sekolah." className="mb-5" />
