@@ -1,7 +1,7 @@
 /** Peran pengguna satu portal (Fase 1 simulasi; RBAC nyata Fase 2 + SSO). */
 export type UserRole =
-  | "administrator"   // Administrator website (SSO) — akses penuh
-  | "admin_pengelola" // Admin Pengelola Dasar — mirip admin tapi lebih terbatas
+  | "administrator"   // Super Administrator — akses penuh seluruh sistem
+  | "admin_pengelola" // Admin — kelola konten, tanpa kelola sistem
   | "kepala_sekolah"  // Kepala Sekolah
   | "wali_kelas"      // Wali Kelas
   | "guru"            // Guru / Tenaga Kependidikan
@@ -9,8 +9,8 @@ export type UserRole =
   | "viewer";         // Viewer (tanpa login halaman terpisah)
 
 export const USER_ROLES: { id: UserRole; label: string; description: string; landing: string; group: "admin" | "sekolah" | "siswa" }[] = [
-  { id: "administrator", label: "Administrator Website", description: "Akses penuh sistem website + sinkronisasi (SSO).", landing: "/admin", group: "admin" },
-  { id: "admin_pengelola", label: "Admin Pengelola Dasar", description: "Update seluruh informasi situs; tanpa kelola sistem.", landing: "/admin", group: "admin" },
+  { id: "administrator", label: "Super Administrator", description: "Pemilik sistem — akses penuh dashboard, pengaturan, dan seluruh konten.", landing: "/admin", group: "admin" },
+  { id: "admin_pengelola", label: "Admin", description: "Kelola konten/informasi situs; tanpa kelola sistem.", landing: "/admin", group: "admin" },
   { id: "kepala_sekolah", label: "Kepala Sekolah", description: "Profil, sambutan, monitoring, pengumuman.", landing: "/kepala-sekolah/dashboard", group: "sekolah" },
   { id: "wali_kelas", label: "Wali Kelas", description: "Kelas, siswa, absensi, pengumuman kelas.", landing: "/wali-kelas/dashboard", group: "sekolah" },
   { id: "guru", label: "Guru / Tenaga Kependidikan", description: "Mata pelajaran, materi, tugas, nilai.", landing: "/guru/dashboard", group: "sekolah" },
@@ -18,9 +18,9 @@ export const USER_ROLES: { id: UserRole; label: string; description: string; lan
 ];
 
 /**
- * Menu SISTEM yang hanya untuk Administrator Website (mengelola seluruh sistem),
- * disembunyikan dari Admin Pengelola Dasar.
- * Admin Pengelola Dasar = update SELURUH INFORMASI SITUS (semua konten/info), tanpa kelola sistem.
+ * Menu SISTEM yang hanya untuk Super Administrator (mengelola seluruh sistem),
+ * disembunyikan dari Admin.
+ * Admin = update SELURUH INFORMASI SITUS (semua konten/info), tanpa kelola sistem.
  */
 export const ADMIN_SYSTEM_HREFS = [
   "/admin/pengguna",    // manajemen pengguna / hak akses
@@ -33,7 +33,7 @@ export const ADMIN_SYSTEM_HREFS = [
   "/admin/kategori-akun",     // master kategori akses akun (administrator)
 ];
 
-/** Menu konten/informasi situs (diizinkan Admin Pengelola Dasar). */
+/** Menu konten/informasi situs (diizinkan Admin). */
 export const ADMIN_CONTENT_LABEL = "Seluruh informasi situs";
 
 /**

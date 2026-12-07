@@ -12,8 +12,8 @@ interface RefOption { id: string; label: string }
 
 const ROLES = ["administrator", "admin_pengelola", "kepala_sekolah", "wali_kelas", "guru", "siswa", "viewer"];
 const ROLE_LABELS: Record<string, string> = {
-  administrator: "Administrator (penuh)",
-  admin_pengelola: "Admin Pengelola (konten)",
+  administrator: "Super Administrator",
+  admin_pengelola: "Admin (konten)",
   kepala_sekolah: "Kepala Sekolah",
   wali_kelas: "Wali Kelas",
   guru: "Guru",

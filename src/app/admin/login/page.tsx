@@ -96,7 +96,7 @@ export default function Page() {
               {/* Tanpa kontrol 2FA/captcha palsu: status keamanan yang sebenarnya dicantumkan apa adanya. */}
               <p className="rounded-lg bg-cream p-2.5 text-xs text-muted-foreground">CAPTCHA produksi (Cloudflare Turnstile) dan verifikasi dua faktor (2FA) belum aktif pada deployment ini. Percobaan login dibatasi oleh Supabase Auth.</p>
 
-              <label className="grid gap-1.5 text-sm"><span className="font-medium text-navy-deep">Peran</span><select value={role} onChange={(e) => setRole(e.target.value as typeof role)} className="rounded-lg border px-3 py-2"><option value="administrator">Administrator Website (SSO)</option><option value="admin_pengelola">Admin Pengelola Dasar</option><option value="kepala_sekolah">Kepala Sekolah</option></select></label>
+              <label className="grid gap-1.5 text-sm"><span className="font-medium text-navy-deep">Peran</span><select value={role} onChange={(e) => setRole(e.target.value as typeof role)} className="rounded-lg border px-3 py-2"><option value="administrator">Super Administrator</option><option value="admin_pengelola">Admin</option><option value="kepala_sekolah">Kepala Sekolah</option></select></label>
 
               {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
               
