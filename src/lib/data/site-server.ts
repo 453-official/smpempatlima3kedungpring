@@ -260,10 +260,24 @@ export async function getPublishedPrograms(): Promise<{ items: SchoolProgram[]; 
     icon: str(r.icon) || undefined,
     schedule: str(r.schedule) || undefined,
     photo: str(r.photo_url) || undefined,
+    field: str(r.field) || undefined,
+    goal: str(r.goal) || undefined,
+    pic: str(r.pic) || undefined,
+    targetAudience: str(r.target_audience) || undefined,
+    target: str(r.target) || undefined,
+    indicator: str(r.indicator) || undefined,
+    budget: str(r.budget) || undefined,
+    executionStatus: str(r.execution_status) || undefined,
+    evaluation: str(r.evaluation) || undefined,
+    followUp: str(r.follow_up) || undefined,
+    outcome: str(r.outcome) || undefined,
+    constraints: str(r.constraints) || undefined,
+    documentationUrl: str(r.documentation_url) || undefined,
+    academicYear: str(r.academic_year) || undefined,
     status: "published",
     createdAt: "",
     updatedAt: "",
-  }));
+  })).filter((p) => p.executionStatus !== "Arsip");
   return { items, source: "supabase" };
 }
 

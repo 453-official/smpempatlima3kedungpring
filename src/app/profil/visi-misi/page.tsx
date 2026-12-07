@@ -3,14 +3,14 @@ import { Container, PageHero, SectionHeading } from "@/components/school/common"
 import { Card } from "@/components/ui/card";
 import { SITE } from "@/lib/site";
 import { getSchoolProfile } from "@/lib/data/site-server";
-import { KOSP, MISI_KOSP } from "@/lib/data/kosp";
+import { KOSP } from "@/lib/data/kosp";
 export const metadata: Metadata = { title: "Visi dan Misi" };
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
   const { profile } = await getSchoolProfile();
   const visi = profile.visi || SITE.visi;
-  const misi = profile.misi.length ? profile.misi : MISI_KOSP;
+  const misi = profile.misi.length ? profile.misi : SITE.misi;
   return (
     <>
       <PageHero kicker="Profil Sekolah" title="Visi dan Misi" crumbs={[{ label: "Profil", href: "/profil" }, { label: "Visi dan Misi" }]} />
@@ -35,7 +35,7 @@ export default async function Page() {
           <p className="mt-2 text-sm font-semibold text-royal">{KOSP.motto}</p>
           
         </Card>
-        <p className="mt-3 text-xs text-muted-foreground">Visi utama mengikuti instruksi sekolah; misi & kata resmi dari dokumen KOSP TP {KOSP.academicYear}. Dapat disesuaikan administrator.</p>
+        <p className="mt-3 text-xs text-muted-foreground">Visi dan misi resmi sekolah di atas dapat disesuaikan administrator melalui dashboard. Dokumen KOSP TP {KOSP.academicYear} menjadi rujukan pendukung.</p>
       </Container>
     </>
   );

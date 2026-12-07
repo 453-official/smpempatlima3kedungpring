@@ -273,7 +273,9 @@ export default async function HomePage() {
               <Link key={p.id} href="/program" className="group glass-dark rounded-2xl p-5 transition-all hover:-translate-y-1 hover:border-cyan-soft/40">
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-royal text-white"><Flame className="h-5 w-5" aria-hidden /></span>
                 <h3 className="mt-4 font-bold text-white">{p.title}</h3>
+                {p.field && <p className="mt-2"><span className="rounded-full bg-cyan-soft/15 px-2.5 py-1 text-[11px] font-bold text-cyan-soft ring-1 ring-cyan-soft/30">{p.field}</span></p>}
                 <p className="mt-2 text-sm text-slate-300">{p.summary}</p>
+                {(p.pic || p.academicYear) && <p className="mt-2 text-xs text-slate-400">{p.pic && <>PJ: {p.pic}</>}{p.pic && p.academicYear ? " · " : ""}{p.academicYear}</p>}
                 <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-cyan-soft">Pelajari <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
               </Link>
             ))}

@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, FileText, Image, Megaphone, Newspaper, Trophy, Users, Video, CalendarDays, Share2, ClipboardList } from "lucide-react";
+import { ArrowRight, CalendarClock, FileText, FolderOpen, Image, Megaphone, Newspaper, Trophy, Users, Video, CalendarDays, Share2, ClipboardList } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/admin-kit";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { BarChart, DonutChart } from "@/components/school/charts";
 import { SimulatedBadge } from "@/components/school/common";
 import { PUBLISHED_NEWS, MOCK_NEWS } from "@/lib/data/news";
-import { MOCK_PHOTOS, MOCK_VIDEOS, MOCK_ANNOUNCEMENTS, MOCK_PROGRAMS, MOCK_TEACHERS, MOCK_ACHIEVEMENTS } from "@/lib/data/content";
+import { MOCK_ALBUMS, MOCK_EVENTS, MOCK_PHOTOS, MOCK_VIDEOS, MOCK_ANNOUNCEMENTS, MOCK_PROGRAMS, MOCK_TEACHERS, MOCK_ACHIEVEMENTS } from "@/lib/data/content";
 import { ADMIN_NAV } from "@/lib/admin-nav";
 import { isAdminPengelolaPath } from "@/types/roles";
 import { useEffect, useState } from "react";
@@ -23,12 +23,15 @@ const MOCK_STATS = [
   { label: "Pengumuman", value: MOCK_ANNOUNCEMENTS.length, icon: Megaphone, href: "/admin/pengumuman" },
   { label: "Program", value: MOCK_PROGRAMS.length, icon: ClipboardList, href: "/admin/program" },
   { label: "Guru & staf", value: MOCK_TEACHERS.length, icon: Users, href: "/admin/guru" },
+  { label: "Album dokumentasi", value: MOCK_ALBUMS.length, icon: FolderOpen, href: "/admin/album" },
+  { label: "Agenda mendatang", value: MOCK_EVENTS.filter((e) => new Date(e.date).getTime() >= Date.now()).length, icon: CalendarClock, href: "/admin/kalender" },
 ];
 
 export default function AdminDashboard() {
   const [role, setRole] = useState<string | null>(null);
   const [stats, setStats] = useState(MOCK_STATS);
   const [live, setLive] = useState(false);
+  const [newsStatus, setNewsStatus] = useState({ published: PUBLISHED_NEWS.length, draft: MOCK_NEWS.filter((n) => n.status === "draft").length, scheduled: MOCK_NEWS.filter((n) => n.status === "scheduled").length });
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -36,15 +39,20 @@ export default function AdminDashboard() {
         const { createClient } = await import("@/lib/supabase/client");
         const sb = createClient();
         if (!sb) return;
-        const tables = ["news", "news", "gallery_photos", "gallery_videos", "achievements", "announcements", "programs", "teachers"] as const;
+        const tables = ["news", "gallery_photos", "gallery_videos", "achievements", "announcements", "programs", "teachers", "gallery_albums"] as const;
+        const today = new Date().toISOString().slice(0, 10);
         const results = await Promise.all([
           sb.from("news").select("*", { count: "exact", head: true }).eq("status", "published"),
-          ...tables.slice(1).map((t) => sb.from(t).select("*", { count: "exact", head: true })),
+          ...tables.map((t) => sb.from(t).select("*", { count: "exact", head: true })),
+          sb.from("calendar_events").select("*", { count: "exact", head: true }).gte("date", today),
+          sb.from("news").select("*", { count: "exact", head: true }).eq("status", "draft"),
+          sb.from("news").select("*", { count: "exact", head: true }).eq("status", "scheduled"),
         ]);
         if (cancelled) return;
         const counts = results.map((r) => (r as { count?: number | null }).count ?? 0);
         if (counts.every((c) => typeof c === "number")) {
           setStats(MOCK_STATS.map((s, i) => ({ ...s, value: counts[i] })));
+          setNewsStatus({ published: counts[0], draft: counts[10] ?? 0, scheduled: counts[11] ?? 0 });
           setLive(true);
         }
       } catch { /* fallback mock */ }
@@ -57,8 +65,8 @@ export default function AdminDashboard() {
   }, []);
   const restricted = role === "admin_pengelola";
   const menus = restricted ? ADMIN_NAV.filter((m) => isAdminPengelolaPath(m.href)) : ADMIN_NAV;
-  const drafts = MOCK_NEWS.filter((n) => n.status === "draft").length;
-  const scheduled = MOCK_NEWS.filter((n) => n.status === "scheduled").length;
+  const drafts = newsStatus.draft;
+  const scheduled = newsStatus.scheduled;
 
   return (
     <>
@@ -77,11 +85,11 @@ export default function AdminDashboard() {
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card className="border bg-white p-5">
           <h2 className="mb-4 font-bold text-navy-deep">Status Konten</h2>
-          <DonutChart title="Berita berdasarkan status" totalLabel="Artikel" data={[{ label: "Terbit", value: PUBLISHED_NEWS.length, color: "#10b981" }, { label: "Draft", value: drafts, color: "#94a3b8" }, { label: "Terjadwal", value: scheduled, color: "#f59e42" }]} />
+          <DonutChart title="Berita berdasarkan status" totalLabel="Artikel" data={[{ label: "Terbit", value: newsStatus.published, color: "#10b981" }, { label: "Draft", value: drafts, color: "#94a3b8" }, { label: "Terjadwal", value: scheduled, color: "#f59e42" }]} />
         </Card>
         <Card className="border bg-white p-5">
           <h2 className="mb-4 font-bold text-navy-deep">Aktivitas Konten</h2>
-          <BarChart data={[{ label: "Berita", value: MOCK_NEWS.length }, { label: "Foto", value: MOCK_PHOTOS.length }, { label: "Video", value: MOCK_VIDEOS.length }, { label: "Prestasi", value: MOCK_ACHIEVEMENTS.length }, { label: "Pengumuman", value: MOCK_ANNOUNCEMENTS.length }]} />
+          <BarChart data={[{ label: "Berita", value: stats[1]?.value ?? 0 }, { label: "Foto", value: stats[2]?.value ?? 0 }, { label: "Album", value: stats[8]?.value ?? 0 }, { label: "Video", value: stats[3]?.value ?? 0 }, { label: "Prestasi", value: stats[4]?.value ?? 0 }, { label: "Pengumuman", value: stats[5]?.value ?? 0 }]} />
         </Card>
       </div>
 

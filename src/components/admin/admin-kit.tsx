@@ -26,6 +26,10 @@ export interface FieldDef {
   label: string;
   type?: "text" | "textarea" | "number" | "select" | "date" | "checkbox" | "url";
   options?: string[];
+  /** Opsi dinamis berdasarkan nilai form lain (mis. sub-kategori mengikuti kategori utama). */
+  optionsFor?: (form: Record<string, unknown>) => string[];
+  /** Bila field ini berubah, field lain yang bergantung padanya direset ke opsi pertama. */
+  dependsOn?: string;
   required?: boolean;
   placeholder?: string;
 }
@@ -276,7 +280,7 @@ function CrudForm<T extends { id: string } & Record<string, unknown>>({ item, fi
         <label key={f.key} className="grid gap-1.5 text-sm">
           <span className="font-medium text-navy-deep">{f.label}{f.required && " *"}</span>
           {f.type === "textarea" ? <textarea value={String(form[f.key] ?? "")} onChange={(e) => set(f.key, e.target.value)} rows={3} className="rounded-lg border bg-white px-3 py-2" placeholder={f.placeholder} required={f.required} />
-            : f.type === "select" ? <select value={String(form[f.key] ?? "")} onChange={(e) => set(f.key, e.target.value)} className="rounded-lg border bg-white px-3 py-2" required={f.required}>{(f.options ?? []).map((o) => <option key={o} value={o}>{o}</option>)}</select>
+            : f.type === "select" ? (() => { const opts = f.optionsFor ? f.optionsFor(form as Record<string, unknown>) : (f.options ?? []); return <select value={String(form[f.key] ?? "")} onChange={(e) => { const v = e.target.value; setForm((prev) => { const next = { ...prev, [f.key]: v } as T; const rec = next as unknown as Record<string, unknown>; for (const dep of fields) { if (dep.dependsOn === f.key) { const depOpts = dep.optionsFor ? dep.optionsFor(rec) : (dep.options ?? []); rec[dep.key] = depOpts[0] ?? ""; } } return next; }); }} className="rounded-lg border bg-white px-3 py-2" required={f.required}>{opts.map((o) => <option key={o} value={o}>{o}</option>)}</select>; })()
             : f.type === "checkbox" ? <input type="checkbox" checked={!!form[f.key]} onChange={(e) => set(f.key, e.target.checked)} className="h-4 w-4 accent-royal" />
             : <input type={f.type === "number" ? "number" : f.type === "date" ? "date" : f.type === "url" ? "url" : "text"} value={String(form[f.key] ?? "")} onChange={(e) => set(f.key, f.type === "number" ? Number(e.target.value) : e.target.value)} className="rounded-lg border bg-white px-3 py-2" placeholder={f.placeholder} required={f.required} />}
         </label>

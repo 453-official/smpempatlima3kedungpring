@@ -6,7 +6,17 @@ export const SITE = {
   principal: "Drs. H. SAFIUDDIN",
   principalTitle: "Kepala Sekolah",
   visi:
-    "Menjadi sekolah berlandaskan nilai religius, berprestasi dalam akademik dan non-akademik, serta membudayakan hidup sehat dan kompetitif.",
+    "Terwujudnya Peserta Didik yang Beriman, Berkarakter, Berprestasi, Berbudaya, dan Berwawasan Lingkungan serta Mampu Menghadapi Tantangan Zaman.",
+  misi: [
+    "Meningkatkan keimanan dan ketakwaan kepada Tuhan Yang Maha Esa melalui pembiasaan nilai-nilai religius dalam kehidupan sehari-hari.",
+    "Menanamkan dan membudayakan karakter mulia berdasarkan nilai-nilai Pancasila, akhlak terpuji, kedisiplinan, kejujuran, tanggung jawab, gotong royong, dan sikap saling menghormati.",
+    "Mengembangkan potensi dan kemampuan peserta didik melalui pembelajaran aktif, kreatif, inovatif, efektif, dan menyenangkan.",
+    "Mewujudkan lingkungan sekolah yang berbudaya dengan menanamkan kecintaan terhadap budaya bangsa dan kearifan lokal.",
+    "Menumbuhkan kesadaran dan kepedulian terhadap lingkungan melalui pembiasaan hidup bersih, sehat, dan menjaga kelestarian lingkungan.",
+    "Meningkatkan literasi, numerasi, dan kecakapan digital.",
+    "Mempersiapkan peserta didik agar adaptif terhadap perkembangan zaman melalui penguasaan ilmu pengetahuan, teknologi, dan keterampilan hidup.",
+    "Membangun kerja sama yang harmonis antara sekolah, orang tua, masyarakat, dan seluruh pemangku kepentingan.",
+  ],
   npsnPlaceholder: "NPSN: 20549008",
   address: {
     street: "Jl. Raya Waduk Gondang",
@@ -87,20 +97,122 @@ export const NAV_ITEMS = [
   { label: "Kontak", href: "/kontak" },
 ];
 
-export const GALLERY_CATEGORIES = [
-  "Kegiatan Belajar Mengajar",
-  "Kegiatan Keagamaan",
-  "Yasin dan Tahlil",
-  "Sholat Berjamaah",
-  "Pramuka",
-  "Kokurikuler",
-  "Ekstrakurikuler",
-  "Peringatan Hari Besar Islam",
-  "Peringatan Hari Besar Nasional",
-  "Kegiatan Sosial",
-  "Prestasi Siswa",
-  "Kegiatan Guru dan Tenaga Kependidikan",
+/* Struktur galeri bertingkat: Kategori Utama -> Sub-kategori.
+   Kolom database `category` menyimpan sub-kategori; `parent_category` menyimpan kategori utama. */
+export const GALLERY_TAXONOMY: { main: string; subs: string[] }[] = [
+  {
+    main: "Kesiswaan & Kepemimpinan",
+    subs: ["MPLS", "LDKS", "Kegiatan OSIS", "Class Meeting & Pentas Seni"],
+  },
+  {
+    main: "Kegiatan Belajar Mengajar (KBM) & Akademik",
+    subs: ["Pembelajaran di Kelas", "Kokurikuler", "Asesmen", "Ujian & Tryout", "Praktikum & Literasi"],
+  },
+  {
+    main: "Keagamaan & Pembinaan Karakter",
+    subs: ["Kegiatan Keagamaan", "Yasin dan Tahlil", "Sholat Berjamaah", "Peringatan Hari Besar Islam (PHBI)"],
+  },
+  {
+    main: "Kepramukaan, Ekstrakurikuler & Kunjungan",
+    subs: ["Pramuka", "Orientasi Pramuka", "Ekstrakurikuler", "Study Tour & Kunjungan Edukasi"],
+  },
+  {
+    main: "Prestasi, Upacara & Sosial",
+    subs: ["Prestasi Siswa", "Peringatan Hari Besar Nasional (PHBN)", "Kegiatan Sosial"],
+  },
+  {
+    main: "Guru, Sarpras & Kemitraan",
+    subs: [
+      "Kegiatan Guru dan Tenaga Kependidikan",
+      "Sarana, Prasarana & Lingkungan Sekolah",
+      "Rapat & Pertemuan Wali Murid",
+      "Kunjungan & Sosialisasi Instansi",
+    ],
+  },
 ];
+
+export const GALLERY_MAIN_CATEGORIES: string[] = GALLERY_TAXONOMY.map((t) => t.main);
+export const GALLERY_SUBCATEGORIES: string[] = GALLERY_TAXONOMY.flatMap((t) => t.subs);
+/** Kompatibilitas: daftar datar seluruh sub-kategori (dipakai pemilih datar lama). */
+export const GALLERY_CATEGORIES: string[] = GALLERY_SUBCATEGORIES;
+
+export const GALLERY_OTHER_MAIN = "Lainnya";
+
+/* Nama lama -> nama baru (sub-kategori). */
+const LEGACY_SUB_ALIASES: Record<string, string> = {
+  "Peringatan Hari Besar Islam": "Peringatan Hari Besar Islam (PHBI)",
+  "Peringatan Hari Besar Nasional": "Peringatan Hari Besar Nasional (PHBN)",
+};
+/* Nama lama kategori utama -> nama baru. */
+const LEGACY_MAIN_ALIASES: Record<string, string> = {
+  "Kegiatan Belajar Mengajar": "Kegiatan Belajar Mengajar (KBM) & Akademik",
+};
+
+export function getGallerySubCategories(main: string): string[] {
+  return GALLERY_TAXONOMY.find((t) => t.main === main)?.subs ?? [];
+}
+
+export function canonicalGalleryMain(raw: string): string {
+  const v = (raw ?? "").trim();
+  return LEGACY_MAIN_ALIASES[v] ?? v;
+}
+
+export function canonicalGallerySub(raw: string): string {
+  const v = (raw ?? "").trim();
+  return LEGACY_SUB_ALIASES[v] ?? v;
+}
+
+export function findGalleryParent(subRaw: string): string | null {
+  const sub = canonicalGallerySub(subRaw);
+  return GALLERY_TAXONOMY.find((t) => t.subs.includes(sub))?.main ?? null;
+}
+
+export interface NormalizedGalleryCategory {
+  main: string;
+  sub: string;
+}
+
+/** Normalisasi kategori lama/baru menjadi pasangan (utama, sub). Data lama tetap tampil. */
+export function normalizeGalleryCategory(input: {
+  category?: string | null;
+  parentCategory?: string | null;
+}): NormalizedGalleryCategory {
+  const rawSub = canonicalGallerySub(input?.category ?? "");
+  const rawMain = canonicalGalleryMain(input?.parentCategory ?? "");
+  if (rawMain) {
+    return { main: rawMain, sub: rawSub };
+  }
+  if (!rawSub) return { main: GALLERY_OTHER_MAIN, sub: "" };
+  const asMain = canonicalGalleryMain(rawSub);
+  if (GALLERY_MAIN_CATEGORIES.includes(asMain)) {
+    return { main: asMain, sub: "" };
+  }
+  const parent = findGalleryParent(rawSub);
+  if (parent) return { main: parent, sub: rawSub };
+  return { main: GALLERY_OTHER_MAIN, sub: rawSub };
+}
+
+export function galleryCategoryLabel(input: {
+  category?: string | null;
+  parentCategory?: string | null;
+}): string {
+  const { main, sub } = normalizeGalleryCategory(input);
+  if (main === GALLERY_OTHER_MAIN) return sub || main;
+  return sub ? `${main} · ${sub}` : main;
+}
+
+/* Bidang pelaksana program sekolah (kolom `field` pada program). */
+export const PROGRAM_FIELDS = [
+  "Bidang Keimanan dan Ketakwaan",
+  "Bidang Karakter dan Kedisiplinan",
+  "Bidang Akademik dan Prestasi",
+  "Bidang Budaya dan Kearifan Lokal",
+  "Bidang Lingkungan Hidup dan Kesehatan",
+  "Bidang Literasi, Teknologi, dan Keterampilan Masa Depan",
+  "Bidang Kemitraan dan Tata Kelola Sekolah",
+];
+
+export const PROGRAM_EXECUTION_STATUSES = ["Direncanakan", "Berlangsung", "Selesai", "Arsip"];
 
 export const NEWS_CATEGORIES = [
   "Akademik",

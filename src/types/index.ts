@@ -43,17 +43,23 @@ export interface GalleryAlbum extends BaseContent {
   slug: string;
   title: string;
   category: string;
+  parentCategory?: string;
   academicYear: string;
   cover: string;
   description: string;
   date: string;
   featured?: boolean;
+  location?: string;
+  pic?: string;
+  videoUrl?: string;
+  tags?: string;
 }
 
 export interface GalleryPhoto extends BaseContent {
   src: string;
   caption: string;
   category: string;
+  parentCategory?: string;
   academicYear: string;
   albumId?: string;
   date: string;
@@ -139,6 +145,20 @@ export interface SchoolProgram extends BaseContent {
   icon?: string;
   schedule?: string;
   photo?: string;
+  field?: string;
+  goal?: string;
+  pic?: string;
+  targetAudience?: string;
+  target?: string;
+  indicator?: string;
+  budget?: string;
+  executionStatus?: string;
+  evaluation?: string;
+  followUp?: string;
+  outcome?: string;
+  constraints?: string;
+  documentationUrl?: string;
+  academicYear?: string;
 }
 
 export interface Teacher {

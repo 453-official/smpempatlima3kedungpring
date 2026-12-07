@@ -8,6 +8,7 @@ import { Container, Breadcrumbs } from "@/components/school/common";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { sanitizeHtml } from "@/lib/sanitize";
+import { ShareButtons } from "@/components/school/share-buttons";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" aria-hidden /> {article.publishedAt ? new Date(article.publishedAt).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "-"}</span>
           <span className="inline-flex items-center gap-1.5"><User className="h-4 w-4" aria-hidden /> {article.author}</span>
         </div>
+        <div className="mt-4 border-y py-3"><ShareButtons title={article.title} path={`/berita/${article.slug}`} /></div>
 
         <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-2xl border bg-muted">
           <Image src={article.thumbnail} alt={article.title} fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" priority />

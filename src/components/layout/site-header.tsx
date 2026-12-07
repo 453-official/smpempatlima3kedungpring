@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChevronDown, ChevronRight, Menu, Search, X } from "lucide-react";
+import {
+  Building2, ChevronDown, ChevronRight, ClipboardList, GraduationCap, Home, Images, MapPin,
+  Megaphone, Menu, Newspaper, Search, Sparkles, Trophy, X,
+} from "lucide-react";
 import Image from "next/image";
 import { NAV_ITEMS, SITE } from "@/lib/site";
 import type { NavItem } from "@/types";
@@ -11,6 +14,19 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { GlobalSearch } from "@/components/layout/global-search";
 import { cn } from "@/lib/utils";
+
+const NAV_ICONS: Record<string, typeof Home> = {
+  "/": Home,
+  "/profil": Building2,
+  "/akademik": GraduationCap,
+  "/program": Sparkles,
+  "/berita": Newspaper,
+  "/galeri": Images,
+  "/prestasi": Trophy,
+  "/pengumuman": Megaphone,
+  "/ppdb": ClipboardList,
+  "/kontak": MapPin,
+};
 
 export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
   const items = nav && nav.length ? nav : (NAV_ITEMS as NavItem[]);
@@ -79,6 +95,7 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
         <nav aria-label="Navigasi utama" className="hidden items-center gap-1 xl:flex">
           {items.map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
+            const Icon = NAV_ICONS[item.href];
             if (item.children) {
               return (
                 <div
@@ -98,6 +115,7 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
                       active ? "bg-white/10 text-cyan-soft" : "text-slate-200 hover:bg-white/5 hover:text-white"
                     )}
                   >
+                    {Icon && <Icon className={cn("h-4 w-4", active ? "text-orange-soft" : "text-cyan-soft/80")} aria-hidden />}
                     {item.label}
                     <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-300", openMenu === item.href && "rotate-180")} aria-hidden />
                   </button>
@@ -135,6 +153,7 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
                   active ? "bg-white/10 text-white" : "text-slate-200 hover:bg-white/5 hover:text-white"
                 )}
               >
+                {Icon && <Icon className={cn("mr-1.5 inline h-4 w-4 align-[-2px]", active ? "text-orange-soft" : "text-cyan-soft/80")} aria-hidden />}
                 {item.label}
               </Link>
             );
@@ -177,15 +196,16 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
               </div>
               <div aria-hidden className="mx-3 h-px bg-gradient-to-r from-royal via-cyan-soft/60 to-transparent" />
               <nav aria-label="Navigasi mobile" className="mt-4 flex flex-col gap-1 px-2 pb-6">
-                <Link href="/" className="rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">Beranda</Link>
+                <Link href="/" className="rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10"><Home className="mr-2 inline h-4 w-4 align-[-2px] text-cyan-soft/80" aria-hidden />Beranda</Link>
                 {items.filter((i) => i.href !== "/").map((item) => {
                   const hasChildren = Boolean(item.children?.length);
                   const expanded = mobileMenu === item.href;
+                  const Icon = NAV_ICONS[item.href];
                   return (
                     <div key={item.href}>
                       {hasChildren ? (
                         <div className="flex items-center">
-                          <Link href={item.href} className="min-w-0 flex-1 rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">{item.label}</Link>
+                          <Link href={item.href} className="min-w-0 flex-1 rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">{Icon && <Icon className="mr-2 inline h-4 w-4 align-[-2px] text-cyan-soft/80" aria-hidden />}{item.label}</Link>
                           <button
                             type="button"
                             aria-expanded={expanded}
@@ -197,7 +217,7 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
                           </button>
                         </div>
                       ) : (
-                        <Link href={item.href} className="block rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">{item.label}</Link>
+                        <Link href={item.href} className="block rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">{Icon && <Icon className="mr-2 inline h-4 w-4 align-[-2px] text-cyan-soft/80" aria-hidden />}{item.label}</Link>
                       )}
                       {hasChildren && expanded && (
                         <ul className="anim-fade-up ml-3 grid gap-0.5 border-l border-cyan-soft/25 pl-3 pb-1 pt-1">
