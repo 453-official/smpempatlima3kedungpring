@@ -22,7 +22,7 @@ const FLOW = [
 const FAQ = [
   { q: "Apakah PPDB online sudah aktif?", a: "Sudah aktif. Calon peserta didik dapat mengisi formulir pendaftaran di halaman ini; data tersimpan ke basis data sekolah dan akan diverifikasi panitia." },
   { q: "Berapa kuota penerimaan?", a: "Informasi kuota resmi akan diumumkan melalui halaman ini dan Pengumuman. Kami tidak mencantumkan angka yang belum dikonfirmasi." },
-  { q: "Apakah ada jalur khusus?", a: "Rincian jalur dan ketentuan akan diperbarui administrator sesuai kebijakan sekolah." },
+  { q: "Apakah ada jalur khusus?", a: "Rincian jalur dan ketentuan akan disesuaikan dengan kebijakan sekolah." },
   { q: "Dokumen apa yang harus disiapkan?", a: "Lihat daftar persyaratan di atas. Kelengkapan final dikonfirmasi saat verifikasi." },
 ];
 
@@ -37,9 +37,9 @@ export default async function Page() {
   const faq = settings?.faq?.length ? settings.faq : FAQ;
   return (
     <>
-      <PageHero kicker="PPDB" title="Penerimaan Peserta Didik Baru (PPDB)" description={`Informasi pendaftaran ${SITE.name}. Konten dan jadwal dikelola administrator.`} crumbs={[{ label: "PPDB" }]} image="/images/students.svg" />
+      <PageHero kicker="PPDB" title="Penerimaan Peserta Didik Baru (PPDB)" description={`Informasi pendaftaran ${SITE.name}.`} crumbs={[{ label: "PPDB" }]} image="/images/students.svg" />
       <Container className="py-12">
-        {!settings && <div className="mb-6"><SimulatedBadge label="Informasi contoh — jadwal & kuota resmi diisi administrator" /></div>}
+        {!settings && <div className="mb-6"><SimulatedBadge label="Informasi contoh — jadwal & kuota resmi sekolah" /></div>}
 
         <div className="grid gap-5 md:grid-cols-3">
           <Card className="border bg-card p-5"><span className="grid h-10 w-10 place-items-center rounded-xl bg-royal/10 text-royal"><CalendarDays className="h-5 w-5" aria-hidden /></span><h3 className="mt-3 font-bold text-navy-deep">Jadwal</h3>{settings?.schedule?.length ? (<ul className="mt-1.5 grid gap-1.5 text-sm text-muted-foreground">{settings.schedule.map((s, i) => (<li key={i}><strong className="text-navy-deep">{s.phase}</strong>{(s.start || s.end) && <>: {s.start}{s.start && s.end ? " s/d " : ""}{s.end}</>}{s.description && <span className="block text-xs">{s.description}</span>}</li>))}</ul>) : (<p className="mt-1.5 text-sm text-muted-foreground">{settings?.registrationUrl ? <>PPDB{settings?.academicYear ? ` TP ${settings.academicYear}` : ""} telah dibuka. Jadwal tahapan resmi dapat dilihat di <a className="text-royal underline" href="/pengumuman">Pengumuman</a>.</> : <>Jadwal PPDB{settings?.academicYear ? ` TP ${settings.academicYear}` : ""} resmi akan diumumkan. Lihat <a className="text-royal underline" href="/pengumuman">Pengumuman</a>.</>}</p>)}</Card>
@@ -105,7 +105,7 @@ export default async function Page() {
         {/* Kontak */}
         <Card className="mt-4 flex flex-wrap items-center gap-3 border bg-cream p-5 text-sm">
           <MessageCircle className="h-5 w-5 text-royal" aria-hidden />
-          <span>Kontak PPDB: {settings?.contactNote || profile.whatsapp || SITE.contact.whatsapp || <em className="text-muted-foreground">[nomor WhatsApp resmi diisi administrator]</em>}. Lihat <a className="text-royal underline" href="/kontak">Kontak</a>.</span>
+          <span>Kontak PPDB: {settings?.contactNote || profile.whatsapp || SITE.contact.whatsapp || <em className="text-muted-foreground">Belum tersedia</em>}. Lihat <a className="text-royal underline" href="/kontak">Kontak</a>.</span>
         </Card>
       </Container>
     </>

@@ -17,7 +17,7 @@ export default async function Page() {
     ["Kepala Sekolah", profile.principalName || SITE.principal],
     ["NPSN", profile.npsn || KOSP.npsn],
     ["NISP", profile.nisp || KOSP.nisp],
-    ["Akreditasi", profile.accreditation || "[diisi administrator]"],
+    ["Akreditasi", profile.accreditation || "Belum tersedia"],
     ["Kurikulum", profile.kurikulum ? `${profile.kurikulum} (Fase D)` : "Kurikulum Merdeka (Fase D)"],
     ["Sistem Kelas", "Kelas VII–IX · Fase D"],
     ["Alamat", profile.address],
@@ -39,8 +39,8 @@ export default async function Page() {
         </Card>
         <p className="mt-3 text-xs text-muted-foreground">
           {source === "supabase"
-            ? "Data identitas dikelola administrator melalui dashboard dan tersimpan di basis data sekolah."
-            : `NPSN ${KOSP.npsn} & NISP ${KOSP.nisp} sesuai dokumen KOSP TP ${KOSP.academicYear}. Lokasi: Jl. Raya Waduk Gondang, Ds. Majenang, Kec. Kedungpring, Kab. Lamongan, Jawa Timur, Kode Pos 62272. Akreditasi diisi administrator.`}
+            ? "Data identitas berikut bersumber dari data resmi sekolah."
+            : `NPSN ${KOSP.npsn} & NISP ${KOSP.nisp} sesuai dokumen KOSP TP ${KOSP.academicYear}. Lokasi: Jl. Raya Waduk Gondang, Ds. Majenang, Kec. Kedungpring, Kab. Lamongan, Jawa Timur, Kode Pos 62272..`}
         </p>
       </Container>
     </>

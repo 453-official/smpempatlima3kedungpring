@@ -8,7 +8,7 @@ export default async function Page() {
   const { articles, source } = await getPublishedNews();
   return (
     <>
-      <PageHero kicker="Berita & Artikel" title="Berita & Artikel" description="Portal berita sekolah. Konten resmi dikelola melalui dashboard administrator." crumbs={[{ label: "Berita" }]} image="/images/gallery.svg" />
+      <PageHero kicker="Berita & Artikel" title="Berita & Artikel" description="Portal berita sekolah." crumbs={[{ label: "Berita" }]} image="/images/gallery.svg" />
       <Container className="py-12">
         {source === "mock" ? (
           <div className="mb-5"><SimulatedBadge label="Konten contoh — bukan berita resmi" /></div>

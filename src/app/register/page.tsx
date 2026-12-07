@@ -54,13 +54,13 @@ export default function Page() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.token) {
-        setError(data?.error || "Identitas tidak ditemukan atau tidak sesuai dengan database sekolah. Silakan periksa kembali data Anda atau hubungi administrator.");
+        setError(data?.error || "Identitas tidak ditemukan atau tidak sesuai dengan database sekolah. Silakan periksa kembali data Anda atau hubungi pihak sekolah.");
         return;
       }
       setVerified({ token: data.token, fullName: data.fullName, masked: data.masked });
       setStep(3);
     } catch {
-      setError("Identitas tidak ditemukan atau tidak sesuai dengan database sekolah. Silakan periksa kembali data Anda atau hubungi administrator.");
+      setError("Identitas tidak ditemukan atau tidak sesuai dengan database sekolah. Silakan periksa kembali data Anda atau hubungi pihak sekolah.");
     } finally { setChecking(false); }
   };
 
@@ -92,7 +92,7 @@ export default function Page() {
 
   return (
     <>
-      <PageHero kicker="Registrasi Akun" title="Daftar Akun Sekolah" description="Hanya identitas yang tercatat di database induk sekolah yang dapat dibuatkan akun. Setelah terverifikasi, akun Anda berstatus Viewer sampai disetujui administrator." crumbs={[{ label: "Registrasi" }]} />
+      <PageHero kicker="Registrasi Akun" title="Daftar Akun Sekolah" description="Hanya identitas yang tercatat di database induk sekolah yang dapat dibuatkan akun. Setelah terverifikasi, akun Anda berstatus Viewer sampai disetujui sekolah." crumbs={[{ label: "Registrasi" }]} />
       <Container className="max-w-3xl py-12">
         {step === "done" ? (
           <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-center">
@@ -100,8 +100,8 @@ export default function Page() {
             <h2 className="mt-3 text-xl font-bold text-emerald-900">Akun berhasil dibuat</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-emerald-800">
               {hasGoogleSession
-                ? "Profil akun Anda telah dibuat dan menunggu persetujuan administrator. Anda dapat langsung login sebagai Viewer."
-                : "Periksa kotak masuk email Anda lalu klik tautan verifikasi. Setelah terverifikasi, Anda dapat login sebagai Viewer sambil menunggu persetujuan administrator."}
+                ? "Profil akun Anda telah dibuat dan menunggu persetujuan sekolah. Anda dapat langsung login sebagai Viewer."
+                : "Periksa kotak masuk email Anda lalu klik tautan verifikasi. Setelah terverifikasi, Anda dapat login sebagai Viewer sambil menunggu persetujuan sekolah."}
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               <Button asChild><a href="/login">Login Sekarang</a></Button>
@@ -209,7 +209,7 @@ export default function Page() {
                   <Button type="button" variant="outline" onClick={() => { setStep(2); setError(null); }}>Kembali</Button>
                   <Button type="submit" disabled={submitting}>{submitting ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Membuat akun…</> : "Buat Akun"}</Button>
                 </div>
-                <p className="text-xs text-muted-foreground">Setelah akun dibuat, status awal Anda adalah <strong>Viewer</strong> sampai administrator menyetujui dan menetapkan kategori akses.</p>
+                <p className="text-xs text-muted-foreground">Setelah akun dibuat, status awal Anda adalah <strong>Viewer</strong> sampai sekolah menyetujui dan menetapkan kategori akses Anda.</p>
               </form>
             )}
 

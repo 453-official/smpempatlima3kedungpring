@@ -46,7 +46,7 @@ export function ContactForm() {
       <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-center">
         <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" aria-hidden />
         <h3 className="mt-3 text-lg font-bold text-emerald-900">{simulated ? "Pesan terkirim (simulasi)" : "Pesan terkirim"}</h3>
-        <p className="mt-2 text-sm text-emerald-800">{simulated ? "Backend belum terkonfigurasi; pesan belum disimpan. Coba lagi setelah administrator menyelesaikan pengaturan." : "Terima kasih. Pesan Anda telah tersimpan dan akan dibaca administrator sekolah."}</p>
+        <p className="mt-2 text-sm text-emerald-800">{simulated ? "Backend belum terkonfigurasi; pesan belum disimpan. Coba lagi setelah pengaturan server selesai." : "Terima kasih. Pesan Anda telah tersimpan dan akan dibaca pihak sekolah."}</p>
         <Button className="mt-5" variant="outline" onClick={() => { setForm(EMPTY); setState("idle"); }}>Kirim pesan lain</Button>
       </div>
     );

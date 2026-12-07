@@ -26,18 +26,18 @@ export default async function Page() {
               <h2 className="font-bold text-navy-deep">Informasi Kontak</h2>
               <ul className="mt-4 grid gap-3 text-sm">
                 <li className="flex items-start gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-royal" aria-hidden /><span>{addressLine}</span></li>
-                <li className="flex items-start gap-2.5"><MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-royal" aria-hidden /><span>WhatsApp: {profile.whatsapp || SITE.contact.whatsapp || <em className="text-muted-foreground">[nomor resmi diisi administrator]</em>}</span></li>
-                <li className="flex items-start gap-2.5"><Phone className="mt-0.5 h-4 w-4 shrink-0 text-royal" aria-hidden /><span>Telepon: {profile.phone || SITE.contact.phone || <em className="text-muted-foreground">[nomor resmi diisi administrator]</em>}</span></li>
-                <li className="flex items-start gap-2.5"><Mail className="mt-0.5 h-4 w-4 shrink-0 text-royal" aria-hidden /><span>Email: {profile.email || SITE.contact.email || <em className="text-muted-foreground">[email resmi diisi administrator]</em>}</span></li>
+                <li className="flex items-start gap-2.5"><MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-royal" aria-hidden /><span>WhatsApp: {profile.whatsapp || SITE.contact.whatsapp || <em className="text-muted-foreground">Belum tersedia</em>}</span></li>
+                <li className="flex items-start gap-2.5"><Phone className="mt-0.5 h-4 w-4 shrink-0 text-royal" aria-hidden /><span>Telepon: {profile.phone || SITE.contact.phone || <em className="text-muted-foreground">Belum tersedia</em>}</span></li>
+                <li className="flex items-start gap-2.5"><Mail className="mt-0.5 h-4 w-4 shrink-0 text-royal" aria-hidden /><span>Email: {profile.email || SITE.contact.email || <em className="text-muted-foreground">Belum tersedia</em>}</span></li>
               </ul>
-              <div className="mt-4 rounded-lg bg-cream p-3 text-xs text-muted-foreground">{profile.whatsapp || profile.email || profile.phone ? "Kontak di atas dikelola administrator melalui dashboard." : SITE.contact.note}</div>
+              <div className="mt-4 rounded-lg bg-cream p-3 text-xs text-muted-foreground">{profile.whatsapp || profile.email || profile.phone ? "Kontak di atas adalah kontak resmi sekolah." : SITE.contact.note}</div>
             </Card>
             <Card className="border bg-card p-5">
               <h2 className="font-bold text-navy-deep">Media Sosial</h2>
               <div className="mt-3 flex flex-wrap gap-2">
                 {[["Facebook", Facebook, urlOf("facebook")], ["Instagram", Instagram, urlOf("instagram")], ["YouTube", Youtube, urlOf("youtube")], ["TikTok", Music2, urlOf("tiktok")]].map(([label, Icon, url]) => {
                   const I = Icon as typeof Facebook;
-                  return <a key={label as string} href={(url as string) ?? "#"} title={`${label}${url ? "" : " (akun diisi administrator)"}`} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm hover:border-royal hover:text-royal"><I className="h-4 w-4" aria-hidden />{label as string}</a>;
+                  return <a key={label as string} href={(url as string) ?? "#"} title={label as string} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm hover:border-royal hover:text-royal"><I className="h-4 w-4" aria-hidden />{label as string}</a>;
                 })}
               </div>
               <Link href="/media-sosial" className="mt-3 inline-block text-sm font-semibold text-royal hover:underline">Media sosial lainnya →</Link>
@@ -50,7 +50,7 @@ export default async function Page() {
               <div className="relative aspect-[16/9] w-full bg-muted">
                 <iframe title="Peta lokasi SMP Empat Lima 3 Kedungpring" src={mapSrc} className="absolute inset-0 h-full w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
               </div>
-              <p className="p-3 text-xs text-muted-foreground">Peta lokasi sekolah. URL embed dapat diganti administrator melalui Admin → Profil sekolah.</p>
+              <p className="p-3 text-xs text-muted-foreground">Peta lokasi sekolah.</p>
             </Card>
             <Card className="border bg-card p-5 sm:p-6"><h2 className="mb-4 font-bold text-navy-deep">Formulir Pesan</h2><ContactForm /></Card>
           </div>

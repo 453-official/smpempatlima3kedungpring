@@ -28,7 +28,7 @@ export function SocialBrowser({ accounts, posts }: { accounts: SocialPlatformInf
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-white" style={{ background: PLATFORM_COLORS[acc.platform] }}><SocialIcon platform={acc.platform} className="h-5 w-5" /></span>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{acc.label}</p>
-                <p className="truncate text-xs text-muted-foreground">{acc.username ? `@${acc.username}` : "Username belum diisi administrator"}</p>
+                <p className="truncate text-xs text-muted-foreground">{acc.username ? `@${acc.username}` : "belum tersedia"}</p>
               </div>
               <SocialStatusBadge status={acc.connectionStatus} />
             </Card>

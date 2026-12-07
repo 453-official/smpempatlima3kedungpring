@@ -63,15 +63,15 @@ export const MOCK_VIDEOS: GalleryVideo[] = [
 
 // ============ PRESTASI ============
 export const MOCK_ACHIEVEMENTS: Achievement[] = [
-  { id: "ach-1", slug: "contoh-prestasi-akademik", title: "[CONTOH] Prestasi Akademik Tingkat Kabupaten", category: "Prestasi Akademik", studentName: "Nama Siswa (contoh)", level: "Tingkat Kabupaten", date: "2025-10-10", description: "Contoh data prestasi untuk pengembangan; prestasi resmi dikelola administrator.", photo: "/images/achievement.svg", academicYear: "2025/2026", ...base },
+  { id: "ach-1", slug: "contoh-prestasi-akademik", title: "[CONTOH] Prestasi Akademik Tingkat Kabupaten", category: "Prestasi Akademik", studentName: "Nama Siswa (contoh)", level: "Tingkat Kabupaten", date: "2025-10-10", description: "Contoh data prestasi untuk pengembangan.", photo: "/images/achievement.svg", academicYear: "2025/2026", ...base },
   { id: "ach-2", slug: "contoh-prestasi-olahraga", title: "[CONTOH] Prestasi Olahraga", category: "Prestasi Olahraga", studentName: "Tim Siswa (contoh)", level: "Tingkat Kecamatan", date: "2025-11-02", description: "Contoh data prestasi untuk pengembangan.", photo: "/images/sports.svg", academicYear: "2025/2026", ...base },
 ];
 
 // ============ PENGUMUMAN ============
 export const MOCK_ANNOUNCEMENTS: Announcement[] = [
-  { id: "ann-1", title: "[CONTOH] Jadwal Ujian Akhir Semester", type: "Informasi Ujian", content: "Contoh pengumuman jadwal ujian. Administrator dapat mengganti isi dan masa berlaku.", priority: true, startsAt: "2025-12-01", endsAt: "2025-12-20", publishedAt: "2025-11-25", status: "published", createdAt: now, updatedAt: now },
-  { id: "ann-2", title: "[CONTOH] Informasi PPDB Tahun Ajaran Baru", type: "Informasi PPDB", content: "Contoh pengumuman PPDB. Tautan dan jadwal resmi diisi administrator.", priority: false, startsAt: "2026-01-01", endsAt: "2026-02-28", publishedAt: "2025-12-01", status: "published", createdAt: now, updatedAt: now },
-  { id: "ann-3", title: "[CONTOH] Pengumuman Libur Akhir Tahun", type: "Informasi Libur", content: "Contoh pengumuman libur. Tanggal resmi diisi administrator.", priority: false, startsAt: "2025-12-20", endsAt: "2026-01-05", publishedAt: "2025-11-28", status: "published", createdAt: now, updatedAt: now },
+  { id: "ann-1", title: "[CONTOH] Jadwal Ujian Akhir Semester", type: "Informasi Ujian", content: "Contoh pengumuman jadwal ujian.", priority: true, startsAt: "2025-12-01", endsAt: "2025-12-20", publishedAt: "2025-11-25", status: "published", createdAt: now, updatedAt: now },
+  { id: "ann-2", title: "[CONTOH] Informasi PPDB Tahun Ajaran Baru", type: "Informasi PPDB", content: "Contoh pengumuman PPDB. Tautan dan jadwal resmi sekolah.", priority: false, startsAt: "2026-01-01", endsAt: "2026-02-28", publishedAt: "2025-12-01", status: "published", createdAt: now, updatedAt: now },
+  { id: "ann-3", title: "[CONTOH] Pengumuman Libur Akhir Tahun", type: "Informasi Libur", content: "Contoh pengumuman libur. Tanggal resmi sekolah.", priority: false, startsAt: "2025-12-20", endsAt: "2026-01-05", publishedAt: "2025-11-28", status: "published", createdAt: now, updatedAt: now },
 ];
 
 // ============ PROGRAM ============
@@ -142,10 +142,10 @@ export const MOCK_SOCIAL_ACCOUNTS: SocialPlatformInfo[] = [
 
 // Konten media sosial SIMULASI (jelas ditandai), bukan postingan asli akun sekolah.
 export const MOCK_SOCIAL_POSTS: SocialPost[] = [
-  { id: "sp-1", platform: "instagram", author: "@smpempatlima3 (simulasi)", caption: "[SIMULASI] Kegiatan belajar mengajar hari ini. Akun resmi diisi administrator.", thumbnail: "/images/classroom.svg", url: "#", publishedAt: "2025-11-28T10:00:00", type: "image", isSimulation: true },
-  { id: "sp-2", platform: "facebook", author: "SMP Empat Lima 3 Kedungpring (simulasi)", caption: "[SIMULASI] Sholat berjamaah Dhuha. Akun resmi diisi administrator.", thumbnail: "/images/mosque.svg", url: "#", publishedAt: "2025-11-27T07:30:00", type: "image", isSimulation: true },
-  { id: "sp-3", platform: "youtube", author: "SMP Empat Lima 3 Kedungpring (simulasi)", caption: "[SIMULASI] Profil sekolah. Akun resmi diisi administrator.", thumbnail: "/images/school-building.svg", url: "#", publishedAt: "2025-11-20T09:00:00", type: "video", isSimulation: true },
-  { id: "sp-4", platform: "tiktok", author: "@smp453 (simulasi)", caption: "[SIMULASI] Video pendek kegiatan Pramuka. Akun resmi diisi administrator.", thumbnail: "/images/students.svg", url: "#", publishedAt: "2025-11-18T12:00:00", type: "video", isSimulation: true },
-  { id: "sp-5", platform: "instagram", author: "@smpempatlima3 (simulasi)", caption: "[SIMULASI] Kegiatan ekstrakurikuler. Akun resmi diisi administrator.", thumbnail: "/images/sports.svg", url: "#", publishedAt: "2025-11-15T14:00:00", type: "image", isSimulation: true },
-  { id: "sp-6", platform: "facebook", author: "SMP Empat Lima 3 Kedungpring (simulasi)", caption: "[SIMULASI] Yasin dan Tahlil. Akun resmi diisi administrator.", thumbnail: "/images/mosque.svg", url: "#", publishedAt: "2025-11-10T18:00:00", type: "image", isSimulation: true },
+  { id: "sp-1", platform: "instagram", author: "@smpempatlima3 (simulasi)", caption: "[SIMULASI] Kegiatan belajar mengajar hari ini. Akun resmi sekolah.", thumbnail: "/images/classroom.svg", url: "#", publishedAt: "2025-11-28T10:00:00", type: "image", isSimulation: true },
+  { id: "sp-2", platform: "facebook", author: "SMP Empat Lima 3 Kedungpring (simulasi)", caption: "[SIMULASI] Sholat berjamaah Dhuha. Akun resmi sekolah.", thumbnail: "/images/mosque.svg", url: "#", publishedAt: "2025-11-27T07:30:00", type: "image", isSimulation: true },
+  { id: "sp-3", platform: "youtube", author: "SMP Empat Lima 3 Kedungpring (simulasi)", caption: "[SIMULASI] Profil sekolah. Akun resmi sekolah.", thumbnail: "/images/school-building.svg", url: "#", publishedAt: "2025-11-20T09:00:00", type: "video", isSimulation: true },
+  { id: "sp-4", platform: "tiktok", author: "@smp453 (simulasi)", caption: "[SIMULASI] Video pendek kegiatan Pramuka. Akun resmi sekolah.", thumbnail: "/images/students.svg", url: "#", publishedAt: "2025-11-18T12:00:00", type: "video", isSimulation: true },
+  { id: "sp-5", platform: "instagram", author: "@smpempatlima3 (simulasi)", caption: "[SIMULASI] Kegiatan ekstrakurikuler. Akun resmi sekolah.", thumbnail: "/images/sports.svg", url: "#", publishedAt: "2025-11-15T14:00:00", type: "image", isSimulation: true },
+  { id: "sp-6", platform: "facebook", author: "SMP Empat Lima 3 Kedungpring (simulasi)", caption: "[SIMULASI] Yasin dan Tahlil. Akun resmi sekolah.", thumbnail: "/images/mosque.svg", url: "#", publishedAt: "2025-11-10T18:00:00", type: "image", isSimulation: true },
 ];

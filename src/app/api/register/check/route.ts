@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { maskIdentity, signIdentityToken, type MasterRefType } from "@/lib/supabase/identity-token";
 
-const GENERIC = "Identitas tidak ditemukan atau tidak sesuai dengan database sekolah. Silakan periksa kembali data Anda atau hubungi administrator.";
+const GENERIC = "Identitas tidak ditemukan atau tidak sesuai dengan database sekolah. Silakan periksa kembali data Anda atau hubungi pihak sekolah.";
 
 // Rate limit sederhana per IP (in-memory per instance).
 const attempts = new Map<string, { count: number; resetAt: number }>();

@@ -18,9 +18,9 @@ export default async function Page() {
       <PageHero kicker="Galeri Kegiatan" title="Galeri Kegiatan" description="Dokumentasi kegiatan sekolah yang dikelola melalui dashboard." crumbs={[{ label: "Galeri" }]} image="/images/gallery.svg" />
       <Container className="py-12">
         {source === "mock" ? (
-          <div className="mb-5"><SimulatedBadge label="Foto contoh — galeri resmi dikelola administrator" /></div>
+          <div className="mb-5"><SimulatedBadge label="Foto contoh — galeri resmi sekolah" /></div>
         ) : photos.length === 0 ? (
-          <div className="mb-5 rounded-xl border bg-card p-4 text-sm text-muted-foreground">Belum ada foto yang dipublikasikan. Galeri resmi akan tampil setelah diunggah administrator.</div>
+          <div className="mb-5 rounded-xl border bg-card p-4 text-sm text-muted-foreground">Belum ada foto yang dipublikasikan.</div>
         ) : null}
         <Gallery photos={photos} taxonomy={taxonomy} />
 

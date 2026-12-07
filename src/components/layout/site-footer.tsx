@@ -72,22 +72,22 @@ export function SiteFooter({ nav, contact }: { nav?: NavItem[]; contact?: { what
             </li>
             <li className="flex items-start gap-2.5">
               <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-cyan-soft" aria-hidden />
-              <span>WhatsApp: {contact?.whatsapp || SITE.contact.whatsapp || (<span className="italic text-slate-300">[nomor resmi diisi administrator]</span>)}</span>
+              <span>WhatsApp: {contact?.whatsapp || SITE.contact.whatsapp || (<span className="italic text-slate-300">Belum tersedia</span>)}</span>
             </li>
             <li className="flex items-start gap-2.5">
               <Phone className="mt-0.5 h-4 w-4 shrink-0 text-cyan-soft" aria-hidden />
-              <span>Telepon: {contact?.phone || SITE.contact.phone || (<span className="italic text-slate-300">[nomor resmi diisi administrator]</span>)}</span>
+              <span>Telepon: {contact?.phone || SITE.contact.phone || (<span className="italic text-slate-300">Belum tersedia</span>)}</span>
             </li>
             <li className="flex items-start gap-2.5">
               <Mail className="mt-0.5 h-4 w-4 shrink-0 text-cyan-soft" aria-hidden />
-              <span>Email: {contact?.email || SITE.contact.email || (<span className="italic text-slate-300">[email resmi diisi administrator]</span>)}</span>
+              <span>Email: {contact?.email || SITE.contact.email || (<span className="italic text-slate-300">Belum tersedia</span>)}</span>
             </li>
           </ul>
           <div className="mt-5 flex items-center gap-3" aria-label="Media sosial">
-            <a href={SITE.social.facebook ?? "#"} aria-label="Facebook" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="Akun Facebook resmi diisi administrator"><Facebook className="h-4 w-4" aria-hidden /></a>
-            <a href={SITE.social.instagram ?? "#"} aria-label="Instagram" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="Akun Instagram resmi diisi administrator"><Instagram className="h-4 w-4" aria-hidden /></a>
-            <a href={SITE.social.youtube ?? "#"} aria-label="YouTube" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="Akun YouTube resmi diisi administrator"><Youtube className="h-4 w-4" aria-hidden /></a>
-            <a href={SITE.social.tiktok ?? "#"} aria-label="TikTok" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="Akun TikTok resmi diisi administrator"><Music2 className="h-4 w-4" aria-hidden /></a>
+            <a href={SITE.social.facebook ?? "#"} aria-label="Facebook" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="Facebook sekolah"><Facebook className="h-4 w-4" aria-hidden /></a>
+            <a href={SITE.social.instagram ?? "#"} aria-label="Instagram" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="Instagram sekolah"><Instagram className="h-4 w-4" aria-hidden /></a>
+            <a href={SITE.social.youtube ?? "#"} aria-label="YouTube" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="YouTube sekolah"><Youtube className="h-4 w-4" aria-hidden /></a>
+            <a href={SITE.social.tiktok ?? "#"} aria-label="TikTok" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="TikTok sekolah"><Music2 className="h-4 w-4" aria-hidden /></a>
             <Link href="/media-sosial" aria-label="Semua media sosial" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white"><span className="text-xs font-bold" aria-hidden>···</span></Link>
           </div>
         </div>
@@ -95,7 +95,7 @@ export function SiteFooter({ nav, contact }: { nav?: NavItem[]; contact?: { what
         {/* Media sosial + peta singkat */}
         <div>
           <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-white">Media Sosial</h2>
-          <p className="text-sm text-slate-400">Akun media sosial resmi sekolah dikelola administrator. Belum ada akun resmi yang dikonfirmasi.</p>
+          <p className="text-sm text-slate-400">Belum ada akun media sosial resmi yang dikonfirmasi.</p>
           <Link href="/media-sosial" className="mt-3 inline-block rounded-lg border border-white/10 px-4 py-2 text-sm font-medium transition-colors hover:border-cyan-soft hover:text-white">
             Semua Media Sosial
           </Link>

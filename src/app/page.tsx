@@ -143,7 +143,7 @@ export default async function HomePage() {
                 <Link href="/profil/sambutan-kepala-sekolah">Baca sambutan lengkap <ArrowRight className="h-4 w-4" /></Link>
               </Button>
             </div>
-            <p className="mt-3 text-xs text-muted-foreground">Sambutan penuh pada halaman Profil; teks ini konten yang dapat dikelola administrator.</p>
+            <p className="mt-3 text-xs text-muted-foreground">Sambutan penuh pada halaman Profil.</p>
           </div>
         </Container>
       </section>
@@ -191,7 +191,7 @@ export default async function HomePage() {
           <SectionHeading
             kicker="Data Sekolah"
             title="Statistik & Infografis"
-            description="Angka peserta didik resmi TP 2026/2027; indikator lain dapat dikelola administrator. Data Rapor Pendidikan resmi."
+            description="Angka peserta didik resmi TP 2026/2027. Data Rapor Pendidikan resmi."
             align="center"
             className="mb-10"
           />
@@ -320,7 +320,7 @@ export default async function HomePage() {
       <section className="bg-cream py-16 sm:py-20">
         <Container>
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-            <SectionHeading kicker="Dokumentasi" title="Galeri Kegiatan Terbaru" description={gallery.source === "mock" ? "Foto kegiatan sekolah (contoh); galeri resmi dikelola administrator." : "Foto kegiatan sekolah yang dikelola melalui dashboard."} />
+            <SectionHeading kicker="Dokumentasi" title="Galeri Kegiatan Terbaru" description={gallery.source === "mock" ? "Foto kegiatan sekolah (contoh)." : "Foto kegiatan sekolah."} />
             <Button asChild variant="outline"><Link href="/galeri">Buka Galeri <ArrowRight className="h-4 w-4" /></Link></Button>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -421,7 +421,7 @@ export default async function HomePage() {
       {show("showTimeline") && (<>
       <section className="py-16 sm:py-20">
         <Container className="max-w-4xl">
-          <SectionHeading kicker="Perkembangan Kegiatan Sekolah" title="Infographic Timeline" description={hero.timeline.length ? "Garis waktu perkembangan kegiatan sekolah." : "Garis waktu perkembangan kegiatan (contoh; dikelola administrator)."} align="center" className="mb-10" />
+          <SectionHeading kicker="Perkembangan Kegiatan Sekolah" title="Infographic Timeline" description={hero.timeline.length ? "Garis waktu perkembangan kegiatan sekolah." : "Garis waktu perkembangan kegiatan (contoh)."} align="center" className="mb-10" />
           <Timeline
             title="Dokumentasi Tahunan"
             items={hero.timeline.length ? hero.timeline : [
@@ -430,7 +430,7 @@ export default async function HomePage() {
               { year: "2025/2026", title: "Digitalisasi informasi & dokumentasi sekolah", description: "Contoh entri timeline." },
             ]}
           />
-          <p className="mt-4 text-center text-xs text-muted-foreground">Data contoh; dokumentasi tahunan resmi dikelola administrator.</p>
+          <p className="mt-4 text-center text-xs text-muted-foreground">Dokumentasi tahunan sekolah.</p>
         </Container>
       </section>
 
@@ -439,7 +439,7 @@ export default async function HomePage() {
       {show("showSocial") && (<>
       <section className="py-16 sm:py-20">
         <Container>
-          <SectionHeading kicker="Terhubung" title="Media Sosial" description={socialData.source === "mock" ? "Pusat informasi media sosial sekolah. Konten di bawah ini data simulasi; akun resmi diisi administrator." : "Postingan terbaru dari media sosial resmi sekolah."} align="center" className="mb-8" />
+          <SectionHeading kicker="Terhubung" title="Media Sosial" description={socialData.source === "mock" ? "Pusat informasi media sosial sekolah. Konten di bawah ini data contoh." : "Postingan terbaru dari media sosial resmi sekolah."} align="center" className="mb-8" />
           {socialData.source === "mock" && <div className="mb-6 flex justify-center"><SimulatedBadge label="Konten simulasi — bukan postingan akun resmi" /></div>}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{socialPosts.map((p) => <SocialPostCard key={p.id} post={p} />)}</div>
           <div className="mt-8 text-center"><Button asChild variant="outline"><Link href="/media-sosial">Social Media Gallery <ArrowRight className="h-4 w-4" /></Link></Button></div>
@@ -455,7 +455,7 @@ export default async function HomePage() {
             <SectionHeading kicker="Kunjungi Kami" title="Lokasi Sekolah" className="mb-5" />
             <ul className="grid gap-3 text-sm">
               <li className="flex items-start gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-royal" aria-hidden /><span>{SITE.address.street}, Kel. {SITE.address.kelurahan}, Kec. {SITE.address.kecamatan}, {SITE.address.kota}, {SITE.address.provinsi}, Indonesia</span></li>
-              <li className="flex items-start gap-2.5"><MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-royal" aria-hidden /><span>WhatsApp: {profileData.profile.whatsapp || SITE.contact.whatsapp || <em className="text-muted-foreground">[diisi administrator]</em>}</span></li>
+              <li className="flex items-start gap-2.5"><MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-royal" aria-hidden /><span>WhatsApp: {profileData.profile.whatsapp || SITE.contact.whatsapp || <em className="text-muted-foreground">Belum tersedia</em>}</span></li>
             </ul>
             <div className="mt-5 flex gap-3">
               <Button asChild><Link href="/kontak">Kontak & Peta <ArrowRight className="h-4 w-4" /></Link></Button>

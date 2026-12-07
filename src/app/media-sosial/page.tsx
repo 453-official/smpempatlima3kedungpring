@@ -10,7 +10,7 @@ export default async function Page() {
   const { accounts, posts, source } = await getSocialData();
   return (
     <>
-      <PageHero kicker="Terhubung" title="Media Sosial" description="Semua konten media sosial sekolah dalam satu tempat. Akun resmi dikelola administrator." crumbs={[{ label: "Media Sosial" }]} image="/images/gallery.svg" />
+      <PageHero kicker="Terhubung" title="Media Sosial" description="Semua konten media sosial sekolah dalam satu tempat." crumbs={[{ label: "Media Sosial" }]} image="/images/gallery.svg" />
       <Container className="py-12">
         {source === "mock" && <div className="mb-5"><SimulatedBadge label="Konten simulasi — bukan postingan akun resmi" /></div>}
         <SocialBrowser accounts={accounts} posts={posts} />

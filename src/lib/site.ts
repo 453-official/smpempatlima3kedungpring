@@ -32,7 +32,7 @@ export const SITE = {
     whatsapp: null as string | null, // format 62xxxxxxxxxx
     phone: null as string | null,
     email: null as string | null,
-    note: "Nomor WhatsApp, telepon, dan email resmi belum diisi administrator.",
+    note: "Kontak resmi sekolah belum tersedia.",
   },
   // Akun media sosial resmi belum dikonfirmasi — placeholder, tidak mengarang akun.
   social: {

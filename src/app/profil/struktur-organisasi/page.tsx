@@ -36,7 +36,7 @@ export default async function Page() {
           </div>
         </div>
         <p className="mt-6 text-center text-xs text-muted-foreground">
-          {hasOfficers ? "Nama pejabat dan periode kepengurusan diperbarui administrator sekolah." : "Struktur kerja dapat diperbarui administrator; nama pejabat belum dilampirkan."}
+          {hasOfficers ? "Nama pejabat dan periode kepengurusan sekolah." : "Nama pejabat belum dilampirkan."}
         </p>
       </Container>
     </>

@@ -27,7 +27,7 @@ export async function POST(req: Request) {
       .eq("master_ref_id", payload.id)
       .maybeSingle();
     if (existing) {
-      return NextResponse.json({ error: "Identitas ini sudah terhubung dengan sebuah akun. Silakan login, atau hubungi administrator bila Anda belum memiliki akun." }, { status: 409 });
+      return NextResponse.json({ error: "Identitas ini sudah terhubung dengan sebuah akun. Silakan login, atau hubungi pihak sekolah bila Anda belum memiliki akun." }, { status: 409 });
     }
 
     // Jalur Google OAuth: pengguna sudah login dengan email yang sama.
@@ -77,7 +77,7 @@ export async function POST(req: Request) {
       { onConflict: "id" }
     );
     if (profileErr) {
-      return NextResponse.json({ error: "Akun dibuat, tetapi profil gagal disimpan. Hubungi administrator." }, { status: 500 });
+      return NextResponse.json({ error: "Akun dibuat, tetapi profil gagal disimpan. Hubungi pihak sekolah." }, { status: 500 });
     }
 
     await sb.from("user_verifications").insert({

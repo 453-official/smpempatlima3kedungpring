@@ -15,7 +15,7 @@ type PortalApp = { name: string; description: string; status: "terhubung" | "seg
 // Aplikasi yang terhubung pada satu portal. Nama aplikasi resmi diisi administrator (Fase 2).
 const PORTAL_APPS: PortalApp[] = [
   { name: `${SITE.shortName} — Website & CMS`, description: "Situs resmi & dashboard sekolah", status: "terhubung" },
-  { name: "Aplikasi lainnya", description: "[nama aplikasi diisi administrator]", status: "segera" },
+  { name: "Aplikasi lainnya", description: "Aplikasi sekolah lainnya akan segera hadir.", status: "segera" },
 ];
 
 export function PortalLogin() {
@@ -64,7 +64,7 @@ export function PortalLogin() {
       const userRole = session.user.role;
       if (!userRole) {
         setState("error");
-        setError("Login berhasil, tetapi peran profil tidak terbaca. Minta administrator memeriksa policy RLS tabel profiles.");
+        setError("Login berhasil, tetapi peran profil tidak terbaca. Silakan coba lagi beberapa saat atau hubungi pihak sekolah.");
         setCanSimulate(true);
         return;
       }
@@ -165,7 +165,7 @@ export function PortalLogin() {
             ) : (
               <form onSubmit={onSubmit} noValidate className="mt-5 grid gap-4">
                 {configured ? (
-                  <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-900"><strong>Terhubung Supabase.</strong> Masuk dengan akun portal resmi yang dibuat administrator.</div>
+                  <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-900"><strong>Terhubung Supabase.</strong> Masuk dengan akun portal resmi sekolah.</div>
                 ) : (
                   <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900"><strong>Simulasi Fase 1.</strong> Belum terhubung ke backend. Jangan masukkan kata sandi sungguhan.</div>
                 )}

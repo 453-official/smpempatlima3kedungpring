@@ -30,7 +30,7 @@ export default function Page() {
             </Card>
           ))}
         </div>
-        <div className="mt-8 flex items-center gap-2 text-sm text-muted-foreground"><Flame className="h-4 w-4 text-orange-soft" aria-hidden /> Seluruh program dapat dikelola melalui dashboard administrator.</div>
+        <div className="mt-8 flex items-center gap-2 text-sm text-muted-foreground"><Flame className="h-4 w-4 text-orange-soft" aria-hidden /> Seluruh program merupakan kegiatan resmi sekolah.</div>
       </Container>
     </>
   );

@@ -24,7 +24,7 @@ export function AnnouncementBrowser({ announcements, source }: { announcements: 
   return (
     <div>
       {source === "mock" ? (
-        <div className="mb-5"><SimulatedBadge label="Konten contoh — pengumuman resmi dikelola administrator" /></div>
+        <div className="mb-5"><SimulatedBadge label="Konten contoh — pengumuman resmi sekolah" /></div>
       ) : published.length === 0 ? (
         <div className="mb-5 rounded-xl border bg-card p-4 text-sm text-muted-foreground">Belum ada pengumuman yang diterbitkan. Pengumuman resmi akan tampil di sini setelah dipublikasikan.</div>
       ) : null}

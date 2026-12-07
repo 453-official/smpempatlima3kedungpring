@@ -43,7 +43,7 @@ export function AchievementBrowser({ achievements, source }: { achievements: Ach
         <select id="ach-year" value={year} onChange={(e) => setYear(e.target.value)} className="rounded-lg border bg-background px-3 py-2.5 text-sm">{years.map((y) => <option key={y} value={y}>{y === "Semua" ? "Semua tahun" : y}</option>)}</select>
       </div>
 
-      {filtered.length === 0 ? <EmptyState title="Belum ada prestasi" description="Konten prestasi resmi akan ditampilkan setelah diisi administrator." /> : (
+      {filtered.length === 0 ? <EmptyState title="Belum ada prestasi" description="Konten prestasi resmi akan ditampilkan di sini." /> : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((a) => (
             <Card key={a.id} className="group overflow-hidden border bg-card p-0 transition-all hover:-translate-y-1 hover:shadow-lg">

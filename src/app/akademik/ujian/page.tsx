@@ -6,7 +6,7 @@ const JENIS = ["Ujian Tengah Semester (UTS)", "Ujian Akhir Semester (UAS)", "Uji
 export default function Page() {
   return (
     <>
-      <PageHero kicker="Akademik" title="Informasi Ujian" description="Jadwal, jenis, dan panduan ujian. Rincian resmi dikelola administrator." crumbs={[{ label: "Akademik", href: "/akademik" }, { label: "Informasi Ujian" }]} />
+      <PageHero kicker="Akademik" title="Informasi Ujian" description="Jadwal, jenis, dan panduan ujian." crumbs={[{ label: "Akademik", href: "/akademik" }, { label: "Informasi Ujian" }]} />
       <Container className="max-w-4xl py-12">
         <Card className="border bg-card p-6">
           <h3 className="font-bold text-navy-deep">Jenis Ujian</h3>
@@ -17,7 +17,7 @@ export default function Page() {
           <ul className="mt-3 grid list-disc gap-1.5 pl-5 text-sm text-muted-foreground">
             <li>Hadir tepat waktu dengan kartu identitas & perlengkapan.</li><li>Kerjakan sesuai waktu yang ditentukan.</li><li>Jujur dan patuhi aturan ruang ujian.</li>
           </ul>
-          <p className="mt-3 text-xs text-muted-foreground">Jadwal ujian resmi ditampilkan melalui Pengumuman & Kalender setelah diisi administrator.</p>
+          <p className="mt-3 text-xs text-muted-foreground">Jadwal ujian resmi ditampilkan melalui Pengumuman & Kalender.</p>
         </Card>
       </Container>
     </>

@@ -35,7 +35,7 @@ export default async function Page() {
           <p className="mt-2 text-sm font-semibold text-royal">{KOSP.motto}</p>
           
         </Card>
-        <p className="mt-3 text-xs text-muted-foreground">Visi dan misi di atas adalah versi resmi yang ditampilkan sekolah; isinya dapat disesuaikan administrator melalui dashboard (Admin → Profil).</p>
+        <p className="mt-3 text-xs text-muted-foreground">Visi dan misi di atas adalah versi resmi yang ditampilkan sekolah.</p>
       </Container>
     </>
   );

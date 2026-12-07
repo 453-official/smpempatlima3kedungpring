@@ -62,7 +62,7 @@ export default async function Page() {
           </>
         )}
 
-        <p className="mt-5 text-xs text-muted-foreground">Sumber: dokumen resmi KOSP/KSP TP {KOSP.academicYear}. Konten dapat disesuaikan administrator.</p>
+        <p className="mt-5 text-xs text-muted-foreground">Sumber: dokumen resmi KOSP/KSP TP {KOSP.academicYear}.</p>
       </Container>
     </>
   );

@@ -31,7 +31,7 @@ export async function signOut(): Promise<void> {
 function translateAuthError(message: string): string {
   const m = message.toLowerCase();
   if (m.includes("invalid login credentials")) return "Email atau kata sandi salah, atau akun belum dibuat di Supabase.";
-  if (m.includes("email not confirmed")) return "Email belum dikonfirmasi. Cek kotak masuk atau minta administrator.";
+  if (m.includes("email not confirmed")) return "Email belum dikonfirmasi. Cek kotak masuk atau hubungi pihak sekolah.";
   if (m.includes("too many")) return "Terlalu banyak percobaan. Coba lagi beberapa saat.";
   if (m.includes("rate limit")) return "Terlalu banyak percobaan. Coba lagi beberapa saat.";
   return message;
