@@ -17,9 +17,25 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [role, setRole] = useState<string>("administrator");
+  const [live, setLive] = useState(false);
 
   useEffect(() => {
     try { setRole(window.localStorage.getItem("smp453.admin.role") ?? "administrator"); } catch {}
+    // Peran resmi selalu diambil dari sesi server (profil Supabase), bukan localStorage lama.
+    let cancelled = false;
+    fetch("/api/auth/session", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (cancelled) return;
+        const serverRole = d?.user?.role as string | undefined;
+        if (d?.user && serverRole) {
+          setRole(serverRole);
+          setLive(true);
+          try { window.localStorage.setItem("smp453.admin.role", serverRole); } catch {}
+        }
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
   }, []);
 
   const isRestricted = role === "admin_pengelola";
@@ -87,9 +103,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-1.5 rounded-full border bg-cream px-2.5 py-1 text-xs font-medium text-navy-deep sm:inline-flex" title="Status koneksi sistem (simulasi)"><span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden /> Sistem terhubung (simulasi)</span>
+            <span className="hidden items-center gap-1.5 rounded-full border bg-cream px-2.5 py-1 text-xs font-medium text-navy-deep sm:inline-flex" title={live ? "Terhubung ke Supabase — peran dari profil server" : "Mode simulasi (belum ada sesi Supabase)"}><span className={`h-2 w-2 rounded-full ${live ? "bg-emerald-500" : "bg-amber-500"}`} aria-hidden /> {live ? "Terhubung Supabase" : "Mode simulasi"}</span>
             <Button variant="ghost" size="icon" aria-label="Notifikasi log sistem & sinkronisasi"><Bell className="h-5 w-5" /></Button>
-            <span className="hidden text-right leading-tight sm:block"><span className="block text-xs font-semibold text-navy-deep">Admin</span><span className="block text-[11px] text-muted-foreground">{isRestricted ? "Admin Pengelola Dasar (simulasi)" : "Administrator Website (simulasi)"}</span></span>
+            <span className="hidden text-right leading-tight sm:block"><span className="block text-xs font-semibold text-navy-deep">Admin</span><span className="block text-[11px] text-muted-foreground">{isRestricted ? "Admin Pengelola Dasar" : "Administrator Website"}{live ? "" : " (simulasi)"}</span></span>
             <span className="grid h-8 w-8 place-items-center rounded-full bg-royal text-xs font-bold text-white" aria-label="Akun admin">A</span>
           </div>
         </header>
