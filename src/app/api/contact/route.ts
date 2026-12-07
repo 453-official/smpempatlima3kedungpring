@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
+import { rateLimited } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
+  if (rateLimited(req, "contact")) {
+    return NextResponse.json({ error: "Terlalu banyak pesan terkirim. Coba lagi beberapa saat lagi." }, { status: 429 });
+  }
   try {
     const b = await req.json();
     // validasi server + anti-spam dasar

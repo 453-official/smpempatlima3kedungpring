@@ -29,6 +29,7 @@ export const ADMIN_SYSTEM_HREFS = [
   "/admin/daftar-ulang", // data daftar ulang siswa aktif (administrator)
   "/admin/verifikasi-akun", // persetujuan akun & penetapan kategori (administrator)
   "/admin/impor-data",      // impor CSV data induk calon pengguna (administrator)
+  "/admin/struktur-organisasi", // pejabat struktur organisasi (administrator)
 ];
 
 /** Menu konten/informasi situs (diizinkan Admin Pengelola Dasar). */

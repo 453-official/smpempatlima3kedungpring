@@ -227,6 +227,28 @@ export async function getCalendarEvents(): Promise<ContentResult<CalendarEvent>>
   return { items: ((data ?? []) as Row[]).map(calendarFromRow), source: "supabase" };
 }
 
+export interface OrgPosition {
+  unit: string;
+  officerName: string;
+  periodLabel: string;
+}
+
+/** Unit/bidang struktur organisasi dari database (admin → Struktur organisasi).
+ *  Mengembalikan [] bila tabel belum ada/kosong — pemakai memakai fallback statis. */
+export async function getOrgPositions(): Promise<OrgPosition[]> {
+  const sb = anonClient();
+  if (!sb) return [];
+  const { data, error } = await sb
+    .from("org_positions")
+    .select("unit,officer_name,period_label")
+    .eq("active", true)
+    .order("order_idx", { ascending: true });
+  if (error) return [];
+  return ((data ?? []) as Row[])
+    .map((r) => ({ unit: str(r.unit).trim(), officerName: str(r.officer_name).trim(), periodLabel: str(r.period_label).trim() }))
+    .filter((p) => p.unit);
+}
+
 export async function getSchoolStats(): Promise<ContentResult<SchoolStat>> {
   const sb = anonClient();
   if (!sb) return { items: [], source: "mock" };

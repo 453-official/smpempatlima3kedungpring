@@ -237,6 +237,37 @@ const calendarToRow = (e: CalendarRow): Row => ({
 
 export const calendarAdapter = makeAdapter<CalendarRow>("calendar_events", { column: "date", ascending: true }, calendarFromRow, calendarToRow);
 
+/* --------------------------- Struktur organisasi ---------------------------- */
+
+export interface OrgPositionRow {
+  id: string;
+  unit: string;
+  officerName?: string;
+  periodLabel?: string;
+  orderIdx?: number;
+  active?: boolean;
+}
+
+const orgFromRow = (r: Row): OrgPositionRow => ({
+  id: str(r.id),
+  unit: str(r.unit),
+  officerName: str(r.officer_name) || undefined,
+  periodLabel: str(r.period_label) || undefined,
+  orderIdx: typeof r.order_idx === "number" ? r.order_idx : Number(r.order_idx ?? 0),
+  active: r.active !== false,
+});
+
+const orgToRow = (o: OrgPositionRow): Row => ({
+  unit: o.unit,
+  officer_name: o.officerName?.trim() ? o.officerName.trim() : null,
+  period_label: o.periodLabel?.trim() ? o.periodLabel.trim() : null,
+  order_idx: Number.isFinite(Number(o.orderIdx)) ? Number(o.orderIdx) : 0,
+  active: o.active !== false,
+  updated_at: new Date().toISOString(),
+});
+
+export const orgAdapter = makeAdapter<OrgPositionRow>("org_positions", { column: "order_idx", ascending: true }, orgFromRow, orgToRow);
+
 /* ---------------------------------- Statistik ---------------------------------- */
 
 export interface SchoolStatRow {

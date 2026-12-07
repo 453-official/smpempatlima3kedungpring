@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { SessionGuard, BackToSite } from "@/components/layout/session-guard";
-import { ADMIN_SYSTEM_HREFS } from "@/types/roles";
+import { isAdminPengelolaPath } from "@/types/roles";
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -39,7 +39,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   const isRestricted = role === "admin_pengelola";
-  const navItems = isRestricted ? ADMIN_NAV.filter((n) => !ADMIN_SYSTEM_HREFS.includes(n.href)) : ADMIN_NAV;
+  // Menu pengelola disaring dengan whitelist yang sama seperti middleware,
+  // agar tidak ada item menu yang berujung redirect saat diklik.
+  const navItems = isRestricted ? ADMIN_NAV.filter((n) => isAdminPengelolaPath(n.href)) : ADMIN_NAV;
 
   const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname?.startsWith(href));
 

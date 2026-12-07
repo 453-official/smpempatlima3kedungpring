@@ -31,11 +31,11 @@ export default async function Page() {
 
         <Card className="mt-6 border bg-cream p-6">
           <SectionHeading kicker="Sumber Resmi" title={`${KOSP.title} TP ${KOSP.academicYear}`} className="mb-3" />
-          <p className="text-sm text-muted-foreground">Dokumen KOSP/KSP resmi TP {KOSP.academicYear} memuat visi: <em>“{KOSP.visiKosp}”</em></p>
+          <p className="text-sm text-muted-foreground">Dokumen KOSP/KSP resmi TP {KOSP.academicYear} menjadi rujukan pendukung visi dan misi sekolah di atas. Sekolah menampilkan satu versi visi resmi agar tidak menimbulkan kerancuan.</p>
           <p className="mt-2 text-sm font-semibold text-royal">{KOSP.motto}</p>
           
         </Card>
-        <p className="mt-3 text-xs text-muted-foreground">Visi dan misi resmi sekolah di atas dapat disesuaikan administrator melalui dashboard. Dokumen KOSP TP {KOSP.academicYear} menjadi rujukan pendukung.</p>
+        <p className="mt-3 text-xs text-muted-foreground">Visi dan misi di atas adalah versi resmi yang ditampilkan sekolah; isinya dapat disesuaikan administrator melalui dashboard (Admin → Profil).</p>
       </Container>
     </>
   );

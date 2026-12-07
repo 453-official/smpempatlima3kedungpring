@@ -35,7 +35,9 @@ export async function uploadAttachments(
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
     const ext = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
-    const path = `${folder}/${Date.now()}-${i}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    // Nama acak kriptografis yang panjang: dokumen pendaftar tidak mudah ditebak walau bucket media bersifat publik.
+    const rand = Array.from(crypto.getRandomValues(new Uint8Array(10))).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const path = `${folder}/${Date.now()}-${i}-${rand}.${ext}`;
     const up = await sb.storage.from("media").upload(path, file, { contentType: file.type, cacheControl: "3600", upsert: false });
     if (up.error) throw new Error(`Gagal mengunggah berkas "${file.name}".`);
     const { data: pub } = sb.storage.from("media").getPublicUrl(path);

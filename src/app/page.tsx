@@ -37,6 +37,7 @@ export default async function HomePage() {
   const hero = homepageData.settings;
   const schoolName = profileData.profile.name;
   const schoolTagline = profileData.profile.tagline;
+  const visiSekolah = profileData.profile.visi || SITE.visi;
   const show = (key: string) => hero.sections[key] !== false;
   const latestNews = newsItems.slice(0, 3);
   const latestPhotos = [...gallery.photos].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, 8);
@@ -99,7 +100,7 @@ export default async function HomePage() {
               </div>
             </div>
             <blockquote className="mt-4 border-l-2 border-orange-soft pl-4 text-sm italic leading-relaxed text-slate-200">
-              “{SITE.visi}”
+              “{visiSekolah}”
             </blockquote>
             <div className="mt-6 grid grid-cols-3 gap-3 text-center">
               <div className="rounded-xl bg-white/5 p-3"><p className="text-xs text-slate-300">Kurikulum</p><p className="text-sm font-bold text-white">Merdeka</p></div>
@@ -160,7 +161,7 @@ export default async function HomePage() {
             <p className="leading-relaxed text-muted-foreground">
               <strong className="text-navy-deep">{SITE.name}</strong> adalah Sekolah Menengah Pertama di Majenang, Kecamatan Kedungpring,
               Kabupaten Lamongan, Jawa Timur. Sekolah berada di bawah naungan <strong className="text-navy-deep">{SITE.foundation}</strong> dan
-              menjunjung visi: <em>“{SITE.visi}”</em>
+              menjunjung visi: <em>“{visiSekolah}”</em>
             </p>
             <ul className="mt-5 grid gap-2.5 text-sm">
               {[
@@ -454,7 +455,7 @@ export default async function HomePage() {
             <SectionHeading kicker="Kunjungi Kami" title="Lokasi Sekolah" className="mb-5" />
             <ul className="grid gap-3 text-sm">
               <li className="flex items-start gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-royal" aria-hidden /><span>{SITE.address.street}, Kel. {SITE.address.kelurahan}, Kec. {SITE.address.kecamatan}, {SITE.address.kota}, {SITE.address.provinsi}, Indonesia</span></li>
-              <li className="flex items-start gap-2.5"><MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-royal" aria-hidden /><span>WhatsApp: {SITE.contact.whatsapp ?? <em className="text-muted-foreground">[diisi administrator]</em>}</span></li>
+              <li className="flex items-start gap-2.5"><MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-royal" aria-hidden /><span>WhatsApp: {profileData.profile.whatsapp || SITE.contact.whatsapp || <em className="text-muted-foreground">[diisi administrator]</em>}</span></li>
             </ul>
             <div className="mt-5 flex gap-3">
               <Button asChild><Link href="/kontak">Kontak & Peta <ArrowRight className="h-4 w-4" /></Link></Button>

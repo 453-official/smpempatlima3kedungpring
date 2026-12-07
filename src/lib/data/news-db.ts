@@ -42,6 +42,10 @@ const asTags = (v: unknown): string[] => {
 const normalizeStatus = (v: string | null | undefined): ContentStatus =>
   v === "draft" || v === "scheduled" || v === "archived" || v === "published" ? v : "draft";
 
+/** Rapikan nama penulis: spasi ganda → satu, dan koma gelar selalu diikuti spasi. */
+export const normalizeAuthorName = (v: string): string =>
+  v.replace(/\s+/g, " ").trim().replace(/,(?=[A-Za-z])/g, ", ");
+
 export function rowToNews(row: NewsRow): NewsArticle {
   return {
     id: row.id,
@@ -49,7 +53,7 @@ export function rowToNews(row: NewsRow): NewsArticle {
     title: row.title,
     category: row.category ?? "",
     publishedAt: row.published_at ?? "",
-    author: row.author_name ?? "",
+    author: normalizeAuthorName(row.author_name ?? ""),
     summary: row.summary ?? "",
     content: row.content_html ?? "",
     thumbnail: row.thumbnail_url || DEFAULT_NEWS_THUMBNAIL,
@@ -72,7 +76,7 @@ export function newsToRow(a: NewsArticle & { id?: string }) {
     slug: a.slug,
     title: a.title,
     category: a.category || null,
-    author_name: a.author || null,
+    author_name: a.author ? normalizeAuthorName(a.author) : null,
     published_at: a.publishedAt || null,
     summary: a.summary || null,
     content_html: a.content || null,

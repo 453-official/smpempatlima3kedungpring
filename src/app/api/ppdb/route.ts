@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { uploadAttachments, validateAttachmentFiles, type UploadedDoc } from "@/lib/supabase/upload-attachments";
+import { rateLimited } from "@/lib/rate-limit";
 
 type Payload = Record<string, string>;
 
@@ -20,6 +21,9 @@ async function parseBody(req: Request): Promise<{ body: Payload; documents: unkn
 }
 
 export async function POST(req: Request) {
+  if (rateLimited(req, "ppdb")) {
+    return NextResponse.json({ error: "Terlalu banyak pengiriman. Coba lagi beberapa saat lagi." }, { status: 429 });
+  }
   try {
     const { body: b, documents, files } = await parseBody(req);
     const required = ["fullName", "birthPlace", "birthDate", "gender", "address", "parentName", "parentPhone", "previousSchool"];

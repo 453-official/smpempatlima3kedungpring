@@ -50,7 +50,7 @@ export default async function Page() {
               <div className="relative aspect-[16/9] w-full bg-muted">
                 <iframe title="Peta lokasi SMP Empat Lima 3 Kedungpring" src={mapSrc} className="absolute inset-0 h-full w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
               </div>
-              <p className="p-3 text-xs text-muted-foreground">Peta dapat diganti administrator dengan embed resmi. Lokasi pasti dikonfirmasi sekolah.</p>
+              <p className="p-3 text-xs text-muted-foreground">Peta lokasi sekolah. URL embed dapat diganti administrator melalui Admin → Profil sekolah.</p>
             </Card>
             <Card className="border bg-card p-5 sm:p-6"><h2 className="mb-4 font-bold text-navy-deep">Formulir Pesan</h2><ContactForm /></Card>
           </div>

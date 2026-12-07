@@ -61,7 +61,7 @@ export function ContactForm() {
       <div className="grid gap-1.5"><Label htmlFor="c-phone">Nomor HP (opsional)</Label><Input id="c-phone" type="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} /></div>
       <div className="grid gap-1.5"><Label htmlFor="c-subject">Subjek *</Label><Input id="c-subject" value={form.subject} onChange={(e) => set("subject", e.target.value)} aria-invalid={!!errors.subject} />{errors.subject && <p className="text-xs text-red-600" role="alert">{errors.subject}</p>}</div>
       <div className="grid gap-1.5"><Label htmlFor="c-message">Pesan *</Label><Textarea id="c-message" rows={5} value={form.message} onChange={(e) => set("message", e.target.value)} aria-invalid={!!errors.message} />{errors.message && <p className="text-xs text-red-600" role="alert">{errors.message}</p>}</div>
-      <Button type="submit" disabled={state === "submitting"} className="w-full sm:w-auto">{state === "submitting" ? <><Loader2 className="h-4 w-4 animate-spin" /> Mengirim…</> : <><Send className="h-4 w-4" /> Kirim Pesan (Simulasi)</>}</Button>
+      <Button type="submit" disabled={state === "submitting"} className="w-full sm:w-auto">{state === "submitting" ? <><Loader2 className="h-4 w-4 animate-spin" /> Mengirim…</> : <><Send className="h-4 w-4" /> Kirim Pesan</>}</Button>
     </form>
   );
 }

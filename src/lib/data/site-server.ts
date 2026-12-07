@@ -92,10 +92,13 @@ export async function getSchoolProfile(): Promise<{ profile: SchoolProfileData; 
       kota: str(r.kota) || DEFAULT_PROFILE.kota,
       provinsi: str(r.provinsi) || DEFAULT_PROFILE.provinsi,
       postalCode: str(r.postal_code) || DEFAULT_PROFILE.postalCode,
-      phone: str(r.phone),
-      whatsapp: str(r.whatsapp),
-      email: str(r.email),
-      mapEmbedUrl: str(r.map_embed_url),
+      // Nilai "-" pada isian lama dianggap kosong agar tidak tampil sebagai nomor.
+      phone: str(r.phone).trim() === "-" ? "" : str(r.phone),
+      whatsapp: str(r.whatsapp).trim() === "-" ? "" : str(r.whatsapp),
+      email: str(r.email).trim() === "-" ? "" : str(r.email),
+      // Hanya URL embed Google Maps yang sah dipakai sebagai iframe; selainnya
+      // halaman kontak memakai embed pencarian alamat bawaan.
+      mapEmbedUrl: (() => { const v = str(r.map_embed_url); return /^https:\/\//i.test(v) && v.includes("google") && v.includes("maps") ? v : ""; })(),
       logoUrl: str(r.logo_url),
       visi: str(r.visi) || DEFAULT_PROFILE.visi,
       misi,
