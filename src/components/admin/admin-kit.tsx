@@ -12,9 +12,12 @@ import type { ContentStatus } from "@/types";
 export function AdminPageHeader({ title, description, action }: { title: string; description?: string; action?: React.ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 className="text-2xl font-bold text-navy-deep">{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+      <div className="flex items-start gap-3">
+        <span aria-hidden className="mt-1 h-11 w-1.5 shrink-0 rounded-full bg-gradient-to-b from-royal via-cyan-soft to-orange-soft" />
+        <div>
+          <h1 className="text-2xl font-extrabold text-navy-deep">{title}</h1>
+          {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+        </div>
       </div>
       {action}
     </div>

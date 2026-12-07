@@ -94,7 +94,7 @@ export default async function Page() {
           </Card>
 
           <SectionHeading kicker="Formulir PPDB" title="Struktur Formulir Pendaftaran" description="Formulir pendaftaran calon peserta didik; data tersimpan ke basis data sekolah." className="mb-5" />
-          <Card className="border bg-card p-5 sm:p-6"><PpdbForm /></Card>
+          <Card className="border bg-card p-5 sm:p-6"><PpdbForm docs={requirements} /></Card>
         </section>
 
         <Card className="mt-8 flex flex-wrap items-center gap-3 border bg-royal/5 p-5 text-sm">

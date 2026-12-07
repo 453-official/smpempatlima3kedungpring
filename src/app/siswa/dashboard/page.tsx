@@ -25,19 +25,19 @@ export default function Page() {
       </div>)}
 
       {/* Header profil singkat siswa */}
-      <Card className="border bg-white p-5">
+      <Card className="theme-hero-band overflow-hidden border-0 p-5 text-white shadow-xl shadow-navy-deep/25">
         <div className="flex flex-wrap items-center gap-4">
           <StudentAvatar student={s} size={56} />
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-xl font-bold text-navy-deep">{s.name}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">NIS <strong>{s.nis}</strong> · NISN <strong>{s.nisn}</strong> · <strong>{s.className}</strong> · Tahun Ajaran <strong>{s.academicYear}</strong></p>
-            {s.homeroomTeacher && <p className="text-xs text-muted-foreground">Wali kelas: {s.homeroomTeacher}</p>}
+            <h1 className="truncate text-xl font-extrabold text-white">{s.name}</h1>
+            <p className="mt-1 text-sm text-cyan-100/90">NIS <strong className="text-white">{s.nis}</strong> · NISN <strong className="text-white">{s.nisn}</strong> · <strong className="text-white">{s.className}</strong> · Tahun Ajaran <strong className="text-white">{s.academicYear}</strong></p>
+            {s.homeroomTeacher && <p className="text-xs text-cyan-100/80">Wali kelas: {s.homeroomTeacher}</p>}
           </div>
-          <Link href="/siswa/pengumuman" className="relative grid h-10 w-10 place-items-center rounded-lg border hover:bg-cream" aria-label="Notifikasi">
+          <Link href="/siswa/pengumuman" className="relative grid h-10 w-10 place-items-center rounded-lg border border-white/25 bg-white/10 text-white hover:bg-white/20" aria-label="Notifikasi">
             <Bell className="h-5 w-5" aria-hidden />
             {data.notifications.length > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-orange-soft px-1 text-[10px] font-bold text-navy-deep">{data.notifications.length}</span>}
           </Link>
-          <Link href="/siswa/pengaturan" className="grid h-10 w-10 place-items-center rounded-lg border hover:bg-cream" aria-label="Pengaturan akun"><Settings className="h-5 w-5" aria-hidden /></Link>
+          <Link href="/siswa/pengaturan" className="grid h-10 w-10 place-items-center rounded-lg border border-white/25 bg-white/10 text-white hover:bg-white/20" aria-label="Pengaturan akun"><Settings className="h-5 w-5" aria-hidden /></Link>
         </div>
       </Card>
 
@@ -116,9 +116,9 @@ export default function Page() {
 
       {/* Kehadiran link + pengaturan */}
       <div className="grid gap-3 sm:grid-cols-3">
-        <Link href="/siswa/kehadiran" className="flex items-center justify-between rounded-2xl border bg-white p-4 hover:bg-cream"><span className="font-semibold text-navy-deep">Kehadiran pribadi</span><ArrowRight className="h-4 w-4 text-royal" /></Link>
-        <Link href="/siswa/nilai" className="flex items-center justify-between rounded-2xl border bg-white p-4 hover:bg-cream"><span className="font-semibold text-navy-deep">Catatan wali kelas</span><ArrowRight className="h-4 w-4 text-royal" /></Link>
-        <Link href="/siswa/pengaturan" className="flex items-center justify-between rounded-2xl border bg-white p-4 hover:bg-cream"><span className="font-semibold text-navy-deep">Pengaturan akun</span><ArrowRight className="h-4 w-4 text-royal" /></Link>
+        <Link href="/siswa/kehadiran" className="flex items-center justify-between rounded-2xl border border-royal/15 bg-gradient-to-r from-white to-cyan-soft/10 p-4 font-semibold text-navy-deep shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-royal/15"><span className="font-semibold text-navy-deep">Kehadiran pribadi</span><ArrowRight className="h-4 w-4 text-royal" /></Link>
+        <Link href="/siswa/nilai" className="flex items-center justify-between rounded-2xl border border-royal/15 bg-gradient-to-r from-white to-cyan-soft/10 p-4 font-semibold text-navy-deep shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-royal/15"><span className="font-semibold text-navy-deep">Catatan wali kelas</span><ArrowRight className="h-4 w-4 text-royal" /></Link>
+        <Link href="/siswa/pengaturan" className="flex items-center justify-between rounded-2xl border border-royal/15 bg-gradient-to-r from-white to-cyan-soft/10 p-4 font-semibold text-navy-deep shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-royal/15"><span className="font-semibold text-navy-deep">Pengaturan akun</span><ArrowRight className="h-4 w-4 text-royal" /></Link>
       </div>
     </div>
   );

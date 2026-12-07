@@ -35,10 +35,11 @@ export default async function Page() {
             <Card className="border bg-card p-5">
               <h2 className="font-bold text-navy-deep">Media Sosial</h2>
               <div className="mt-3 flex flex-wrap gap-2">
-                {[["Facebook", Facebook, urlOf("facebook")], ["Instagram", Instagram, urlOf("instagram")], ["YouTube", Youtube, urlOf("youtube")], ["TikTok", Music2, urlOf("tiktok")]].map(([label, Icon, url]) => {
+                {[["Facebook", Facebook, urlOf("facebook")], ["Instagram", Instagram, urlOf("instagram")], ["YouTube", Youtube, urlOf("youtube")], ["TikTok", Music2, urlOf("tiktok")]].filter(([, , url]) => Boolean(url)).map(([label, Icon, url]) => {
                   const I = Icon as typeof Facebook;
-                  return <a key={label as string} href={(url as string) ?? "#"} title={label as string} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm hover:border-royal hover:text-royal"><I className="h-4 w-4" aria-hidden />{label as string}</a>;
+                  return <a key={label as string} href={url as string} title={label as string} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm hover:border-royal hover:text-royal"><I className="h-4 w-4" aria-hidden />{label as string}</a>;
                 })}
+                {["facebook", "instagram", "youtube", "tiktok"].every((p) => !urlOf(p)) && <p className="text-sm text-muted-foreground">Belum ada akun media sosial resmi yang dikonfirmasi.</p>}
               </div>
               <Link href="/media-sosial" className="mt-3 inline-block text-sm font-semibold text-royal hover:underline">Media sosial lainnya →</Link>
             </Card>

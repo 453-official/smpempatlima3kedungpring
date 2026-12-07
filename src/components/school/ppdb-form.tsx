@@ -14,7 +14,7 @@ const DOCS = ["Kartu Keluarga", "Akta Kelahiran", "Rapor semester sebelumnya", "
 
 const EMPTY: PpdbSubmission = { fullName: "", nisn: "", birthPlace: "", birthDate: "", gender: "", address: "", parentName: "", parentPhone: "", previousSchool: "", documents: [] };
 
-export function PpdbForm() {
+export function PpdbForm({ docs = DOCS }: { docs?: string[] } = {}) {
   const [form, setForm] = useState<PpdbSubmission>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [state, setState] = useState<"idle" | "submitting" | "success" | "error">("idle");
@@ -127,7 +127,7 @@ export function PpdbForm() {
       <fieldset>
         <legend className="mb-2 text-sm font-medium">Dokumen yang Disiapkan</legend>
         <div className="grid gap-2 sm:grid-cols-2">
-          {DOCS.map((d) => (
+          {docs.map((d) => (
             <label key={d} className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm">
               <input type="checkbox" className="h-4 w-4 accent-royal" checked={form.documents.includes(d)} onChange={(e) => set("documents", e.target.checked ? [...form.documents, d] : form.documents.filter((x) => x !== d))} />
               {d}

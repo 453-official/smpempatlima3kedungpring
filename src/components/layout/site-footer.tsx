@@ -84,10 +84,10 @@ export function SiteFooter({ nav, contact }: { nav?: NavItem[]; contact?: { what
             </li>
           </ul>
           <div className="mt-5 flex items-center gap-3" aria-label="Media sosial">
-            <a href={SITE.social.facebook ?? "#"} aria-label="Facebook" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="Facebook sekolah"><Facebook className="h-4 w-4" aria-hidden /></a>
-            <a href={SITE.social.instagram ?? "#"} aria-label="Instagram" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="Instagram sekolah"><Instagram className="h-4 w-4" aria-hidden /></a>
-            <a href={SITE.social.youtube ?? "#"} aria-label="YouTube" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="YouTube sekolah"><Youtube className="h-4 w-4" aria-hidden /></a>
-            <a href={SITE.social.tiktok ?? "#"} aria-label="TikTok" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="TikTok sekolah"><Music2 className="h-4 w-4" aria-hidden /></a>
+            {SITE.social.facebook && <a href={SITE.social.facebook} aria-label="Facebook" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="Facebook sekolah"><Facebook className="h-4 w-4" aria-hidden /></a>}
+            {SITE.social.instagram && <a href={SITE.social.instagram} aria-label="Instagram" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="Instagram sekolah"><Instagram className="h-4 w-4" aria-hidden /></a>}
+            {SITE.social.youtube && <a href={SITE.social.youtube} aria-label="YouTube" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="YouTube sekolah"><Youtube className="h-4 w-4" aria-hidden /></a>}
+            {SITE.social.tiktok && <a href={SITE.social.tiktok} aria-label="TikTok" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="TikTok sekolah"><Music2 className="h-4 w-4" aria-hidden /></a>}
             <Link href="/media-sosial" aria-label="Semua media sosial" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white"><span className="text-xs font-bold" aria-hidden>···</span></Link>
           </div>
         </div>

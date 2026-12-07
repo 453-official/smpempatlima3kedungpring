@@ -30,9 +30,9 @@ export function StudentShell({ student, children, notifications = 0 }: { student
   const displayName = accountDisplayName(session?.name, student?.name, "Siswa");
 
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="portal-theme min-h-screen bg-cream">
       {/* Sidebar desktop */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-navy-deep text-white lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col theme-sidebar text-white lg:flex">
         <div className="flex h-16 items-center gap-3 border-b border-white/10 px-4">
           <span className="grid h-9 w-9 place-items-center rounded-lg bg-royal"><GraduationCap className="h-5 w-5" aria-hidden /></span>
           <div className="leading-tight"><p className="text-sm font-bold">Akun Siswa</p><p className="text-[11px] uppercase tracking-wider text-cyan-soft">SMP Empat Lima 3</p></div>
@@ -40,7 +40,7 @@ export function StudentShell({ student, children, notifications = 0 }: { student
         <nav aria-label="Menu siswa" className="flex-1 overflow-y-auto p-3">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} aria-current={isActive(n.href) ? "page" : undefined}
-              className={cn("mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors", isActive(n.href) ? "bg-white/10 text-cyan-soft" : "text-slate-300 hover:bg-white/5 hover:text-white")}>
+              className={cn("mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors", isActive(n.href) ? "bg-gradient-to-r from-royal to-cyan-soft/70 font-semibold text-white shadow-lg shadow-royal/40" : "text-slate-300 hover:bg-white/5 hover:text-white")}>
               <n.icon className="h-4 w-4 shrink-0" aria-hidden />{n.label}
             </Link>
           ))}
@@ -52,16 +52,16 @@ export function StudentShell({ student, children, notifications = 0 }: { student
       </aside>
 
       {/* Header */}
-      <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b bg-white/90 px-4 backdrop-blur lg:ml-64 lg:px-6">
+      <header className="theme-hero-band sticky top-0 z-20 flex h-16 items-center justify-between gap-3 px-4 text-white shadow-lg shadow-navy-deep/20 lg:ml-64 lg:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <StudentAvatar student={student} size={36} />
           <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-navy-deep">{displayName}</p>
-          <p className="truncate text-xs text-muted-foreground">{student ? (student.isSimulation ? `Siswa · TP ${student.academicYear}` : `NIS ${student.nis} · NISN ${student.nisn} · ${student.className} · TP ${student.academicYear}`) : " "}</p>
+          <p className="truncate text-sm font-bold text-white">{displayName}</p>
+          <p className="truncate text-xs text-cyan-100/85">{student ? (student.isSimulation ? `Siswa · TP ${student.academicYear}` : `NIS ${student.nis} · NISN ${student.nisn} · ${student.className} · TP ${student.academicYear}`) : " "}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Link href="/siswa/pengumuman" aria-label="Notifikasi" className="relative grid h-10 w-10 place-items-center rounded-lg border hover:bg-cream">
+          <Link href="/siswa/pengumuman" aria-label="Notifikasi" className="relative grid h-10 w-10 place-items-center rounded-lg border border-white/25 bg-white/10 text-white hover:bg-white/20">
             <Bell className="h-5 w-5" aria-hidden />
             {notifications > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-orange-soft px-1 text-[10px] font-bold text-navy-deep">{notifications}</span>}
           </Link>

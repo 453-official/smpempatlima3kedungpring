@@ -219,4 +219,27 @@
     background-clip: text;
     color: transparent;
   }
+  /* Tema dashboard akun: gradasi navy→royal→cyan selaras hero situs publik */
+  .theme-sidebar {
+    background: linear-gradient(180deg, var(--navy-deep) 0%, var(--navy) 48%, #182c6e 100%);
+  }
+  .theme-hero-band {
+    position: relative;
+    background:
+      radial-gradient(720px 220px at 88% -40%, color-mix(in oklab, var(--cyan-soft) 38%, transparent), transparent 65%),
+      linear-gradient(118deg, var(--navy-deep) 0%, var(--navy) 42%, var(--royal) 82%, #2f7fe0 100%);
+  }
+  .theme-hero-band::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--royal), var(--cyan-soft), var(--orange-soft), var(--gold));
+  }
+  /* Kartu di dalam area dashboard: bayangan lembut + bingkai kebiruan khas tema */
+  .portal-theme [data-slot="card"] {
+    border-color: color-mix(in oklab, var(--royal) 16%, transparent);
+    box-shadow: 0 16px 36px -24px color-mix(in oklab, var(--navy-deep) 55%, transparent);
+  }
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CalendarClock, FileText, FolderOpen, Image, Megaphone, Newspaper, Trophy, Users, Video, CalendarDays, Share2, ClipboardList } from "lucide-react";
+import { CalendarClock, FileText, FolderOpen, Image, Megaphone, Newspaper, Trophy, Users, Video, CalendarDays, Share2, ClipboardList } from "lucide-react";
+import { StatCard, type StatTone } from "@/components/dashboard/stat-card";
 import { AdminPageHeader } from "@/components/admin/admin-kit";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -74,11 +75,8 @@ export default function AdminDashboard() {
       {!live && <div className="mb-4"><SimulatedBadge label="Simulasi dashboard — belum terhubung backend" /></div>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map((s) => (
-          <Card key={s.label} className="border bg-white p-5">
-            <div className="flex items-center justify-between"><span className="grid h-10 w-10 place-items-center rounded-xl bg-royal/10 text-royal"><s.icon className="h-5 w-5" aria-hidden /></span><ArrowRight className="h-4 w-4 text-muted-foreground" aria-hidden /></div>
-            <p className="mt-3 text-2xl font-bold text-navy-deep">{s.value}</p><p className="text-sm text-muted-foreground">{s.label}</p>
-          </Card>
+        {stats.map((s, i) => (
+          <StatCard key={s.label} icon={s.icon} label={s.label} value={s.value} href={s.href} tone={([ "royal", "orange", "emerald", "sky", "amber" ] as StatTone[])[i % 5]} />
         ))}
       </div>
 
@@ -97,12 +95,12 @@ export default function AdminDashboard() {
       <Card className="mt-6 border bg-white p-5">
         <h2 className="mb-4 font-bold text-navy-deep">Aksi Cepat</h2>
         <div className="flex flex-wrap gap-2">
-          <Link href="/admin/berita/baru" className="rounded-lg border px-3 py-2 text-sm hover:bg-cream">+ Berita baru</Link>
-          <Link href="/admin/galeri" className="rounded-lg border px-3 py-2 text-sm hover:bg-cream"><Image className="mr-1 inline h-4 w-4" /> Upload foto</Link>
-          <Link href="/admin/pengumuman" className="rounded-lg border px-3 py-2 text-sm hover:bg-cream"><Megaphone className="mr-1 inline h-4 w-4" /> Pengumuman</Link>
-          <Link href="/admin/kalender" className="rounded-lg border px-3 py-2 text-sm hover:bg-cream"><CalendarDays className="mr-1 inline h-4 w-4" /> Kegiatan</Link>
-          <Link href="/admin/media-sosial" className="rounded-lg border px-3 py-2 text-sm hover:bg-cream"><Share2 className="mr-1 inline h-4 w-4" /> Media sosial</Link>
-          <Link href="/admin/pengguna" className="rounded-lg border px-3 py-2 text-sm hover:bg-cream"><Users className="mr-1 inline h-4 w-4" /> Lihat semua pengguna</Link>
+          <Link href="/admin/berita/baru" className="inline-flex items-center gap-1 rounded-xl border border-royal/15 bg-gradient-to-r from-white to-royal/5 px-3.5 py-2 text-sm font-semibold text-navy-deep shadow-sm transition hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-md">+ Berita baru</Link>
+          <Link href="/admin/galeri" className="inline-flex items-center gap-1 rounded-xl border border-royal/15 bg-gradient-to-r from-white to-royal/5 px-3.5 py-2 text-sm font-semibold text-navy-deep shadow-sm transition hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-md"><Image className="mr-1 inline h-4 w-4" /> Upload foto</Link>
+          <Link href="/admin/pengumuman" className="inline-flex items-center gap-1 rounded-xl border border-royal/15 bg-gradient-to-r from-white to-royal/5 px-3.5 py-2 text-sm font-semibold text-navy-deep shadow-sm transition hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-md"><Megaphone className="mr-1 inline h-4 w-4" /> Pengumuman</Link>
+          <Link href="/admin/kalender" className="inline-flex items-center gap-1 rounded-xl border border-royal/15 bg-gradient-to-r from-white to-royal/5 px-3.5 py-2 text-sm font-semibold text-navy-deep shadow-sm transition hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-md"><CalendarDays className="mr-1 inline h-4 w-4" /> Kegiatan</Link>
+          <Link href="/admin/media-sosial" className="inline-flex items-center gap-1 rounded-xl border border-royal/15 bg-gradient-to-r from-white to-royal/5 px-3.5 py-2 text-sm font-semibold text-navy-deep shadow-sm transition hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-md"><Share2 className="mr-1 inline h-4 w-4" /> Media sosial</Link>
+          <Link href="/admin/pengguna" className="inline-flex items-center gap-1 rounded-xl border border-royal/15 bg-gradient-to-r from-white to-royal/5 px-3.5 py-2 text-sm font-semibold text-navy-deep shadow-sm transition hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-md"><Users className="mr-1 inline h-4 w-4" /> Lihat semua pengguna</Link>
         </div>
       </Card>
 
@@ -113,10 +111,10 @@ export default function AdminDashboard() {
       {!restricted && <Card className="mt-6 border bg-white p-5">
         <h2 className="mb-4 font-bold text-navy-deep">Manajemen Sistem Website</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Link href="/admin/pengaturan" className="rounded-lg border px-4 py-3 text-sm hover:bg-cream"><p className="font-semibold text-navy-deep">Pengaturan umum</p><p className="text-xs text-muted-foreground">Identitas, kontak, peta</p></Link>
-          <Link href="/admin/pengguna" className="rounded-lg border px-4 py-3 text-sm hover:bg-cream"><p className="font-semibold text-navy-deep">Hak akses / Pengguna</p><p className="text-xs text-muted-foreground">RBAC admin</p></Link>
-          <Link href="/admin/pengaturan" className="rounded-lg border px-4 py-3 text-sm hover:bg-cream"><p className="font-semibold text-navy-deep">Maintenance mode</p><p className="text-xs text-muted-foreground">Mode pemeliharaan</p></Link>
-          <Link href="/admin/pengaturan" className="rounded-lg border px-4 py-3 text-sm hover:bg-cream"><p className="font-semibold text-navy-deep">Keamanan</p><p className="text-xs text-muted-foreground">Sesi, 2FA, audit</p></Link>
+          <Link href="/admin/pengaturan" className="rounded-xl border border-royal/15 bg-gradient-to-br from-white to-royal/5 px-4 py-3 text-sm shadow-sm transition hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-md"><p className="font-semibold text-navy-deep">Pengaturan umum</p><p className="text-xs text-muted-foreground">Identitas, kontak, peta</p></Link>
+          <Link href="/admin/pengguna" className="rounded-xl border border-royal/15 bg-gradient-to-br from-white to-royal/5 px-4 py-3 text-sm shadow-sm transition hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-md"><p className="font-semibold text-navy-deep">Hak akses / Pengguna</p><p className="text-xs text-muted-foreground">RBAC admin</p></Link>
+          <Link href="/admin/pengaturan" className="rounded-xl border border-royal/15 bg-gradient-to-br from-white to-royal/5 px-4 py-3 text-sm shadow-sm transition hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-md"><p className="font-semibold text-navy-deep">Maintenance mode</p><p className="text-xs text-muted-foreground">Mode pemeliharaan</p></Link>
+          <Link href="/admin/pengaturan" className="rounded-xl border border-royal/15 bg-gradient-to-br from-white to-royal/5 px-4 py-3 text-sm shadow-sm transition hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-md"><p className="font-semibold text-navy-deep">Keamanan</p><p className="text-xs text-muted-foreground">Sesi, 2FA, audit</p></Link>
         </div>
       </Card>}
 
@@ -124,7 +122,7 @@ export default function AdminDashboard() {
       <Card className="mt-6 border bg-white p-5">
         <h2 className="mb-4 font-bold text-navy-deep">{restricted ? "Seluruh Informasi Situs (Pengelola Dasar)" : "Semua Menu Dashboard — Kelola Seluruh Sistem"}</h2>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {menus.map((m) => <Link key={m.href} href={m.href} className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm hover:bg-cream"><m.icon className="h-4 w-4 text-royal" aria-hidden />{m.label}</Link>)}
+          {menus.map((m) => <Link key={m.href} href={m.href} className="flex items-center gap-2 rounded-xl border border-royal/10 bg-gradient-to-r from-white to-cream px-3 py-2.5 text-sm font-medium shadow-sm transition hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-md"><m.icon className="h-4 w-4 text-royal" aria-hidden />{m.label}</Link>)}
         </div>
       </Card>
     </>

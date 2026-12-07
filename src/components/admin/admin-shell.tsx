@@ -59,7 +59,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           aria-current={isActive(item.href) ? "page" : undefined}
           className={cn(
             "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-            isActive(item.href) ? "bg-sidebar-accent text-cyan-soft" : "text-slate-300 hover:bg-white/5 hover:text-white"
+            isActive(item.href) ? "bg-gradient-to-r from-royal to-cyan-soft/70 font-semibold text-white shadow-lg shadow-royal/40" : "text-slate-300 hover:bg-white/5 hover:text-white"
           )}
         >
           <item.icon className="h-4 w-4 shrink-0" aria-hidden />
@@ -70,8 +70,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-cream">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-sidebar lg:flex">
+    <div className="portal-theme min-h-screen bg-cream">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col theme-sidebar lg:flex">
         <div className="flex h-16 items-center gap-3 border-b border-sidebar-border px-4">
           <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-lg bg-white p-0.5"><Image src="/images/logo-sekolah.png" alt="Logo sekolah" width={36} height={36} className="h-full w-full object-contain" /></span>
           <div className="leading-tight"><p className="text-sm font-bold text-white">Dashboard Admin</p><p className="text-[11px] uppercase tracking-wider text-cyan-soft">SMP Empat Lima 3</p></div>
@@ -84,13 +84,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b bg-white/90 px-4 backdrop-blur lg:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b bg-white/90 px-4 shadow-[0_12px_32px_-20px_rgba(10,21,51,0.4)] backdrop-blur lg:px-6">
+          <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-royal via-cyan-soft to-orange-soft" />
           <div className="flex items-center gap-2">
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Buka menu dashboard" className="lg:hidden"><Menu className="h-5 w-5" /></Button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-72 overflow-y-auto bg-sidebar p-0 text-white">
+              <SheetContent side="left" className="w-72 overflow-y-auto theme-sidebar p-0 text-white">
                 <SheetTitle className="sr-only">Menu dashboard</SheetTitle>
                 <div className="flex h-16 items-center gap-3 border-b border-sidebar-border px-4">
                   <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-lg bg-white p-0.5"><Image src="/images/logo-sekolah.png" alt="Logo sekolah" width={36} height={36} className="h-full w-full object-contain" /></span>
@@ -111,7 +112,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="flex items-center gap-2">
             <span className="hidden items-center gap-1.5 rounded-full border bg-cream px-2.5 py-1 text-xs font-medium text-navy-deep sm:inline-flex" title={live ? "Terhubung ke Supabase — peran dari profil server" : "Mode simulasi (belum ada sesi Supabase)"}><span className={`h-2 w-2 rounded-full ${live ? "bg-emerald-500" : "bg-amber-500"}`} aria-hidden /> {live ? "Terhubung Supabase" : "Mode simulasi"}</span>
-            <Button variant="ghost" size="icon" aria-label="Notifikasi log sistem & sinkronisasi"><Bell className="h-5 w-5" /></Button>
+            <Button variant="ghost" size="icon" className="border hover:bg-cream" aria-label="Notifikasi log sistem & sinkronisasi"><Bell className="h-5 w-5" /></Button>
             <span className="hidden text-right leading-tight sm:block"><span className="block text-xs font-semibold text-navy-deep">Admin</span><span className="block text-[11px] text-muted-foreground">{isRestricted ? "Admin" : "Super Administrator"}{live ? "" : " (simulasi)"}</span></span>
             <AccountMenu loginPath="/admin/login" />
           </div>
