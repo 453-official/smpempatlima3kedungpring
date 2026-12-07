@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChevronDown, Menu, Search, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Menu, Search, X } from "lucide-react";
 import Image from "next/image";
 import { NAV_ITEMS, SITE } from "@/lib/site";
 import type { NavItem } from "@/types";
@@ -62,10 +62,11 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
         scrolled ? "bg-navy-deep/95 backdrop-blur-xl border-b border-white/10" : "bg-navy-deep border-b border-white/5"
       )}
     >
+      <div aria-hidden className="h-0.5 bg-gradient-to-r from-royal via-cyan-soft to-orange-soft" />
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <Link href="/" className="flex min-w-0 items-center gap-3" aria-label={`${SITE.name} - Beranda`}>
-          <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-white p-0.5 shadow-lg shadow-royal/30">
+          <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-white p-0.5 shadow-lg shadow-royal/30 ring-1 ring-white/40 transition-transform duration-300 hover:scale-105">
             <Image src="/images/logo-sekolah.png" alt="Logo sekolah" width={40} height={40} className="h-full w-full object-contain" />
           </span>
           <span className="min-w-0 leading-tight">
@@ -80,32 +81,40 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
             const active = item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
             if (item.children) {
               return (
-                <div key={item.href} className="relative">
+                <div
+                  key={item.href}
+                  className="relative"
+                  onMouseEnter={() => setOpenMenu(item.href)}
+                  onMouseLeave={() => setOpenMenu(null)}
+                >
                   <button
                     type="button"
                     aria-expanded={openMenu === item.href}
                     aria-haspopup="true"
+                    data-active={active || undefined}
                     onClick={() => setOpenMenu(openMenu === item.href ? null : item.href)}
                     className={cn(
-                      "flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                      active ? "text-cyan-soft" : "text-slate-200 hover:text-white hover:bg-white/5"
+                      "nav-link flex items-center gap-1 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-300",
+                      active ? "bg-white/10 text-cyan-soft" : "text-slate-200 hover:bg-white/5 hover:text-white"
                     )}
                   >
                     {item.label}
-                    <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", openMenu === item.href && "rotate-180")} aria-hidden />
+                    <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-300", openMenu === item.href && "rotate-180")} aria-hidden />
                   </button>
                   {openMenu === item.href && (
-                    <div className="glass-dark absolute left-0 top-full mt-2 w-64 rounded-xl p-2 shadow-2xl">
-                      <ul className="grid gap-0.5">
+                    <div className="dropdown-panel glass-dark absolute left-0 top-full z-50 mt-1.5 w-72 overflow-hidden rounded-2xl shadow-2xl shadow-navy-deep/60 ring-1 ring-white/15">
+                      <div aria-hidden className="h-1 bg-gradient-to-r from-royal via-cyan-soft to-orange-soft" />
+                      <ul className="grid gap-0.5 p-2">
                         <li>
-                          <Link href={item.href} className="block rounded-lg px-3 py-2 text-sm font-semibold text-cyan-soft hover:bg-white/10">
+                          <Link href={item.href} className="block rounded-xl bg-royal/25 px-3.5 py-2.5 text-sm font-bold text-cyan-soft transition-colors hover:bg-royal/40">
                             Ringkasan {item.label}
                           </Link>
                         </li>
                         {item.children.map((child) => (
                           <li key={child.href}>
-                            <Link href={child.href} className="block rounded-lg px-3 py-2 text-sm text-slate-200 transition-colors hover:bg-white/10 hover:text-white">
-                              {child.label}
+                            <Link href={child.href} className="group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm text-slate-200 transition-all duration-200 hover:bg-white/10 hover:pl-4 hover:text-white">
+                              <span>{child.label}</span>
+                              <ChevronRight className="h-4 w-4 shrink-0 text-cyan-soft opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden />
                             </Link>
                           </li>
                         ))}
@@ -120,8 +129,9 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
+                data-active={active || undefined}
                 className={cn(
-                  "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  "nav-link rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-300",
                   active ? "bg-white/10 text-white" : "text-slate-200 hover:bg-white/5 hover:text-white"
                 )}
               >
@@ -156,7 +166,17 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
             </SheetTrigger>
             <SheetContent side="right" className="w-[88vw] max-w-sm overflow-y-auto bg-navy-deep text-white">
               <SheetTitle className="sr-only">Menu navigasi</SheetTitle>
-              <nav aria-label="Navigasi mobile" className="mt-8 flex flex-col gap-1 px-2">
+              <div className="mt-2 flex items-center gap-3 px-3 pb-4 pt-2">
+                <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-2xl bg-white p-0.5 ring-1 ring-white/40">
+                  <Image src="/images/logo-sekolah.png" alt="" width={44} height={44} className="h-full w-full object-contain" />
+                </span>
+                <span className="leading-tight">
+                  <span className="block text-sm font-bold tracking-wide text-white">SMP EMPAT LIMA 3</span>
+                  <span className="block text-[11px] font-medium uppercase tracking-[0.18em] text-cyan-soft">Kedungpring</span>
+                </span>
+              </div>
+              <div aria-hidden className="mx-3 h-px bg-gradient-to-r from-royal via-cyan-soft/60 to-transparent" />
+              <nav aria-label="Navigasi mobile" className="mt-4 flex flex-col gap-1 px-2 pb-6">
                 <Link href="/" className="rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">Beranda</Link>
                 {items.filter((i) => i.href !== "/").map((item) => {
                   const hasChildren = Boolean(item.children?.length);
@@ -180,7 +200,7 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
                         <Link href={item.href} className="block rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">{item.label}</Link>
                       )}
                       {hasChildren && expanded && (
-                        <ul className="ml-3 grid gap-0.5 border-l border-white/10 pl-3 pb-1">
+                        <ul className="anim-fade-up ml-3 grid gap-0.5 border-l border-cyan-soft/25 pl-3 pb-1 pt-1">
                           {item.children!.map((c) => (
                             <li key={c.href}>
                               <Link href={c.href} className="block rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/10 hover:text-white">{c.label}</Link>

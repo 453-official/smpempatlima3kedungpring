@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowRight, BookOpen, CalendarDays, ChevronRight, Clock, GraduationCap, HeartPulse,
+  ArrowRight, BookOpen, CalendarDays, ChevronDown, ChevronRight, Clock, GraduationCap, HeartPulse,
   MapPin, Megaphone, MessageCircle, ShieldCheck, Sparkles, Star, Trophy, Users, Building2, Award, Flame,
 } from "lucide-react";
 import { SITE } from "@/lib/site";
@@ -55,28 +55,31 @@ export default async function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-r from-navy-deep via-navy-deep/85 to-navy-deep/40" />
           <div className="absolute inset-0 bg-gradient-to-t from-navy-deep via-transparent to-navy-deep/50" />
           <div aria-hidden className="absolute inset-0 grid-pattern opacity-30" />
+          <div aria-hidden className="anim-float-slow absolute -top-24 right-[12%] h-80 w-80 rounded-full bg-royal/35 blur-3xl" />
+          <div aria-hidden className="anim-float-slower absolute -bottom-32 left-[6%] h-96 w-96 rounded-full bg-cyan-soft/15 blur-3xl" />
+          <div aria-hidden className="absolute right-[30%] top-1/3 h-40 w-40 rounded-full bg-orange-soft/15 blur-3xl" />
         </div>
         <Container className="relative grid min-h-[78vh] items-center gap-10 py-16 lg:grid-cols-[1.15fr_0.85fr]">
           <div>
-            <Badge className="mb-5 border-cyan-soft/30 bg-cyan-soft/10 text-cyan-soft hover:bg-cyan-soft/10">
+            <Badge className="anim-fade-up mb-5 border-cyan-soft/30 bg-cyan-soft/10 text-cyan-soft backdrop-blur hover:bg-cyan-soft/20">
               <Sparkles className="mr-1 h-3.5 w-3.5" aria-hidden /> Website Resmi Sekolah
             </Badge>
-            <h1 className="text-balance text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 className="anim-fade-up-1 text-balance text-4xl font-bold leading-tight tracking-tight drop-shadow-lg sm:text-5xl lg:text-6xl">
               {hero.heroTitle || schoolName}
             </h1>
-            <p className="mt-4 max-w-xl text-lg text-slate-200 sm:text-xl">{hero.heroSubtitle || schoolTagline}</p>
-            <p className="mt-4 max-w-xl text-base text-slate-300">
-              Sekolah Menengah Pertama di Kedungpring, Majenang, Lamongan, Jawa Timur — mengedepankan nilai religius,
+            <p className="anim-fade-up-2 mt-4 max-w-xl text-lg text-slate-200 sm:text-xl">{hero.heroSubtitle || schoolTagline}</p>
+            <p className="anim-fade-up-2 mt-4 max-w-xl text-base text-slate-300">
+              Sekolah Menengah Pertama di Majenang, Kecamatan Kedungpring, Kabupaten Lamongan, Jawa Timur — mengedepankan nilai religius,
               pendidikan karakter, prestasi akademik & nonakademik, kreativitas, kedisiplinan, dan hidup sehat.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="bg-orange-soft font-bold text-navy-deep hover:bg-orange-soft/90">
-                <Link href={hero.ctaPrimaryHref || "/ppdb"}>{hero.ctaPrimaryLabel || "Daftar PPDB"} <ArrowRight className="h-4 w-4" /></Link>
+            <div className="anim-fade-up-2 mt-8 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="bg-orange-soft font-bold text-navy-deep shadow-lg shadow-orange-soft/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-orange-soft/90 hover:shadow-xl hover:shadow-orange-soft/35">
+                <Link href={hero.ctaPrimaryHref || "/ppdb"}>{hero.ctaPrimaryLabel || "Daftar PPDB"} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="border-white/30 bg-white/5 text-white hover:bg-white/10 hover:text-white">
+              <Button asChild size="lg" variant="outline" className="border-white/30 bg-white/5 text-white backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-soft/50 hover:bg-white/10 hover:text-white">
                 <Link href={hero.ctaSecondaryHref || "/profil"}>{hero.ctaSecondaryLabel || "Profil Sekolah"}</Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="border-white/30 bg-white/5 text-white hover:bg-white/10 hover:text-white">
+              <Button asChild size="lg" variant="outline" className="border-white/30 bg-white/5 text-white backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-soft/50 hover:bg-white/10 hover:text-white">
                 <Link href="/kontak">Hubungi Kami</Link>
               </Button>
             </div>
@@ -87,7 +90,7 @@ export default async function HomePage() {
           </div>
 
           {/* Hero card: sambutan ringkas + statistik */}
-          <div className="glass-dark hidden rounded-2xl p-6 lg:block">
+          <div className="glass-dark anim-fade-up-2 hidden rounded-3xl p-6 shadow-2xl shadow-navy-deep/50 ring-1 ring-white/15 transition-transform duration-500 hover:-translate-y-1 lg:block">
             <div className="flex items-center gap-3">
               <span className="grid h-12 w-12 place-items-center rounded-xl bg-royal text-white"><GraduationCap className="h-6 w-6" aria-hidden /></span>
               <div>
@@ -105,11 +108,15 @@ export default async function HomePage() {
             </div>
           </div>
         </Container>
+        <a href="#sambutan" aria-label="Gulir ke sambutan kepala sekolah" className="absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-300 transition-colors hover:text-cyan-soft md:flex">
+          Jelajahi
+          <ChevronDown className="h-5 w-5 animate-bounce" aria-hidden />
+        </a>
       </section>
 
       {/* ================= SAMBUTAN KEPALA SEKOLAH ================= */}
       {show("showWelcome") && (<>
-      <section className="py-16 sm:py-20">
+      <section id="sambutan" className="scroll-mt-24 py-16 sm:py-20">
         <Container className="grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-2xl border bg-muted shadow-xl">
             <Image src="/images/profile.svg" alt={`Foto ${SITE.principal}`} fill sizes="(max-width: 1024px) 80vw, 25vw" className="object-cover" />
@@ -151,7 +158,7 @@ export default async function HomePage() {
           <div>
             <SectionHeading kicker="Tentang Kami" title="Profil Singkat Sekolah" className="mb-5" />
             <p className="leading-relaxed text-muted-foreground">
-              <strong className="text-navy-deep">{SITE.name}</strong> adalah Sekolah Menengah Pertama di Kedungpring, Majenang,
+              <strong className="text-navy-deep">{SITE.name}</strong> adalah Sekolah Menengah Pertama di Majenang, Kecamatan Kedungpring,
               Kabupaten Lamongan, Jawa Timur. Sekolah berada di bawah naungan <strong className="text-navy-deep">{SITE.foundation}</strong> dan
               menjunjung visi: <em>“{SITE.visi}”</em>
             </p>
@@ -197,7 +204,7 @@ export default async function HomePage() {
               { icon: Building2, label: "Rombongan Belajar", value: 0, accent: "from-orange-soft to-amber-500" },
               { icon: Trophy, label: "Prestasi", value: 0, accent: "from-emerald-500 to-cyan-soft" },
             ].map((s) => (
-              <Card key={s.label} className="overflow-hidden border bg-card p-0">
+              <Card key={s.label} className="hover-lift overflow-hidden border bg-card p-0 hover:border-royal/30">
                 <div className={`h-1.5 bg-gradient-to-r ${s.accent}`} aria-hidden />
                 <div className="p-5">
                   <span className="grid h-10 w-10 place-items-center rounded-xl bg-royal/10 text-royal"><s.icon className="h-5 w-5" aria-hidden /></span>

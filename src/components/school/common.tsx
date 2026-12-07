@@ -28,12 +28,14 @@ export function SectionHeading({
   return (
     <div className={cn(align === "center" && "mx-auto max-w-2xl text-center", className)}>
       {kicker && (
-        <p className={cn("mb-2 text-xs font-bold uppercase tracking-[0.2em] text-royal", align === "center" && "text-royal")}>
-          {kicker}
+        <p className={cn("mb-3 flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.22em] text-royal", align === "center" && "justify-center")}>
+          <span aria-hidden className="h-px w-8 bg-gradient-to-r from-royal via-cyan-soft to-orange-soft" />
+          <span className="rounded-full bg-royal/10 px-3 py-1 ring-1 ring-royal/15">{kicker}</span>
+          {align === "center" && <span aria-hidden className="h-px w-8 bg-gradient-to-l from-royal via-cyan-soft to-orange-soft" />}
         </p>
       )}
-      <h2 className="text-2xl font-bold tracking-tight text-navy-deep sm:text-3xl">{title}</h2>
-      {description && <p className="mt-3 text-base text-muted-foreground">{description}</p>}
+      <h2 className="text-2xl font-bold tracking-tight text-navy-deep sm:text-4xl">{title}</h2>
+      {description && <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">{description}</p>}
     </div>
   );
 }
@@ -90,11 +92,18 @@ export function PageHero({
         />
       )}
       <div aria-hidden className="absolute inset-0 grid-pattern opacity-50" />
+      <div aria-hidden className="anim-float-slow absolute -right-24 -top-24 h-72 w-72 rounded-full bg-cyan-soft/20 blur-3xl" />
+      <div aria-hidden className="anim-float-slower absolute -bottom-32 left-1/4 h-80 w-80 rounded-full bg-royal/30 blur-3xl" />
       <Container className="relative py-10 sm:py-14">
         {crumbs && <Breadcrumbs items={crumbs} className="mb-4 text-slate-300 [&_a]:text-slate-300 [&_a:hover]:text-white [&_span]:text-white" />}
-        {kicker && <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-cyan-soft">{kicker}</p>}
-        <h1 className="max-w-3xl text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
-        {description && <p className="mt-3 max-w-2xl text-base text-slate-200 sm:text-lg">{description}</p>}
+        {kicker && (
+          <p className="anim-fade-up mb-3 inline-flex items-center gap-2 rounded-full border border-cyan-soft/30 bg-cyan-soft/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-cyan-soft">
+            {kicker}
+          </p>
+        )}
+        <h1 className="anim-fade-up-1 max-w-3xl text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+        <span aria-hidden className="mt-4 block h-1 w-24 rounded-full bg-gradient-to-r from-cyan-soft via-royal to-orange-soft" />
+        {description && <p className="anim-fade-up-2 mt-4 max-w-2xl text-base text-slate-200 sm:text-lg">{description}</p>}
       </Container>
     </section>
   );

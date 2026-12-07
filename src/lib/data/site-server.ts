@@ -193,7 +193,25 @@ export async function getNavigation(): Promise<{ items: NavItem[]; source: "supa
     else roots.push(item);
   }
   for (const item of byId.values()) if (!item.children?.length) delete item.children;
-  return { items: roots, source: "supabase" };
+  // Data menu di basis data tersimpan datar (parent_id kosong): gabungkan kembali
+  // sub-menu bawaan (Profil/Akademik/Program) agar dropdown tetap muncul.
+  const defaults = NAV_ITEMS as unknown as NavItem[];
+  const childHrefsByParent = new Map<string, NavItem[]>();
+  for (const d of defaults) {
+    if (d.children?.length) childHrefsByParent.set(d.href, d.children);
+  }
+  const mergedRoots: NavItem[] = [];
+  const consumedHrefs = new Set<string>();
+  for (const root of roots) {
+    const defaultsChildren = childHrefsByParent.get(root.href);
+    if (defaultsChildren && !root.children?.length) {
+      root.children = defaultsChildren.map((c) => ({ ...c }));
+      for (const c of defaultsChildren) consumedHrefs.add(c.href);
+    }
+    mergedRoots.push(root);
+  }
+  const items = mergedRoots.filter((r) => !consumedHrefs.has(r.href));
+  return { items, source: "supabase" };
 }
 
 export interface PpdbSettingsData {
