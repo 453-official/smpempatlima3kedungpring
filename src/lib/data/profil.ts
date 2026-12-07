@@ -22,7 +22,7 @@ export const TUJUAN_PENDIDIKAN = [
 ];
 
 export const SEJARAH = `
-<p>SMP Empat Lima 3 Kedungpring adalah Sekolah Menengah Pertama di Kedungpring, Kecamatan Majenang, Kabupaten Lamongan, Jawa Timur.
+<p>SMP Empat Lima 3 Kedungpring adalah Sekolah Menengah Pertama di Majenang, Kecamatan Kedungpring, Kabupaten Lamongan, Jawa Timur.
 Sekolah ini berada di bawah naungan <strong>Yayasan Pendidikan dan Sosial Al-Ma'arif Nurul Huda Majenang</strong>, sebuah lembaga pendidikan
 yang berkomitmen memajukan pendidikan berlandaskan nilai religius.</p>
 <p><em>Catatan: rincian historis (tahun berdiri, narasi perjalanan, dan data-data resmi) belum diisi administrator dan akan dilengkapi melalui dashboard.
