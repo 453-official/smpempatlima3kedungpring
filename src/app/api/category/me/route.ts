@@ -16,7 +16,7 @@ export async function GET() {
 
   const { data: profile } = await db
     .from("profiles")
-    .select("id,name,email,role,active,verification_status,approval_note,whatsapp,identity_masked,registered_group,master_ref_type")
+    .select("id,name,email,role,active,verification_status,approval_note,whatsapp,identity_masked,registered_group,master_ref_type,teaching_subjects")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -45,6 +45,7 @@ export async function GET() {
       verificationStatus: profile?.verification_status,
       approvalNote: profile?.approval_note,
       whatsapp: profile?.whatsapp,
+      teachingSubjects: profile?.teaching_subjects,
       identityMasked: profile?.identity_masked,
       registeredGroup: profile?.registered_group,
     },

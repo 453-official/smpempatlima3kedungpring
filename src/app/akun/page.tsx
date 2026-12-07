@@ -13,9 +13,9 @@ import { signOut } from "@/lib/supabase/sign-in";
 interface MeData {
   user: {
     email?: string; emailConfirmed?: boolean; name?: string; role?: string; active?: boolean;
-    verificationStatus?: string; approvalNote?: string; whatsapp?: string; identityMasked?: string; registeredGroup?: string;
+    verificationStatus?: string; approvalNote?: string; whatsapp?: string; teachingSubjects?: string; identityMasked?: string; registeredGroup?: string;
   } | null;
-  categories?: { code: string; label: string; dashboard_path: string; isPrimary?: boolean }[];
+  categories?: { code: string; label: string; dashboard_path: string; legacy_role?: string; isPrimary?: boolean }[];
 }
 
 const STATUS_LABEL: Record<string, string> = {
@@ -32,6 +32,7 @@ export default function Page() {
   const [data, setData] = useState<MeData | null>(null);
   const [loading, setLoading] = useState(true);
   const [whatsapp, setWhatsapp] = useState("");
+  const [subjects, setSubjects] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
@@ -47,6 +48,7 @@ export default function Page() {
         if (!d?.user) { router.replace("/login?next=/akun"); return; }
         setData(d);
         setWhatsapp(d.user.whatsapp ?? "");
+        setSubjects(d.user.teachingSubjects ?? "");
       })
       .catch(() => { if (!cancelled) router.replace("/login?next=/akun"); })
       .finally(() => { if (!cancelled) setLoading(false); });
@@ -54,6 +56,12 @@ export default function Page() {
   }, [router]);
 
   const logout = async () => { await signOut(); window.location.assign("/"); };
+
+  const showSubjects = Boolean(
+    data?.user?.role === "guru" ||
+    data?.user?.registeredGroup === "guru" ||
+    data?.categories?.some((c) => c.legacy_role === "guru")
+  );
 
   const saveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,7 +74,7 @@ export default function Page() {
       const res = await fetch("/api/akun/settings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ whatsapp, ...(wantsPassword ? { password: newPassword } : {}) }),
+        body: JSON.stringify({ whatsapp, ...(showSubjects ? { subjects } : {}), ...(wantsPassword ? { password: newPassword } : {}) }),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) { setSaveError(d?.error || "Gagal menyimpan pengaturan."); return; }
@@ -121,6 +129,13 @@ export default function Page() {
                     <Label htmlFor="accWa">Nomor WhatsApp</Label>
                     <Input id="accWa" type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="08xxxxxxxxxx" autoComplete="tel" />
                   </div>
+                  {showSubjects && (
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="accSubjects">Mapel / Bidang yang Diampu</Label>
+                      <Input id="accSubjects" value={subjects} onChange={(e) => setSubjects(e.target.value)} placeholder="Mis. Matematika, Bahasa Indonesia" maxLength={200} />
+                      <p className="text-xs text-muted-foreground">Isi sendiri mata pelajaran atau bidang yang Anda ampu; pisahkan dengan koma bila lebih dari satu.</p>
+                    </div>
+                  )}
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="grid gap-1.5">
                       <Label htmlFor="accNewPw">Kata Sandi Baru</Label>

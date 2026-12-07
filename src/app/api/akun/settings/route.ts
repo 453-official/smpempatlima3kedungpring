@@ -17,13 +17,14 @@ export async function POST(req: Request) {
   const { data: { user } } = await serverSb.auth.getUser();
   if (!user) return NextResponse.json({ error: "Silakan login terlebih dahulu." }, { status: 401 });
 
-  let body: { whatsapp?: unknown; password?: unknown };
-  try { body = (await req.json()) as { whatsapp?: unknown; password?: unknown }; }
+  let body: { whatsapp?: unknown; password?: unknown; subjects?: unknown };
+  try { body = (await req.json()) as { whatsapp?: unknown; password?: unknown; subjects?: unknown }; }
   catch { return NextResponse.json({ error: "Permintaan tidak valid." }, { status: 400 }); }
 
   const hasWhatsapp = body.whatsapp !== undefined;
+  const hasSubjects = body.subjects !== undefined;
   const hasPassword = typeof body.password === "string" && body.password.trim() !== "";
-  if (!hasWhatsapp && !hasPassword) return NextResponse.json({ error: "Tidak ada perubahan untuk disimpan." }, { status: 400 });
+  if (!hasWhatsapp && !hasSubjects && !hasPassword) return NextResponse.json({ error: "Tidak ada perubahan untuk disimpan." }, { status: 400 });
 
   let whatsappNorm: string | null | undefined;
   if (hasWhatsapp) {
@@ -33,11 +34,14 @@ export async function POST(req: Request) {
     }
   }
 
-  if (hasWhatsapp) {
+  if (hasWhatsapp || hasSubjects) {
     const sb = createAdminSupabase();
     if (!sb) return NextResponse.json({ error: "Layanan akun belum dikonfigurasi." }, { status: 503 });
-    const { error } = await sb.from("profiles").update({ whatsapp: whatsappNorm }).eq("id", user.id);
-    if (error) return NextResponse.json({ error: "Gagal menyimpan nomor WhatsApp." }, { status: 500 });
+    const patch: Record<string, unknown> = {};
+    if (hasWhatsapp) patch.whatsapp = whatsappNorm;
+    if (hasSubjects) patch.teaching_subjects = String(body.subjects ?? "").trim().slice(0, 200) || null;
+    const { error } = await sb.from("profiles").update(patch).eq("id", user.id);
+    if (error) return NextResponse.json({ error: "Gagal menyimpan pengaturan." }, { status: 500 });
   }
 
   if (hasPassword) {

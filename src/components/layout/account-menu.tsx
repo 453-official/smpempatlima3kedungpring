@@ -3,16 +3,20 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Layers, LayoutDashboard, Loader2, LogOut, Settings, UserRound } from "lucide-react";
+import { ArrowLeftRight, Check, Home, LayoutDashboard, Loader2, LogOut, Settings, UserRound } from "lucide-react";
 import { clearSession } from "@/hooks/use-auto-logout";
 import { landingForRole, signOut } from "@/lib/supabase/sign-in";
 import { USER_ROLES } from "@/types/roles";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 interface MeData {
   user: { name?: string; role?: string } | null;
-  categories?: { code: string; label: string; isPrimary?: boolean }[];
-  activeCategory?: { code: string; label: string } | null;
+  categories?: { code: string; label: string; dashboard_path?: string; isPrimary?: boolean }[];
+  activeCategory?: { code: string; label: string; dashboard_path?: string } | null;
 }
 
 const roleLabel = (role?: string) => USER_ROLES.find((r) => r.id === role)?.label ?? "Akun Sekolah";
@@ -33,6 +37,9 @@ export function AccountMenu({ loginPath = "/login", fallback = null }: { loginPa
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [me, setMe] = useState<MeData | "loading">("loading");
+  const [switchTarget, setSwitchTarget] = useState<{ code: string; label: string; dashboard_path?: string } | null>(null);
+  const [switchBusy, setSwitchBusy] = useState(false);
+  const [switchError, setSwitchError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -47,6 +54,24 @@ export function AccountMenu({ loginPath = "/login", fallback = null }: { loginPa
     try { clearSession(); } catch {}
     await signOut();
     window.location.assign(loginPath);
+  };
+
+  const doSwitch = async () => {
+    if (!switchTarget) return;
+    setSwitchBusy(true); setSwitchError(null);
+    try {
+      const res = await fetch("/api/category/switch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: switchTarget.code }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d?.error || "gagal");
+      window.location.assign(d?.category?.dashboard_path || switchTarget.dashboard_path || landingForRole(me !== "loading" ? me.user?.role : undefined));
+    } catch {
+      setSwitchError("Gagal berpindah kategori. Silakan coba lagi atau hubungi pihak sekolah.");
+      setSwitchBusy(false);
+    }
   };
 
   if (me === "loading") {
@@ -90,6 +115,35 @@ export function AccountMenu({ loginPath = "/login", fallback = null }: { loginPa
                 <p className="mt-0.5 text-xs text-muted-foreground">Kategori aktif: <strong className="text-navy-deep">{me.activeCategory.label}</strong></p>
               )}
             </div>
+            {(me.categories?.length ?? 0) > 0 && (
+              <div className="border-b px-1.5 py-2">
+                <p className="px-2.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Beralih sebagai</p>
+                <div className="grid gap-0.5">
+                  {(me.categories ?? []).map((c) => {
+                    const isActiveCat = me.activeCategory?.code === c.code;
+                    return (
+                      <button
+                        key={c.code}
+                        type="button"
+                        disabled={isActiveCat}
+                        onClick={() => { setOpen(false); setSwitchTarget(c); setSwitchError(null); }}
+                        className={cn(
+                          "flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm",
+                          isActiveCat ? "cursor-default bg-royal/10 font-bold text-royal" : "font-medium text-navy-deep hover:bg-cream"
+                        )}
+                      >
+                        <span>{c.label}</span>
+                        {isActiveCat ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide"><Check className="h-3.5 w-3.5" aria-hidden /> Aktif</span>
+                        ) : (
+                          <ArrowLeftRight className="h-3.5 w-3.5 text-royal/60" aria-hidden />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             <nav className="p-1.5 text-sm" aria-label="Menu akun">
               <Link href="/akun" role="menuitem" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-navy-deep hover:bg-cream">
                 <UserRound className="h-4 w-4 text-royal" aria-hidden /> Profil Akun
@@ -100,11 +154,6 @@ export function AccountMenu({ loginPath = "/login", fallback = null }: { loginPa
               {landing !== pathname && (
                 <Link href={landing} role="menuitem" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-navy-deep hover:bg-cream">
                   <LayoutDashboard className="h-4 w-4 text-royal" aria-hidden /> Dashboard Saya
-                </Link>
-              )}
-              {multiCategory && (
-                <Link href="/pilih-kategori" role="menuitem" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-navy-deep hover:bg-cream">
-                  <Layers className="h-4 w-4 text-royal" aria-hidden /> Pilih Kategori
                 </Link>
               )}
               <Link href="/" role="menuitem" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-navy-deep hover:bg-cream">
@@ -118,6 +167,26 @@ export function AccountMenu({ loginPath = "/login", fallback = null }: { loginPa
           </div>
         </>
       )}
+
+      <Dialog open={switchTarget !== null} onOpenChange={(o) => { if (!o) { setSwitchTarget(null); setSwitchError(null); } }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Konfirmasi Perpindahan Kategori</DialogTitle>
+            <DialogDescription>
+              Saat ini Anda menggunakan akses sebagai <strong>{me.activeCategory?.label ?? roleLabel(user?.role)}</strong>.
+              Anda akan berpindah menggunakan akses sebagai <strong>{switchTarget?.label}</strong>.
+              Apakah Anda yakin ingin berpindah kategori?
+            </DialogDescription>
+          </DialogHeader>
+          {switchError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{switchError}</p>}
+          <DialogFooter>
+            <Button type="button" variant="outline" disabled={switchBusy} onClick={() => { setSwitchTarget(null); setSwitchError(null); }}>Batal</Button>
+            <Button type="button" disabled={switchBusy} onClick={doSwitch}>
+              {switchBusy ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Memproses…</> : "Ya, Pindah Kategori"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
