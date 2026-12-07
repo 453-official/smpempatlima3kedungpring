@@ -12,7 +12,7 @@ const KEY = "smp453.wali.session";
 
 export const SAMPLE_WALI: WaliKelas = {
   id: "wali-sim-001",
-  name: "[Nama Wali Kelas — sesi aktif]",
+  name: "Wali Kelas",
   photoUrl: null,
   username: "wali.kelas",
   className: "Kelas VIII (contoh)",

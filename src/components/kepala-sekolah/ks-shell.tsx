@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { SessionGuard, BackToSite } from "@/components/layout/session-guard";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { clearSession } from "@/hooks/use-auto-logout";
+import { accountDisplayName, useSessionProfile } from "@/hooks/use-session-profile";
 
 const NAV = [
   { label: "Ringkasan Eksekutif", href: "/kepala-sekolah/dashboard", icon: Home, short: "Home" },
@@ -17,6 +18,8 @@ const NAV = [
 
 export function KsShell({ head, children, notifications = 0, syncLabel }: { head: Headmaster | null; children: React.ReactNode; notifications?: number; syncLabel?: string }) {
   const pathname = usePathname(); const active = (href: string) => pathname === href || pathname?.startsWith(href + "/");
+  const session = useSessionProfile();
+  const displayName = accountDisplayName(session?.name, head?.name, "Kepala Sekolah");
   return (
     <div className="min-h-screen bg-cream">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-navy-deep text-white lg:flex">
@@ -26,7 +29,7 @@ export function KsShell({ head, children, notifications = 0, syncLabel }: { head
       </aside>
 
       <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b bg-white/90 px-4 backdrop-blur lg:ml-64 lg:px-6">
-        <div className="flex min-w-0 items-center gap-3"><KsAvatar head={head} size={36} /><div className="min-w-0"><p className="truncate text-sm font-semibold text-navy-deep">{head?.name ?? "Memuat…"}</p><p className="truncate text-xs text-muted-foreground">{head ? `${head.title} · TP ${head.academicYear}` : " "}</p></div></div>
+        <div className="flex min-w-0 items-center gap-3"><KsAvatar head={head} size={36} /><div className="min-w-0"><p className="truncate text-sm font-semibold text-navy-deep">{displayName}</p><p className="truncate text-xs text-muted-foreground">{head ? `${head.title} · TP ${head.academicYear}` : " "}</p></div></div>
         <div className="flex items-center gap-2"><span className="hidden items-center gap-1.5 rounded-full border bg-cream px-2.5 py-1 text-xs font-medium text-navy-deep sm:inline-flex" title="Status pembaruan data sistem"><span className={cn("h-2 w-2 rounded-full", syncLabel === "Terhubung" ? "bg-emerald-500" : "bg-amber-500")} aria-hidden /><RefreshCw className="h-3 w-3" aria-hidden />{syncLabel ?? "Status sistem"}</span><Link href="/kepala-sekolah/pengumuman" aria-label="Notifikasi" className="relative grid h-10 w-10 place-items-center rounded-lg border hover:bg-cream"><Bell className="h-5 w-5" aria-hidden />{notifications > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-orange-soft px-1 text-[10px] font-bold text-navy-deep">{notifications}</span>}</Link><AccountMenu loginPath="/kepala-sekolah/login" /></div>
       </header>
 

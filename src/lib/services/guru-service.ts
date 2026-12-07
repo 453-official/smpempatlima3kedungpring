@@ -10,7 +10,7 @@ import { getPortalProfile, recapAttendance, todayName, hhmm } from "@/lib/servic
 import type { Guru, GuruSummary } from "@/types/guru";
 
 const KEY = "smp453.guru.session";
-export const SAMPLE_GURU: Guru = { id: "guru-sim-001", name: "[Nama Guru — sesi aktif]", photoUrl: null, username: "guru", subjects: [], classes: [], academicYear: "2026/2027", isSimulation: true };
+export const SAMPLE_GURU: Guru = { id: "guru-sim-001", name: "Guru", photoUrl: null, username: "guru", subjects: [], classes: [], academicYear: "2026/2027", isSimulation: true };
 
 export function getCurrentGuru(): Guru {
   if (typeof window !== "undefined") {

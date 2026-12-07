@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { SessionGuard, BackToSite } from "@/components/layout/session-guard";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { clearSession } from "@/hooks/use-auto-logout";
+import { accountDisplayName, useSessionProfile } from "@/hooks/use-session-profile";
 
 const NAV = [
   { label: "Ringkasan", href: "/siswa/dashboard", icon: Home, short: "Home" },
@@ -25,6 +26,8 @@ const NAV = [
 export function StudentShell({ student, children, notifications = 0 }: { student: Student | null; children: React.ReactNode; notifications?: number }) {
   const pathname = usePathname();
   const isActive = (href: string) => pathname === href || pathname?.startsWith(href + "/");
+  const session = useSessionProfile();
+  const displayName = accountDisplayName(session?.name, student?.name, "Siswa");
 
   return (
     <div className="min-h-screen bg-cream">
@@ -53,8 +56,8 @@ export function StudentShell({ student, children, notifications = 0 }: { student
         <div className="flex min-w-0 items-center gap-3">
           <StudentAvatar student={student} size={36} />
           <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-navy-deep">{student?.name ?? "Memuat…"}</p>
-          <p className="truncate text-xs text-muted-foreground">{student ? `NIS ${student.nis} · NISN ${student.nisn} · ${student.className} · TP ${student.academicYear}` : " "}</p>
+          <p className="truncate text-sm font-semibold text-navy-deep">{displayName}</p>
+          <p className="truncate text-xs text-muted-foreground">{student ? (student.isSimulation ? `Siswa · TP ${student.academicYear}` : `NIS ${student.nis} · NISN ${student.nisn} · ${student.className} · TP ${student.academicYear}`) : " "}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">

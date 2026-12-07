@@ -13,13 +13,13 @@ const CURRENT_STUDENT_KEY = "smp453.student.session";
 
 export const SAMPLE_STUDENT: Student = {
   id: "student-sim-001",
-  name: "[Nama Siswa — sesi aktif]",
-  nis: "[NIS]",
-  nisn: "[NISN]",
+  name: "Siswa",
+  nis: "—",
+  nisn: "—",
   className: "Kelas VIII (contoh)",
   academicYear: "2026/2027",
   photoUrl: null,
-  homeroomTeacher: "[Wali Kelas]",
+  homeroomTeacher: "—",
   isSimulation: true,
 };
 

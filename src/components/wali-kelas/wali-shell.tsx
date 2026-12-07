@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { SessionGuard, BackToSite } from "@/components/layout/session-guard";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { clearSession } from "@/hooks/use-auto-logout";
+import { accountDisplayName, useSessionProfile } from "@/hooks/use-session-profile";
 
 const NAV = [
   { label: "Ringkasan", href: "/wali-kelas/dashboard", icon: Home, short: "Home" },
@@ -22,6 +23,8 @@ const NAV = [
 export function WaliShell({ wali, children, notifications = 0 }: { wali: WaliKelas | null; children: React.ReactNode; notifications?: number }) {
   const pathname = usePathname();
   const active = (href: string) => pathname === href || pathname?.startsWith(href + "/");
+  const session = useSessionProfile();
+  const displayName = accountDisplayName(session?.name, wali?.name, "Wali Kelas");
   return (
     <div className="min-h-screen bg-cream">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-navy-deep text-white lg:flex">
@@ -31,7 +34,7 @@ export function WaliShell({ wali, children, notifications = 0 }: { wali: WaliKel
       </aside>
 
       <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b bg-white/90 px-4 backdrop-blur lg:ml-64 lg:px-6">
-        <div className="flex min-w-0 items-center gap-3"><WaliAvatar wali={wali} size={36} /><div className="min-w-0"><p className="truncate text-sm font-semibold text-navy-deep">{wali?.name ?? "Memuat…"}</p><p className="truncate text-xs text-muted-foreground">{wali ? `Wali Kelas · ${wali.className} · TP ${wali.academicYear}` : " "}</p></div></div>
+        <div className="flex min-w-0 items-center gap-3"><WaliAvatar wali={wali} size={36} /><div className="min-w-0"><p className="truncate text-sm font-semibold text-navy-deep">{displayName}</p><p className="truncate text-xs text-muted-foreground">{wali ? `Wali Kelas · ${wali.className} · TP ${wali.academicYear}` : " "}</p></div></div>
         <div className="flex items-center gap-2"><Link href="/wali-kelas/pengumuman" aria-label="Notifikasi" className="relative grid h-10 w-10 place-items-center rounded-lg border hover:bg-cream"><Bell className="h-5 w-5" aria-hidden />{notifications > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-orange-soft px-1 text-[10px] font-bold text-navy-deep">{notifications}</span>}</Link><AccountMenu loginPath="/wali-kelas/login" /></div>
       </header>
 
