@@ -72,15 +72,15 @@ export function SiteFooter({ nav, contact }: { nav?: NavItem[]; contact?: { what
             </li>
             <li className="flex items-start gap-2.5">
               <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-cyan-soft" aria-hidden />
-              <span>WhatsApp: {contact?.whatsapp || SITE.contact.whatsapp || (<span className="italic text-slate-500">[nomor resmi diisi administrator]</span>)}</span>
+              <span>WhatsApp: {contact?.whatsapp || SITE.contact.whatsapp || (<span className="italic text-slate-300">[nomor resmi diisi administrator]</span>)}</span>
             </li>
             <li className="flex items-start gap-2.5">
               <Phone className="mt-0.5 h-4 w-4 shrink-0 text-cyan-soft" aria-hidden />
-              <span>Telepon: {contact?.phone || SITE.contact.phone || (<span className="italic text-slate-500">[nomor resmi diisi administrator]</span>)}</span>
+              <span>Telepon: {contact?.phone || SITE.contact.phone || (<span className="italic text-slate-300">[nomor resmi diisi administrator]</span>)}</span>
             </li>
             <li className="flex items-start gap-2.5">
               <Mail className="mt-0.5 h-4 w-4 shrink-0 text-cyan-soft" aria-hidden />
-              <span>Email: {contact?.email || SITE.contact.email || (<span className="italic text-slate-500">[email resmi diisi administrator]</span>)}</span>
+              <span>Email: {contact?.email || SITE.contact.email || (<span className="italic text-slate-300">[email resmi diisi administrator]</span>)}</span>
             </li>
           </ul>
           <div className="mt-5 flex items-center gap-3" aria-label="Media sosial">
@@ -108,7 +108,7 @@ export function SiteFooter({ nav, contact }: { nav?: NavItem[]; contact?: { what
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-slate-300 sm:flex-row sm:px-6 lg:px-8">
           <p>© {year ?? ""} {SITE.name}. Hak cipta dilindungi. Di bawah {SITE.foundation}.</p>
           <p>Website resmi · {SITE.npsnPlaceholder}</p>
         </div>
