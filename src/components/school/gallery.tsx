@@ -5,16 +5,17 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, Columns3, Download, LayoutGrid, Play, Square, X } from "lucide-react";
 import type { GalleryPhoto } from "@/types";
 import {
-  GALLERY_MAIN_CATEGORIES,
   GALLERY_OTHER_MAIN,
+  GALLERY_TAXONOMY,
   getGallerySubCategories,
   normalizeGalleryCategory,
+  type GalleryTaxonomyEntry,
 } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "./common";
 
-export function Gallery({ photos }: { photos: GalleryPhoto[] }) {
+export function Gallery({ photos, taxonomy = GALLERY_TAXONOMY }: { photos: GalleryPhoto[]; taxonomy?: GalleryTaxonomyEntry[] }) {
   const [mainCategory, setMainCategory] = useState("Semua");
   const [subCategory, setSubCategory] = useState("Semua");
   const [year, setYear] = useState("Semua");
@@ -23,8 +24,8 @@ export function Gallery({ photos }: { photos: GalleryPhoto[] }) {
   const [slideshow, setSlideshow] = useState(false);
 
   const normalized = useMemo(
-    () => photos.map((p) => ({ photo: p, cat: normalizeGalleryCategory(p) })),
-    [photos]
+    () => photos.map((p) => ({ photo: p, cat: normalizeGalleryCategory(p, taxonomy) })),
+    [photos, taxonomy]
   );
 
   const mainCounts = useMemo(() => {
@@ -34,14 +35,14 @@ export function Gallery({ photos }: { photos: GalleryPhoto[] }) {
   }, [normalized]);
 
   const mainOptions = useMemo(() => {
-    const mains = [...GALLERY_MAIN_CATEGORIES];
+    const mains = taxonomy.map((t) => t.main);
     if ((mainCounts.get(GALLERY_OTHER_MAIN) ?? 0) > 0) mains.push(GALLERY_OTHER_MAIN);
     return ["Semua", ...mains];
   }, [mainCounts]);
 
   const subOptions = useMemo(() => {
     if (mainCategory === "Semua") return [];
-    const base = getGallerySubCategories(mainCategory);
+    const base = getGallerySubCategories(mainCategory, taxonomy);
     const legacy = Array.from(
       new Set(
         normalized
@@ -50,7 +51,7 @@ export function Gallery({ photos }: { photos: GalleryPhoto[] }) {
       )
     );
     return ["Semua", ...base, ...legacy];
-  }, [mainCategory, normalized]);
+  }, [mainCategory, normalized, taxonomy]);
 
   const years = useMemo(() => ["Semua", ...Array.from(new Set(photos.map((p) => p.academicYear))).sort().reverse()], [photos]);
 
@@ -177,11 +178,11 @@ export function Gallery({ photos }: { photos: GalleryPhoto[] }) {
         <EmptyState title="Tidak ada foto" description="Belum ada foto pada kategori/sub-kategori ini. Coba pilihan lain atau ubah tahun pelajaran." />
       ) : layout === "masonry" ? (
         <div className="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>*]:mb-4">
-          {filtered.map((p, i) => <PhotoTile key={p.id} photo={p} onOpen={() => setLightbox(i)} square={false} />)}
+          {filtered.map((p, i) => <PhotoTile key={p.id} photo={p} onOpen={() => setLightbox(i)} square={false} taxonomy={taxonomy} />)}
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {filtered.map((p, i) => <PhotoTile key={p.id} photo={p} onOpen={() => setLightbox(i)} square />)}
+          {filtered.map((p, i) => <PhotoTile key={p.id} photo={p} onOpen={() => setLightbox(i)} square taxonomy={taxonomy} />)}
         </div>
       )}
 
@@ -212,7 +213,7 @@ export function Gallery({ photos }: { photos: GalleryPhoto[] }) {
           <div className="bg-black/60 p-4 text-white">
             <p className="font-semibold">{current.caption}</p>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-white/70">
-              <Badge variant="outline" className="border-white/30 text-white/80">{normalizeGalleryCategory(current).main}{normalizeGalleryCategory(current).sub ? ` · ${normalizeGalleryCategory(current).sub}` : ""}</Badge>
+              <Badge variant="outline" className="border-white/30 text-white/80">{normalizeGalleryCategory(current, taxonomy).main}{normalizeGalleryCategory(current, taxonomy).sub ? ` · ${normalizeGalleryCategory(current, taxonomy).sub}` : ""}</Badge>
               <span>{current.academicYear}</span>
               <span>{new Date(current.date).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</span>
             </div>
@@ -223,7 +224,7 @@ export function Gallery({ photos }: { photos: GalleryPhoto[] }) {
   );
 }
 
-function PhotoTile({ photo, onOpen, square }: { photo: GalleryPhoto; onOpen: () => void; square: boolean }) {
+function PhotoTile({ photo, onOpen, square, taxonomy = GALLERY_TAXONOMY }: { photo: GalleryPhoto; onOpen: () => void; square: boolean; taxonomy?: GalleryTaxonomyEntry[] }) {
   return (
     <button type="button" onClick={onOpen} className="group block w-full break-inside-avoid overflow-hidden rounded-xl border bg-muted text-left transition-all hover:shadow-lg">
       <div className={`relative w-full overflow-hidden ${square ? "aspect-square" : "aspect-[4/3]"}`}>
@@ -233,7 +234,7 @@ function PhotoTile({ photo, onOpen, square }: { photo: GalleryPhoto; onOpen: () 
       <span className="block p-2.5">
         <span className="block truncate text-xs font-medium text-navy-deep">{photo.caption || "Foto kegiatan"}</span>
         <span className="block truncate text-[11px] text-muted-foreground">
-          {(() => { const c = normalizeGalleryCategory(photo); return `${c.sub || photo.category} · ${c.main !== "Lainnya" ? `${c.main} · ` : ""}${photo.academicYear}`; })()}
+          {(() => { const c = normalizeGalleryCategory(photo, taxonomy); return `${c.sub || photo.category} · ${c.main !== "Lainnya" ? `${c.main} · ` : ""}${photo.academicYear}`; })()}
         </span>
       </span>
     </button>

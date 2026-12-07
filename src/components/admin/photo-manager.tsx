@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowDown, ArrowUp, ImagePlus, RefreshCw, Star, Trash2, Upload } from "lucide-react";
-import { GALLERY_MAIN_CATEGORIES, getGallerySubCategories, normalizeGalleryCategory } from "@/lib/site";
+import { GALLERY_TAXONOMY, getGallerySubCategories, normalizeGalleryCategory, type GalleryTaxonomyEntry } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -73,12 +73,28 @@ export function PhotoManager() {
   const [replaceId, setReplaceId] = useState<string | null>(null);
 
   const [albums, setAlbums] = useState<{ id: string; title: string }[]>(MOCK_ALBUMS.map((a) => ({ id: a.id, title: a.title })));
+  const [taxonomy, setTaxonomy] = useState<GalleryTaxonomyEntry[]>(GALLERY_TAXONOMY);
+  const [draftTaxonomy, setDraftTaxonomy] = useState<GalleryTaxonomyEntry[]>(GALLERY_TAXONOMY);
+  const [newMainName, setNewMainName] = useState("");
+  const [newSubNames, setNewSubNames] = useState<Record<string, string>>({});
+  const [savingTax, setSavingTax] = useState(false);
 
   const refresh = async () => {
     const sb = createClient();
     if (!sb) { setPhotos(collection.list().sort((a, b) => a.order - b.order)); return; }
     const { data: albumRows } = await sb.from("gallery_albums").select("id,title").order("date", { ascending: false });
     if (albumRows?.length) setAlbums((albumRows as Row[]).map((r) => ({ id: str(r.id), title: str(r.title) })));
+    const { data: taxRows } = await sb.from("gallery_category_settings").select("data").eq("scope", "global").limit(1);
+    const rawTax = (taxRows?.[0] as Row | undefined)?.data as Record<string, unknown> | undefined;
+    if (Array.isArray(rawTax?.taxonomy)) {
+      const parsed: GalleryTaxonomyEntry[] = [];
+      for (const item of rawTax.taxonomy as Record<string, unknown>[]) {
+        const main = String(item?.main ?? "").trim();
+        const subs = Array.isArray(item?.subs) ? (item.subs as unknown[]).map((x) => String(x).trim()).filter(Boolean) : [];
+        if (main) parsed.push({ main, subs: Array.from(new Set(subs)) });
+      }
+      if (parsed.length) { setTaxonomy(parsed); setDraftTaxonomy(parsed); }
+    }
     const { data, error: err } = await sb.from("gallery_photos").select("*").order("order_idx", { ascending: true });
     if (err) setError(err.message); else setPhotos(((data ?? []) as Row[]).map(photoFromRow));
   };
@@ -87,8 +103,8 @@ export function PhotoManager() {
 
   const onFiles = (files: FileList | null) => {
     if (!files) return;
-    const defaultMain = GALLERY_MAIN_CATEGORIES[0];
-    const next = Array.from(files).map((f) => ({ file: f, name: f.name, url: URL.createObjectURL(f), caption: f.name.replace(/\.[^.]+$/, ""), category: getGallerySubCategories(defaultMain)[0] ?? "", parentCategory: defaultMain }));
+    const defaultMain = taxonomy[0]?.main ?? "";
+    const next = Array.from(files).map((f) => ({ file: f, name: f.name, url: URL.createObjectURL(f), caption: f.name.replace(/\.[^.]+$/, ""), category: getGallerySubCategories(defaultMain, taxonomy)[0] ?? "", parentCategory: defaultMain }));
     setPending((p) => [...p, ...next]);
   };
 
@@ -180,6 +196,23 @@ export function PhotoManager() {
     finally { setBusy(false); }
   };
 
+  const publishAllDrafts = async () => {
+    const drafts = photos.filter((p) => p.status === "draft");
+    if (!drafts.length) return;
+    setError(null); setBusy(true);
+    try {
+      const sb = createClient();
+      const uuidIds = drafts.filter((p) => isUuid(p.id)).map((p) => p.id);
+      drafts.filter((p) => !isUuid(p.id)).forEach((p) => collection.update(p.id, { status: "published" }));
+      if (sb && uuidIds.length) {
+        const { error: err } = await sb.from("gallery_photos").update({ status: "published" }).in("id", uuidIds);
+        if (err) throw new Error(err.message);
+      }
+      await refresh();
+    } catch (e) { setError(e instanceof Error ? e.message : "Gagal menerbitkan draft."); }
+    finally { setBusy(false); }
+  };
+
   const move = async (id: string, dir: -1 | 1) => {
     const list = [...photos].sort((a, b) => a.order - b.order);
     const i = list.findIndex((p) => p.id === id);
@@ -191,6 +224,22 @@ export function PhotoManager() {
     await sb.from("gallery_photos").update({ order_idx: b.order }).eq("id", a.id);
     await sb.from("gallery_photos").update({ order_idx: a.order }).eq("id", b.id);
     await refresh();
+  };
+
+  const saveTaxonomy = async () => {
+    setError(null); setSavingTax(true);
+    try {
+      const clean = draftTaxonomy
+        .map((t) => ({ main: t.main.trim(), subs: Array.from(new Set(t.subs.map((x) => x.trim()).filter(Boolean))) }))
+        .filter((t) => t.main);
+      if (!clean.length) throw new Error("Minimal satu kategori utama diperlukan.");
+      const sb = createClient();
+      if (!sb) { setTaxonomy(clean); setDraftTaxonomy(clean); setError("Mode simulasi: perubahan kategori hanya berlaku di perangkat ini."); return; }
+      const { error: err } = await sb.from("gallery_category_settings").upsert({ scope: "global", data: { taxonomy: clean }, updated_at: new Date().toISOString() }, { onConflict: "scope" });
+      if (err) throw new Error(err.message.includes("gallery_category_settings") ? "Tabel gallery_category_settings belum ada. Jalankan migrasi 0020 di Supabase SQL Editor." : err.message);
+      setTaxonomy(clean); setDraftTaxonomy(clean);
+    } catch (e) { setError(e instanceof Error ? e.message : "Gagal menyimpan kategori."); }
+    finally { setSavingTax(false); }
   };
 
   return (
@@ -211,6 +260,46 @@ export function PhotoManager() {
         <Button className="mt-4" onClick={() => fileRef.current?.click()} disabled={busy}><Upload className="h-4 w-4" /> Pilih Foto</Button>
       </div>
 
+      {/* Kelola kategori utama & sub-kategori galeri */}
+      <details className="group rounded-2xl border bg-white p-4">
+        <summary className="cursor-pointer list-none font-bold text-navy-deep">
+          Kelola Kategori & Sub-kategori Galeri
+          <span className="ml-2 text-xs font-semibold text-royal group-hover:underline">Buka untuk menambah/mengurangi</span>
+        </summary>
+        <p className="mt-2 text-xs text-muted-foreground">Perubahan disimpan ke database dan langsung dipakai pada dropdown form galeri serta halaman galeri publik. Foto pada kategori yang dihapus tetap ada dan tampil pada kelompok “Lainnya”.</p>
+        <div className="mt-3 grid gap-3">
+          {draftTaxonomy.map((t, ti) => (
+            <div key={ti} className="rounded-xl border p-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <input value={t.main} onChange={(e) => setDraftTaxonomy((arr) => arr.map((x, xi) => xi === ti ? { ...x, main: e.target.value } : x))} className="min-w-[200px] flex-1 rounded-lg border px-3 py-2 text-sm font-semibold" aria-label={`Nama kategori utama ${ti + 1}`} />
+                <Button type="button" variant="ghost" size="sm" className="text-red-600" onClick={() => { if (confirm(`Hapus kategori utama "${t.main}"? Foto di dalamnya tetap ada sebagai data lama.`)) setDraftTaxonomy((arr) => arr.filter((_, xi) => xi !== ti)); }}>Hapus Kategori</Button>
+              </div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {t.subs.map((s, si) => (
+                  <span key={s} className="inline-flex items-center gap-1 rounded-full bg-royal/10 py-1 pl-3 pr-1.5 text-xs font-semibold text-royal">
+                    {s}
+                    <button type="button" aria-label={`Hapus sub-kategori ${s}`} className="grid h-5 w-5 place-items-center rounded-full bg-white text-red-600 shadow-sm" onClick={() => setDraftTaxonomy((arr) => arr.map((x, xi) => xi === ti ? { ...x, subs: x.subs.filter((_, sxi) => sxi !== si) } : x))}>×</button>
+                  </span>
+                ))}
+                {t.subs.length === 0 && <span className="text-xs text-muted-foreground">Belum ada sub-kategori.</span>}
+              </div>
+              <div className="mt-2 flex gap-2">
+                <input value={newSubNames[t.main] ?? ""} onChange={(e) => setNewSubNames((n) => ({ ...n, [t.main]: e.target.value }))} placeholder="Nama sub-kategori baru" className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm" aria-label={`Sub-kategori baru untuk ${t.main}`} />
+                <Button type="button" size="sm" variant="outline" onClick={() => { const v = (newSubNames[t.main] ?? "").trim(); if (!v) return; setDraftTaxonomy((arr) => arr.map((x, xi) => xi === ti && !x.subs.includes(v) ? { ...x, subs: [...x.subs, v] } : x)); setNewSubNames((n) => ({ ...n, [t.main]: "" })); }}>Tambah Sub</Button>
+              </div>
+            </div>
+          ))}
+          <div className="flex flex-wrap gap-2">
+            <input value={newMainName} onChange={(e) => setNewMainName(e.target.value)} placeholder="Nama kategori utama baru" className="min-w-[220px] flex-1 rounded-lg border px-3 py-2 text-sm" aria-label="Nama kategori utama baru" />
+            <Button type="button" variant="outline" onClick={() => { const v = newMainName.trim(); if (!v) return; setDraftTaxonomy((arr) => arr.some((x) => x.main === v) ? arr : [...arr, { main: v, subs: [] }]); setNewMainName(""); }}>Tambah Kategori Utama</Button>
+          </div>
+          <div className="flex items-center gap-3">
+            <Button disabled={savingTax} onClick={saveTaxonomy}>{savingTax ? "Menyimpan…" : "Simpan Kategori ke Database"}</Button>
+            <Button type="button" variant="ghost" disabled={savingTax} onClick={() => setDraftTaxonomy(taxonomy)}>Urungkan Perubahan</Button>
+          </div>
+        </div>
+      </details>
+
       {pending.length > 0 && (
         <div className="rounded-2xl border bg-white p-4">
           <h3 className="mb-3 font-bold text-navy-deep">Pratinjau sebelum upload ({pending.length})</h3>
@@ -220,8 +309,8 @@ export function PhotoManager() {
                 <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted"><Image src={p.url} alt={p.name} fill sizes="200px" className="object-cover" unoptimized /></div>
                 <input value={p.caption} onChange={(e) => setPending((arr) => arr.map((x, idx) => idx === i ? { ...x, caption: e.target.value } : x))} placeholder="Caption" aria-label="Caption" className="mt-2 w-full rounded border px-2 py-1 text-sm" />
                 <div className="mt-2 grid gap-1.5">
-                  <select value={p.parentCategory} onChange={(e) => setPending((arr) => arr.map((x, idx) => idx === i ? { ...x, parentCategory: e.target.value, category: getGallerySubCategories(e.target.value)[0] ?? "" } : x))} className="w-full rounded border px-2 py-1 text-xs" aria-label="Kategori Utama">{GALLERY_MAIN_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</select>
-                  <select value={p.category} onChange={(e) => setPending((arr) => arr.map((x, idx) => idx === i ? { ...x, category: e.target.value } : x))} className="w-full rounded border px-2 py-1 text-xs" aria-label="Sub-kategori">{getGallerySubCategories(p.parentCategory).map((c) => <option key={c} value={c}>{c}</option>)}</select>
+                  <select value={p.parentCategory} onChange={(e) => setPending((arr) => arr.map((x, idx) => idx === i ? { ...x, parentCategory: e.target.value, category: getGallerySubCategories(e.target.value, taxonomy)[0] ?? "" } : x))} className="w-full rounded border px-2 py-1 text-xs" aria-label="Kategori Utama">{taxonomy.map((t) => <option key={t.main} value={t.main}>{t.main}</option>)}</select>
+                  <select value={p.category} onChange={(e) => setPending((arr) => arr.map((x, idx) => idx === i ? { ...x, category: e.target.value } : x))} className="w-full rounded border px-2 py-1 text-xs" aria-label="Sub-kategori">{getGallerySubCategories(p.parentCategory, taxonomy).map((c) => <option key={c} value={c}>{c}</option>)}</select>
                 </div>
                 <button type="button" onClick={() => setPending((arr) => arr.filter((_, idx) => idx !== i))} className="mt-2 text-xs text-red-600 hover:underline">Batalkan</button>
               </div>
@@ -232,6 +321,13 @@ export function PhotoManager() {
         </div>
       )}
 
+      {photos.some((p) => p.status === "draft") && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <p><strong>{photos.filter((p) => p.status === "draft").length} foto masih Draft</strong> — foto draft tidak tampil di web. Terbitkan bila dokumentasi siap dilihat pengunjung.</p>
+          <Button size="sm" disabled={busy} onClick={publishAllDrafts}>{busy ? "Menerbitkan…" : "Terbitkan Semua Draft"}</Button>
+        </div>
+      )}
+
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {loading ? <div className="rounded-xl border bg-white p-6 text-center text-sm text-muted-foreground">Memuat…</div> : photos.length === 0 ? <div className="rounded-xl border bg-white p-6 text-center text-sm text-muted-foreground">Belum ada foto.</div> : photos.map((p) => (
           <div key={p.id} className="rounded-xl border bg-white p-3">
@@ -239,12 +335,12 @@ export function PhotoManager() {
             <input value={p.caption} onChange={(e) => setPhotos((arr) => arr.map((x) => x.id === p.id ? { ...x, caption: e.target.value } : x))} onBlur={(e) => update(p.id, { caption: e.target.value })} aria-label="Caption" className="mt-2 w-full rounded border px-2 py-1 text-sm" />
             <div className="mt-2 grid gap-1.5">
               {(() => {
-                const norm = normalizeGalleryCategory(p);
-                const subs = Array.from(new Set([...getGallerySubCategories(norm.main), ...(norm.sub ? [norm.sub] : []), ...(p.category && p.category !== norm.sub ? [p.category] : [])]));
+                const norm = normalizeGalleryCategory(p, taxonomy);
+                const subs = Array.from(new Set([...getGallerySubCategories(norm.main, taxonomy), ...(norm.sub ? [norm.sub] : []), ...(p.category && p.category !== norm.sub ? [p.category] : [])]));
                 return (<>
-                  <select value={norm.main} onChange={(e) => update(p.id, { parentCategory: e.target.value, category: getGallerySubCategories(e.target.value)[0] ?? norm.sub })} className="rounded border px-2 py-1 text-xs" aria-label="Kategori Utama">
-                    {GALLERY_MAIN_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                    {!GALLERY_MAIN_CATEGORIES.includes(norm.main) && <option value={norm.main}>{norm.main}</option>}
+                  <select value={norm.main} onChange={(e) => update(p.id, { parentCategory: e.target.value, category: getGallerySubCategories(e.target.value, taxonomy)[0] ?? norm.sub })} className="rounded border px-2 py-1 text-xs" aria-label="Kategori Utama">
+                    {taxonomy.map((t) => <option key={t.main} value={t.main}>{t.main}</option>)}
+                    {!taxonomy.some((t) => t.main === norm.main) && <option value={norm.main}>{norm.main}</option>}
                   </select>
                   <select value={norm.sub || p.category} onChange={(e) => update(p.id, { category: e.target.value, parentCategory: norm.main })} className="rounded border px-2 py-1 text-xs" aria-label="Sub-kategori">
                     {subs.map((c) => <option key={c} value={c}>{c}</option>)}

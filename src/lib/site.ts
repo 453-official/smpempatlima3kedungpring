@@ -148,8 +148,10 @@ const LEGACY_MAIN_ALIASES: Record<string, string> = {
   "Kegiatan Belajar Mengajar": "Kegiatan Belajar Mengajar (KBM) & Akademik",
 };
 
-export function getGallerySubCategories(main: string): string[] {
-  return GALLERY_TAXONOMY.find((t) => t.main === main)?.subs ?? [];
+export type GalleryTaxonomyEntry = { main: string; subs: string[] };
+
+export function getGallerySubCategories(main: string, taxonomy: GalleryTaxonomyEntry[] = GALLERY_TAXONOMY): string[] {
+  return taxonomy.find((t) => t.main === main)?.subs ?? [];
 }
 
 export function canonicalGalleryMain(raw: string): string {
@@ -162,9 +164,9 @@ export function canonicalGallerySub(raw: string): string {
   return LEGACY_SUB_ALIASES[v] ?? v;
 }
 
-export function findGalleryParent(subRaw: string): string | null {
+export function findGalleryParent(subRaw: string, taxonomy: GalleryTaxonomyEntry[] = GALLERY_TAXONOMY): string | null {
   const sub = canonicalGallerySub(subRaw);
-  return GALLERY_TAXONOMY.find((t) => t.subs.includes(sub))?.main ?? null;
+  return taxonomy.find((t) => t.subs.includes(sub))?.main ?? null;
 }
 
 export interface NormalizedGalleryCategory {
@@ -173,30 +175,37 @@ export interface NormalizedGalleryCategory {
 }
 
 /** Normalisasi kategori lama/baru menjadi pasangan (utama, sub). Data lama tetap tampil. */
-export function normalizeGalleryCategory(input: {
-  category?: string | null;
-  parentCategory?: string | null;
-}): NormalizedGalleryCategory {
+export function normalizeGalleryCategory(
+  input: {
+    category?: string | null;
+    parentCategory?: string | null;
+  },
+  taxonomy: GalleryTaxonomyEntry[] = GALLERY_TAXONOMY
+): NormalizedGalleryCategory {
   const rawSub = canonicalGallerySub(input?.category ?? "");
   const rawMain = canonicalGalleryMain(input?.parentCategory ?? "");
-  if (rawMain) {
+  const mainNames = taxonomy.map((t) => t.main);
+  if (rawMain && (mainNames.includes(rawMain) || !taxonomy.length)) {
     return { main: rawMain, sub: rawSub };
   }
   if (!rawSub) return { main: GALLERY_OTHER_MAIN, sub: "" };
   const asMain = canonicalGalleryMain(rawSub);
-  if (GALLERY_MAIN_CATEGORIES.includes(asMain)) {
+  if (mainNames.includes(asMain)) {
     return { main: asMain, sub: "" };
   }
-  const parent = findGalleryParent(rawSub);
+  const parent = findGalleryParent(rawSub, taxonomy);
   if (parent) return { main: parent, sub: rawSub };
-  return { main: GALLERY_OTHER_MAIN, sub: rawSub };
+  return { main: rawMain || GALLERY_OTHER_MAIN, sub: rawSub };
 }
 
-export function galleryCategoryLabel(input: {
-  category?: string | null;
-  parentCategory?: string | null;
-}): string {
-  const { main, sub } = normalizeGalleryCategory(input);
+export function galleryCategoryLabel(
+  input: {
+    category?: string | null;
+    parentCategory?: string | null;
+  },
+  taxonomy: GalleryTaxonomyEntry[] = GALLERY_TAXONOMY
+): string {
+  const { main, sub } = normalizeGalleryCategory(input, taxonomy);
   if (main === GALLERY_OTHER_MAIN) return sub || main;
   return sub ? `${main} · ${sub}` : main;
 }

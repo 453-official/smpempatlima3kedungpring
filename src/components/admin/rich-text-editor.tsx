@@ -6,11 +6,16 @@ import {
   Image as ImageIcon, Video, Eye, Code, Quote, Undo2, Redo2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { uploadMediaFile } from "@/lib/supabase/upload-media";
 
 export function RichTextEditor({ value, onChange, label = "Konten artikel" }: { value: string; onChange: (html: string) => void; label?: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState(false);
   const [caption, setCaption] = useState("");
+  const [uploading, setUploading] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const exec = (cmd: string, arg?: string) => {
     ref.current?.focus();
@@ -29,12 +34,32 @@ export function RichTextEditor({ value, onChange, label = "Konten artikel" }: { 
     const url = window.prompt("URL tautan:", "https://");
     if (url) exec("createLink", url);
   };
-  const addImage = () => {
-    const url = window.prompt("URL gambar (atau gunakan uploader):", "");
-    if (url) insertBlock(`<figure><img src="${url}" alt="" />${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`);
+  const onImageFile = async (file: File | undefined) => {
+    if (!file) return;
+    setNotice(null);
+    setUploading("Mengunggah gambar dari perangkat…");
+    try {
+      const { url, simulated } = await uploadMediaFile(file, "news-images");
+      insertBlock(`<figure><img src="${url}" alt="" />${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`);
+      if (simulated) setNotice("Mode simulasi: gambar hanya pratinjau lokal dan tidak tersimpan permanen.");
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Gagal mengunggah gambar.");
+    } finally { setUploading(null); }
   };
-  const addVideo = () => {
-    const url = window.prompt("URL video embed (YouTube/TikTok/file):", "");
+  const onVideoFile = async (file: File | undefined) => {
+    if (!file) return;
+    setNotice(null);
+    setUploading("Mengunggah video dari perangkat…");
+    try {
+      const { url, simulated } = await uploadMediaFile(file, "news-videos");
+      insertBlock(`<figure class="video"><video controls preload="metadata" src="${url}"></video><p><a href="${url}">Tonton video</a></p>${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`);
+      if (simulated) setNotice("Mode simulasi: video hanya pratinjau lokal dan tidak tersimpan permanen.");
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Gagal mengunggah video.");
+    } finally { setUploading(null); }
+  };
+  const addVideoFromUrl = () => {
+    const url = window.prompt("URL video (YouTube/TikTok/file):", "");
     if (url) insertBlock(`<figure class="video"><a href="${url}">Video: ${url}</a>${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`);
   };
 
@@ -51,22 +76,30 @@ export function RichTextEditor({ value, onChange, label = "Konten artikel" }: { 
     { icon: ListOrdered, label: "Daftar bernomor", run: () => exec("insertOrderedList") },
     { icon: Quote, label: "Kutipan", run: () => exec("formatBlock", "BLOCKQUOTE") },
     { icon: LinkIcon, label: "Tautan", run: addLink },
-    { icon: ImageIcon, label: "Gambar", run: addImage },
-    { icon: Video, label: "Video embed", run: addVideo },
+    { icon: ImageIcon, label: "Gambar (dari perangkat)", run: () => imageInputRef.current?.click() },
+    { icon: Video, label: "Video (dari perangkat)", run: () => videoInputRef.current?.click() },
   ];
 
   return (
     <div className="rounded-xl border bg-white">
+      <input ref={imageInputRef} type="file" accept="image/*" className="hidden" aria-label="Unggah gambar dari perangkat" onChange={(e) => { void onImageFile(e.target.files?.[0]); e.target.value = ""; }} />
+      <input ref={videoInputRef} type="file" accept="video/*" className="hidden" aria-label="Unggah video dari perangkat" onChange={(e) => { void onVideoFile(e.target.files?.[0]); e.target.value = ""; }} />
       <div className="flex flex-wrap items-center gap-1 border-b p-2" role="toolbar" aria-label="Alat editor">
         {tools.map((t) => <Button key={t.label} type="button" variant="ghost" size="icon" aria-label={t.label} title={t.label} onClick={t.run} className="h-8 w-8"><t.icon className="h-4 w-4" /></Button>)}
         <span className="mx-1 h-5 w-px bg-border" aria-hidden />
         <Button type="button" variant="ghost" size="sm" aria-pressed={preview} onClick={() => setPreview((p) => !p)}><Eye className="h-4 w-4" /> {preview ? "Edit" : "Preview"}</Button>
         <Button type="button" variant="ghost" size="sm" onClick={() => insertBlock("<p></p>")}><Code className="h-4 w-4" /> HTML</Button>
       </div>
-      <div className="flex items-center gap-2 border-b px-3 py-2 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2 text-xs text-muted-foreground">
         <span className="font-medium">Caption media:</span>
-        <input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Teks caption untuk gambar/video" className="flex-1 rounded border px-2 py-1" aria-label="Caption media" />
+        <input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Teks caption untuk gambar/video" className="min-w-[160px] flex-1 rounded border px-2 py-1" aria-label="Caption media" />
+        <button type="button" className="font-semibold text-royal hover:underline" onClick={addVideoFromUrl}>atau sisipkan video dari URL</button>
       </div>
+      {(uploading || notice) && (
+        <p role="status" className={`border-b px-3 py-2 text-xs ${notice ? "bg-amber-50 text-amber-900" : "text-muted-foreground"}`}>
+          {uploading ?? notice}
+        </p>
+      )}
       {preview ? (
         <div className="prose prose-slate min-h-[200px] max-w-none p-4" aria-label="Preview artikel" dangerouslySetInnerHTML={{ __html: value }} />
       ) : (

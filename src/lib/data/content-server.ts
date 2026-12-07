@@ -3,6 +3,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from "@/lib/sup
 import { MOCK_ACHIEVEMENTS, MOCK_ANNOUNCEMENTS, MOCK_ALBUMS, MOCK_EVENTS, MOCK_PHOTOS, MOCK_VIDEOS } from "@/lib/data/content";
 import { GTY_ROSTER } from "@/lib/data/gty";
 import type { Achievement, Announcement, CalendarEvent, ContentStatus, GalleryAlbum, GalleryPhoto, GalleryVideo, SchoolStat, Teacher } from "@/types";
+import { GALLERY_TAXONOMY, type GalleryTaxonomyEntry } from "@/lib/site";
 
 type Row = Record<string, unknown>;
 
@@ -11,6 +12,23 @@ const bool = (v: unknown): boolean => v === true || v === "true";
 const dateOnly = (v: unknown): string => (typeof v === "string" && v ? v.slice(0, 10) : "");
 const statusOf = (v: unknown): ContentStatus =>
   v === "draft" || v === "scheduled" || v === "archived" || v === "published" ? v : "draft";
+
+/** Taksonomi galeri dari database (dapat diedit admin); fallback ke konstanta bawaan. */
+export async function getGalleryTaxonomy(): Promise<GalleryTaxonomyEntry[]> {
+  const sb = anonClient();
+  if (!sb) return GALLERY_TAXONOMY;
+  const { data, error } = await sb.from("gallery_category_settings").select("data").eq("scope", "global").limit(1);
+  if (error || !(data ?? []).length) return GALLERY_TAXONOMY;
+  const raw = ((data[0] as Row)?.data as Record<string, unknown> | undefined)?.taxonomy;
+  if (!Array.isArray(raw)) return GALLERY_TAXONOMY;
+  const parsed: GalleryTaxonomyEntry[] = [];
+  for (const item of raw as Record<string, unknown>[]) {
+    const main = String(item?.main ?? "").trim();
+    const subs = Array.isArray(item?.subs) ? (item.subs as unknown[]).map((x) => String(x).trim()).filter(Boolean) : [];
+    if (main) parsed.push({ main, subs: Array.from(new Set(subs)) });
+  }
+  return parsed.length ? parsed : GALLERY_TAXONOMY;
+}
 
 function anonClient(): SupabaseClient | null {
   if (!isSupabaseConfigured()) return null;

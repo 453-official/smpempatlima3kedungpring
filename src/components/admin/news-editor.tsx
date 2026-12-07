@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { ImagePlus, Loader2, Trash2, Upload } from "lucide-react";
+import { uploadMediaFile } from "@/lib/supabase/upload-media";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -27,6 +29,22 @@ export function NewsEditor({ article }: { article?: NewsArticle }) {
   const [saved, setSaved] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [mediaBusy, setMediaBusy] = useState<string | null>(null);
+  const thumbRef = useRef<HTMLInputElement>(null);
+  const supportRef = useRef<HTMLInputElement>(null);
+
+  const uploadOne = async (file: File | undefined, kind: "thumb" | "support") => {
+    if (!file) return;
+    setError(null);
+    setMediaBusy(kind === "thumb" ? "Mengunggah thumbnail…" : "Mengunggah foto pendukung…");
+    try {
+      const { url } = await uploadMediaFile(file, "news-images");
+      if (kind === "thumb") set("thumbnail", url);
+      else set("images", [...f.images, { src: url, caption: "" }]);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal mengunggah media.");
+    } finally { setMediaBusy(null); }
+  };
 
   const save = async (status?: ContentStatus) => {
     const next: NewsArticle = {
@@ -81,11 +99,48 @@ export function NewsEditor({ article }: { article?: NewsArticle }) {
           <label className="grid gap-1.5 text-sm"><span className="font-medium">Slug</span><input value={f.slug} onChange={(e) => set("slug", e.target.value)} className="rounded-lg border px-3 py-2" placeholder="otomatis dari judul" /></label>
           <label className="grid gap-1.5 text-sm"><span className="font-medium">Penulis</span><input value={f.author} onChange={(e) => set("author", e.target.value)} className="rounded-lg border px-3 py-2" /></label>
           <label className="grid gap-1.5 text-sm"><span className="font-medium">Tanggal publikasi</span><input type="date" value={f.publishedAt ? f.publishedAt.slice(0, 10) : ""} onChange={(e) => set("publishedAt", e.target.value)} className="rounded-lg border px-3 py-2" /></label>
-          <label className="grid gap-1.5 text-sm"><span className="font-medium">Thumbnail (URL)</span><input value={f.thumbnail} onChange={(e) => set("thumbnail", e.target.value)} className="rounded-lg border px-3 py-2" placeholder="/images/…" /></label>
+          <div className="grid gap-1.5 text-sm">
+            <span className="font-medium">Thumbnail (dari perangkat)</span>
+            {f.thumbnail && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={f.thumbnail} alt="Pratinjau thumbnail" className="h-28 w-full rounded-xl border object-cover" />
+            )}
+            <input ref={thumbRef} type="file" accept="image/*" className="hidden" aria-label="Unggah thumbnail dari perangkat" onChange={(e) => { void uploadOne(e.target.files?.[0], "thumb"); e.target.value = ""; }} />
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" size="sm" disabled={mediaBusy !== null} onClick={() => thumbRef.current?.click()}>
+                {mediaBusy === "Mengunggah thumbnail…" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Upload className="h-4 w-4" aria-hidden />} Unggah dari Perangkat
+              </Button>
+              {f.thumbnail && <Button type="button" variant="ghost" size="sm" onClick={() => set("thumbnail", "")}><Trash2 className="h-4 w-4" aria-hidden /> Hapus</Button>}
+            </div>
+            <input value={f.thumbnail} onChange={(e) => set("thumbnail", e.target.value)} className="rounded-lg border px-3 py-2 text-xs" placeholder="atau tempel URL gambar…" aria-label="URL thumbnail" />
+          </div>
           <label className="grid gap-1.5 text-sm"><span className="font-medium">Tag (pisahkan koma)</span><input value={f.tags.join(", ")} onChange={(e) => set("tags", e.target.value.split(",").map((t) => t.trim()).filter(Boolean))} className="rounded-lg border px-3 py-2" /></label>
         </div>
         <label className="grid gap-1.5 text-sm"><span className="font-medium">Ringkasan</span><textarea value={f.summary} onChange={(e) => set("summary", e.target.value)} rows={2} className="rounded-lg border px-3 py-2" /></label>
         <div><p className="mb-1.5 text-sm font-medium">Isi artikel</p><RichTextEditor value={f.content} onChange={(html) => set("content", html)} /></div>
+
+        {/* Foto pendukung dari perangkat */}
+        <div className="grid gap-2">
+          <p className="text-sm font-medium">Foto Pendukung (dari perangkat)</p>
+          <input ref={supportRef} type="file" accept="image/*" multiple className="hidden" aria-label="Unggah foto pendukung" onChange={async (e) => { const files = e.target.files ? Array.from(e.target.files) : []; e.target.value = ""; for (const file of files) await uploadOne(file, "support"); }} />
+          <Button type="button" variant="outline" size="sm" disabled={mediaBusy !== null} onClick={() => supportRef.current?.click()} className="w-fit">
+            {mediaBusy === "Mengunggah foto pendukung…" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ImagePlus className="h-4 w-4" aria-hidden />} Tambah Foto Pendukung
+          </Button>
+          {f.images.length > 0 && (
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {f.images.map((img, i) => (
+                <li key={i} className="rounded-xl border p-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={img.src} alt={img.caption || "Foto pendukung"} className="h-36 w-full rounded-lg object-cover" />
+                  <div className="mt-2 flex items-center gap-2">
+                    <input value={img.caption ?? ""} onChange={(e) => set("images", f.images.map((x, xi) => xi === i ? { ...x, caption: e.target.value } : x))} placeholder="Caption foto" className="min-w-0 flex-1 rounded border px-2 py-1 text-xs" aria-label={`Caption foto pendukung ${i + 1}`} />
+                    <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-red-600" aria-label="Hapus foto pendukung" onClick={() => set("images", f.images.filter((_, xi) => xi !== i))}><Trash2 className="h-4 w-4" /></Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
 
         {/* status */}
         <div className="flex flex-wrap items-center gap-3 border-t pt-4">

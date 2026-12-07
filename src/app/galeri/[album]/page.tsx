@@ -5,7 +5,7 @@ import { CalendarDays, MapPin, PlayCircle, Tag, User } from "lucide-react";
 import { Container, PageHero } from "@/components/school/common";
 import { Gallery } from "@/components/school/gallery";
 import { ShareButtons } from "@/components/school/share-buttons";
-import { getGalleryAlbumBySlug } from "@/lib/data/content-server";
+import { getGalleryAlbumBySlug, getGalleryTaxonomy } from "@/lib/data/content-server";
 import { galleryCategoryLabel } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 
@@ -25,13 +25,13 @@ function youtubeEmbed(url?: string): string | null {
 
 export default async function Page({ params }: { params: Promise<{ album: string }> }) {
   const { album } = await params;
-  const { album: a, photos } = await getGalleryAlbumBySlug(album);
+  const [{ album: a, photos }, taxonomy] = await Promise.all([getGalleryAlbumBySlug(album), getGalleryTaxonomy()]);
   if (!a) notFound();
   const embed = youtubeEmbed(a.videoUrl);
   const tags = (a.tags ?? "").split(",").map((t) => t.trim()).filter(Boolean);
   return (
     <>
-      <PageHero kicker={galleryCategoryLabel(a)} title={a.title} description={a.description} crumbs={[{ label: "Galeri", href: "/galeri" }, { label: a.title }]} image={a.cover} />
+      <PageHero kicker={galleryCategoryLabel(a, taxonomy)} title={a.title} description={a.description} crumbs={[{ label: "Galeri", href: "/galeri" }, { label: a.title }]} image={a.cover} />
       <Container className="py-12">
         <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
           {a.date && <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-4 w-4 text-royal" aria-hidden /> {new Date(a.date).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</span>}
@@ -53,7 +53,7 @@ export default async function Page({ params }: { params: Promise<{ album: string
         {a.videoUrl && !embed && (
           <div className="mb-8"><Button asChild variant="outline"><Link href={a.videoUrl} target="_blank" rel="noopener noreferrer"><PlayCircle className="h-4 w-4" aria-hidden /> Tonton video kegiatan</Link></Button></div>
         )}
-        <Gallery photos={photos} />
+        <Gallery photos={photos} taxonomy={taxonomy} />
         <div className="mt-10 border-t pt-6"><ShareButtons title={a.title} path={`/galeri/${a.slug}`} /></div>
       </Container>
     </>

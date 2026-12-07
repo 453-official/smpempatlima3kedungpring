@@ -5,14 +5,14 @@ import { Container, PageHero, SectionHeading, SimulatedBadge } from "@/component
 import { Gallery } from "@/components/school/gallery";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { getPublishedGallery } from "@/lib/data/content-server";
+import { getGalleryTaxonomy, getPublishedGallery } from "@/lib/data/content-server";
 import { galleryCategoryLabel } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Galeri Kegiatan", description: "Galeri foto SMP Empat Lima 3 Kedungpring: kegiatan belajar, keagamaan, pramuka, ekstrakurikuler, dan prestasi." };
 
 export default async function Page() {
-  const { albums, photos, videos, source } = await getPublishedGallery();
+  const [{ albums, photos, videos, source }, taxonomy] = await Promise.all([getPublishedGallery(), getGalleryTaxonomy()]);
   return (
     <>
       <PageHero kicker="Galeri Kegiatan" title="Galeri Kegiatan" description="Dokumentasi kegiatan sekolah yang dikelola melalui dashboard." crumbs={[{ label: "Galeri" }]} image="/images/gallery.svg" />
@@ -22,7 +22,7 @@ export default async function Page() {
         ) : photos.length === 0 ? (
           <div className="mb-5 rounded-xl border bg-card p-4 text-sm text-muted-foreground">Belum ada foto yang dipublikasikan. Galeri resmi akan tampil setelah diunggah administrator.</div>
         ) : null}
-        <Gallery photos={photos} />
+        <Gallery photos={photos} taxonomy={taxonomy} />
 
         {albums.length > 0 && (
           <section className="mt-14" aria-label="Album Kegiatan">
@@ -32,7 +32,7 @@ export default async function Page() {
                 <Card key={a.id} className="group overflow-hidden border bg-card p-0 transition-all hover:-translate-y-1 hover:shadow-lg">
                   <Link href={`/galeri/${a.slug}`} className="block">
                     <div className="relative aspect-[4/3] bg-muted"><Image src={a.cover || "/images/gallery.svg"} alt="" fill sizes="(max-width: 640px) 100vw, 25vw" className="object-cover transition-transform duration-500 group-hover:scale-105" /></div>
-                    <div className="p-4"><p className="font-bold text-navy-deep group-hover:text-royal">{a.title}</p><p className="mt-1 text-xs text-muted-foreground">{galleryCategoryLabel(a)} · {a.academicYear}</p></div>
+                    <div className="p-4"><p className="font-bold text-navy-deep group-hover:text-royal">{a.title}</p><p className="mt-1 text-xs text-muted-foreground">{galleryCategoryLabel(a, taxonomy)} · {a.academicYear}</p></div>
                   </Link>
                 </Card>
               ))}
