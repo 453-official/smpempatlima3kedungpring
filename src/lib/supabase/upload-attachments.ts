@@ -7,14 +7,20 @@ export interface UploadedDoc {
 }
 
 export const MAX_ATTACHMENTS = 5;
-export const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+/** Batas server 10 MB. Gambar besar sudah dikompresi otomatis di browser (lihat compressAttachmentImage), jadi foto dari HP tetap lolos; PDF >10 MB yang ditolak harus diperkecil pengirim. */
+export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
 
 export function validateAttachmentFiles(files: File[]): string | null {
+  if (files.length === 0) return "Minimal 1 berkas wajib diunggah.";
   if (files.length > MAX_ATTACHMENTS) return `Maksimal ${MAX_ATTACHMENTS} berkas.`;
   for (const f of files) {
-    if (f.size > MAX_ATTACHMENT_BYTES) return `Berkas "${f.name}" melebihi 5 MB.`;
     if (!ALLOWED_TYPES.includes(f.type)) return `Berkas "${f.name}" harus berupa PDF atau gambar (JPG/PNG/WebP).`;
+    if (f.size > MAX_ATTACHMENT_BYTES) {
+      return f.type === "application/pdf"
+        ? `Berkas "${f.name}" adalah PDF lebih dari 10 MB. Perkecil ukuran PDF (mis. simpan dengan kualitas lebih rendah) lalu unggah kembali.`
+        : `Berkas "${f.name}" lebih dari 10 MB setelah kompresi otomatis. Coba foto sekali lagi dengan pencahayaan yang lebih baik agar kompresinya lebih ringan.`;
+    }
   }
   return null;
 }

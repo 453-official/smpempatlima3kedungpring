@@ -14,7 +14,7 @@ const REQUIREMENTS = ["Kartu Keluarga", "Akta Kelahiran", "Rapor semester sebelu
 const FLOW = [
   { title: "Informasi & Persyaratan", description: "Pelajari syarat, jadwal, dan kuota PPDB." },
   { title: "Siapkan Berkas", description: "Lengkapi dokumen persyaratan." },
-  { title: "Daftar", description: "Isi formulir / daftar online setelah fitur diaktifkan." },
+  { title: "Daftar", description: "Isi formulir pendaftaran online dan unggah berkas." },
   { title: "Verifikasi Berkas", description: "Sekolah memverifikasi kelengkapan." },
   { title: "Pengumuman", description: "Hasil seleksi diumumkan." },
   { title: "Daftar Ulang", description: "Siswa diterima melakukan daftar ulang." },

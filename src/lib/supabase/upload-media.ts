@@ -1,23 +1,78 @@
 import { createClient } from "./client";
 
-/** Kompresi gambar sisi klien: perkecil dimensi maks 1920px, JPEG kualitas 0.82. */
-export async function compressImage(file: File): Promise<File> {
+export interface CompressImageOptions {
+  maxDimension?: number;
+  quality?: number;
+  /** Ukuran target (byte). Bila hasil masih di atas target, dimensi/kualitas diturunkan bertahap. */
+  targetBytes?: number;
+}
+
+/**
+ * Kompresi gambar sisi klien. Pertama dicoba pada dimensi/kualitas yang diminta
+ * (bawaan: maks 1920px, JPEG 0.82). Bila `targetBytes` ditentukan dan hasil masih
+ * lebih besar, dimensi dan kualitas diturunkan bertahap (1600→1280→1024px,
+ * kualitas 0.7→0.55→0.45) sampai ukuran target tercapai — sehingga foto besar
+ * dari HP tetap bisa diunggah, bukan ditolak mentah-mentah.
+ */
+export async function compressImage(file: File, options: CompressImageOptions = {}): Promise<File> {
   if (!file.type.startsWith("image/") || file.type === "image/gif") return file;
+  const maxDimension = options.maxDimension ?? 1920;
+  const quality = options.quality ?? 0.82;
+  const targetBytes = options.targetBytes ?? Number.POSITIVE_INFINITY;
   try {
     const bmp = await createImageBitmap(file);
-    const scale = Math.min(1, 1920 / Math.max(bmp.width, bmp.height));
-    if (scale === 1 && file.size <= 800 * 1024) { bmp.close(); return file; }
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(bmp.width * scale));
-    canvas.height = Math.max(1, Math.round(bmp.height * scale));
-    const ctx = canvas.getContext("2d");
-    if (!ctx) { bmp.close(); return file; }
-    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const draw = async (dimension: number, q: number): Promise<File | null> => {
+      const scale = Math.min(1, dimension / Math.max(bmp.width, bmp.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bmp.width * scale));
+      canvas.height = Math.max(1, Math.round(bmp.height * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", q));
+      if (!blob) return null;
+      return new File([blob], file.name.replace(/\.[^.]+$/, ".jpg"), { type: "image/jpeg" });
+    };
+
+    // Tanpa target khusus: satu kali percobaan seperti perilaku sebelumnya.
+    if (!Number.isFinite(targetBytes)) {
+      const scale = Math.min(1, maxDimension / Math.max(bmp.width, bmp.height));
+      if (scale === 1 && file.size <= 800 * 1024) { bmp.close(); return file; }
+      const out = await draw(maxDimension, quality);
+      bmp.close();
+      return out && out.size < file.size ? out : file;
+    }
+
+    if (file.size <= targetBytes && Math.max(bmp.width, bmp.height) <= maxDimension) { bmp.close(); return file; }
+    const attempts: { dimension: number; quality: number }[] = [
+      { dimension: maxDimension, quality },
+      { dimension: Math.min(maxDimension, 1600), quality: Math.min(quality, 0.7) },
+      { dimension: Math.min(maxDimension, 1280), quality: 0.55 },
+      { dimension: Math.min(maxDimension, 1024), quality: 0.45 },
+    ];
+    let best: File | null = null;
+    for (const a of attempts) {
+      const out = await draw(a.dimension, a.quality);
+      if (!out) continue;
+      if (!best || out.size < best.size) best = out;
+      if (out.size <= targetBytes) break;
+    }
     bmp.close();
-    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", 0.82));
-    if (!blob || blob.size >= file.size) return file;
-    return new File([blob], file.name.replace(/\.[^.]+$/, ".jpg"), { type: "image/jpeg" });
+    return best && best.size < file.size ? best : file;
   } catch { return file; }
+}
+
+/**
+ * Kompresi khusus lampiran formulir (PPDB/daftar ulang): gambar >4 MB diperkecil
+ * bertahap hingga maks 4,8 MB agar selalu lolos batas unggah server (10 MB).
+ * Berkas bukan gambar (PDF) dikembalikan apa adanya.
+ */
+export async function compressAttachmentImage(file: File): Promise<File> {
+  if (!file.type.startsWith("image/")) return file;
+  if (file.size <= 4 * 1024 * 1024) return file;
+  return compressImage(file, { maxDimension: 1920, quality: 0.82, targetBytes: Math.round(4.8 * 1024 * 1024) });
 }
 
 export interface UploadedMedia {

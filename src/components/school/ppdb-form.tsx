@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { compressAttachmentImage } from "@/lib/supabase/upload-media";
 
 const DOCS = ["Kartu Keluarga", "Akta Kelahiran", "Rapor semester sebelumnya", "Ijazah/SKHUN (jika ada)", "Pas foto", "KTP orang tua/wali"];
 
@@ -20,15 +21,27 @@ export function PpdbForm() {
   const [simulated, setSimulated] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [compressing, setCompressing] = useState(false);
 
-  const pickFiles = (list: FileList | null) => {
+  // Foto besar dikompresi otomatis di perangkat sebelum diunggah — bukan ditolak.
+  // PDF tidak bisa dikompresi browser, batasnya 10 MB.
+  const pickFiles = async (list: FileList | null) => {
     const next = list ? Array.from(list) : [];
     if (next.length > 5) { setFileError("Maksimal 5 berkas."); return; }
-    const bad = next.find((f) => f.size > 5 * 1024 * 1024);
-    if (bad) { setFileError(`Berkas "${bad.name}" melebihi 5 MB.`); return; }
+    const wrongType = next.find((f) => !["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(f.type));
+    if (wrongType) { setFileError(`Berkas "${wrongType.name}" harus berupa PDF atau gambar (JPG/PNG/WebP).`); return; }
+    const bigPdf = next.find((f) => f.type === "application/pdf" && f.size > 10 * 1024 * 1024);
+    if (bigPdf) { setFileError(`Berkas "${bigPdf.name}" adalah PDF lebih dari 10 MB. Perkecil ukuran PDF lalu unggah kembali.`); return; }
     setFileError(null);
-    setFiles(next);
+    setErrors((prev) => { const n = { ...prev }; delete n.files; return n; });
+    setCompressing(true);
+    try {
+      const processed = await Promise.all(next.map((f) => compressAttachmentImage(f)));
+      setFiles(processed);
+    } finally { setCompressing(false); }
   };
+
+  const fmtSize = (bytes: number) => (bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`);
 
   const set = <K extends keyof PpdbSubmission>(k: K, v: PpdbSubmission[K]) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -43,20 +56,27 @@ export function PpdbForm() {
     if (form.parentName.trim().length < 3) e.parentName = "Nama orang tua/wali wajib diisi.";
     if (!/^\+?[0-9]{8,15}$/.test(form.parentPhone.replace(/\s|-/g, ""))) e.parentPhone = "Nomor HP orang tua valid (8–15 digit).";
     if (!form.previousSchool.trim()) e.previousSchool = "Sekolah asal wajib diisi.";
+    if (files.length === 0) e.files = "Minimal 1 berkas wajib diunggah (mis. Kartu Keluarga atau Akta Kelahiran).";
     setErrors(e);
     return Object.keys(e).length === 0;
   };
 
   const onSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault();
-    if (!validate()) return;
+    if (compressing) return;
+    if (!validate()) {
+      if (files.length === 0) document.getElementById("ppdbFiles")?.focus({ preventScroll: false });
+      return;
+    }
     setState("submitting");
     try {
       let res: Response;
       if (files.length) {
         const fd = new FormData();
         for (const [k, v] of Object.entries(form)) fd.set(k, k === "documents" ? JSON.stringify(v) : String(v ?? ""));
-        files.forEach((f) => fd.append("files", f));
+        // Jaring pengaman: kompres sekali lagi bila ada foto besar yang lolos.
+        const toUpload = await Promise.all(files.map((f) => compressAttachmentImage(f)));
+        toUpload.forEach((f) => fd.append("files", f));
         res = await fetch("/api/ppdb", { method: "POST", body: fd });
       } else {
         res = await fetch("/api/ppdb", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
@@ -117,20 +137,22 @@ export function PpdbForm() {
       </fieldset>
 
       <div className="grid gap-1.5">
-        <Label htmlFor="ppdbFiles">Unggah Berkas (opsional)</Label>
+        <Label htmlFor="ppdbFiles">Unggah Berkas *</Label>
         <div className="rounded-xl border-2 border-dashed border-royal/25 bg-cream/60 p-4">
-          <input id="ppdbFiles" type="file" accept=".pdf,image/jpeg,image/png,image/webp" multiple className="w-full text-sm" onChange={(e) => pickFiles(e.target.files)} aria-describedby="ppdbFilesHint" />
+          <input id="ppdbFiles" type="file" accept=".pdf,image/jpeg,image/png,image/webp" multiple className="w-full text-sm" disabled={compressing} onChange={(e) => { void pickFiles(e.target.files); }} aria-describedby="ppdbFilesHint" />
           <p id="ppdbFilesHint" className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
             <Paperclip className="h-3.5 w-3.5" aria-hidden />
-            PDF atau gambar (JPG/PNG/WebP), maks. 5 berkas × 5 MB. Boleh dikosongkan.
+            Minimal 1 berkas wajib diunggah. PDF atau gambar (JPG/PNG/WebP), maks. 5 berkas; foto besar otomatis dikompresi agar tetap bisa diunggah, PDF maks. 10 MB.
           </p>
-          {files.length > 0 && <ul className="mt-2 grid gap-1 text-xs text-navy-deep">{files.map((f) => <li key={f.name + f.size}>• {f.name} ({(f.size / 1024).toFixed(0)} KB)</li>)}</ul>}
+          {compressing && <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-royal" role="status"><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> Mengompresi foto besar…</p>}
+          {files.length > 0 && <ul className="mt-2 grid gap-1 text-xs text-navy-deep">{files.map((f) => <li key={f.name + f.size}>• {f.name} ({fmtSize(f.size)})</li>)}</ul>}
           {fileError && <p className="mt-1 text-xs text-red-600" role="alert">{fileError}</p>}
+          {errors.files && <p className="mt-1 text-xs text-red-600" role="alert">{errors.files}</p>}
         </div>
       </div>
 
-      <Button type="submit" size="lg" disabled={state === "submitting"} className="w-full sm:w-auto">
-        {state === "submitting" ? <><Loader2 className="h-4 w-4 animate-spin" /> Mengirim…</> : <><Send className="h-4 w-4" /> Kirim Pendaftaran</>}
+      <Button type="submit" size="lg" disabled={state === "submitting" || compressing} className="w-full sm:w-auto">
+        {state === "submitting" ? <><Loader2 className="h-4 w-4 animate-spin" /> Mengirim…</> : compressing ? <><Loader2 className="h-4 w-4 animate-spin" /> Mengompresi foto…</> : <><Send className="h-4 w-4" /> Kirim Pendaftaran</>}
       </Button>
       {state === "error" && <p role="alert" className="text-sm text-red-600">Terjadi kesalahan. Coba lagi.</p>}
     </form>
