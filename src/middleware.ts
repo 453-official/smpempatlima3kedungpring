@@ -14,7 +14,7 @@ const ENFORCE = process.env.NEXT_PUBLIC_AUTH_ENFORCE === "true";
 const ALL_ROLES = ["administrator", "admin_pengelola", "kepala_sekolah", "wali_kelas", "guru", "siswa", "alumni", "viewer"];
 const PROTECTED: { prefix: string; login: string; roles: string[] }[] = [
   { prefix: "/admin", login: "/admin/login", roles: ["administrator", "admin_pengelola", "kepala_sekolah"] },
-  { prefix: "/siswa", login: "/login", roles: ["siswa"] },
+  { prefix: "/siswa", login: "/login", roles: ["siswa", "alumni"] },
   { prefix: "/wali-kelas", login: "/wali-kelas/login", roles: ["wali_kelas"] },
   { prefix: "/kepala-sekolah", login: "/kepala-sekolah/login", roles: ["kepala_sekolah"] },
   { prefix: "/guru", login: "/guru/login", roles: ["guru"] },

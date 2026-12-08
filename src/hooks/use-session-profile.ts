@@ -6,6 +6,7 @@ export interface SessionProfile {
   name?: string;
   role?: string;
   activeCategoryLabel?: string;
+  activeCategoryCode?: string;
 }
 
 /** Profil sesi login (nama & peran asli dari server) untuk header portal. */
@@ -17,7 +18,7 @@ export function useSessionProfile(): SessionProfile | null {
       .then((r) => r.json())
       .then((d) => {
         if (cancelled) return;
-        if (d?.user) setProfile({ name: d.user.name, role: d.user.role, activeCategoryLabel: d.activeCategory?.label });
+        if (d?.user) setProfile({ name: d.user.name, role: d.user.role, activeCategoryLabel: d.activeCategory?.label, activeCategoryCode: d.activeCategory?.code });
       })
       .catch(() => {});
     return () => { cancelled = true; };
