@@ -25,14 +25,18 @@ export default async function Page() {
         <Gallery photos={photos} taxonomy={taxonomy} />
 
         {albums.length > 0 && (
-          <section className="mt-14" aria-label="Album Kegiatan">
-            <SectionHeading kicker="Album" title="Album Kegiatan" className="mb-6" />
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <section className="mt-10" aria-label="Album Kegiatan">
+            <SectionHeading kicker="Album" title="Album Kegiatan" className="mb-5" />
+            <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
               {albums.map((a) => (
-                <Card key={a.id} className="group overflow-hidden border bg-card p-0 transition-all hover:-translate-y-1 hover:shadow-lg">
-                  <Link href={`/galeri/${a.slug}`} className="block">
-                    <div className="relative aspect-[4/3] bg-muted"><Image src={a.cover || "/images/gallery.svg"} alt="" fill sizes="(max-width: 640px) 100vw, 25vw" className="object-cover transition-transform duration-500 group-hover:scale-105" /></div>
-                    <div className="p-4"><p className="font-bold text-navy-deep group-hover:text-royal">{a.title}</p><p className="mt-1 text-xs text-muted-foreground">{galleryCategoryLabel(a, taxonomy)} · {a.academicYear}</p></div>
+                <Card key={a.id} className="group h-full overflow-hidden border bg-card p-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:scale-[0.99]">
+                  <Link href={`/galeri/${a.slug}`} className="flex h-full flex-col">
+                    <div className="relative aspect-[16/10] shrink-0 bg-muted"><Image src={a.cover || "/images/gallery.svg"} alt="" fill sizes="(max-width: 640px) 100vw, 25vw" className="object-cover transition-transform duration-500 group-hover:scale-105" /></div>
+                    <div className="flex flex-1 flex-col p-3.5">
+                      <p className="line-clamp-2 text-[15px] font-bold leading-snug text-navy-deep group-hover:text-royal">{a.title}</p>
+                      <p className="mt-1 truncate text-[11px] text-muted-foreground">{galleryCategoryLabel(a, taxonomy)}{a.academicYear ? ` · ${a.academicYear}` : ""}</p>
+                      <span className="mt-auto pt-2.5 text-xs font-semibold text-royal">Lihat album →</span>
+                    </div>
                   </Link>
                 </Card>
               ))}
@@ -41,13 +45,20 @@ export default async function Page() {
         )}
 
         {videos.length > 0 && (
-          <section className="mt-14" aria-label="Galeri Video">
-            <SectionHeading kicker="Video" title="Galeri Video" className="mb-6" />
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <section className="mt-10" aria-label="Galeri Video">
+            <SectionHeading kicker="Video" title="Galeri Video" className="mb-5" />
+            <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
               {videos.map((v) => (
-                <Card key={v.id} className="overflow-hidden border bg-card p-0">
-                  <div className="relative aspect-video bg-muted"><Image src={v.thumbnail || "/images/gallery.svg"} alt="" fill sizes="(max-width: 640px) 100vw, 33vw" className="object-cover" /></div>
-                  <div className="p-4"><p className="font-bold text-navy-deep">{v.title}</p><p className="mt-1 text-sm text-muted-foreground">{v.description}</p><p className="mt-2 text-xs text-muted-foreground">{v.category} · {v.academicYear}</p></div>
+                <Card key={v.id} className="h-full overflow-hidden border bg-card p-0 shadow-sm">
+                  <div className="relative aspect-video bg-muted">
+                    <Image src={v.thumbnail || "/images/gallery.svg"} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover" />
+                    <span className="absolute left-2.5 top-2.5 rounded-full bg-navy-deep/85 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur">Video</span>
+                  </div>
+                  <div className="p-3.5">
+                    <p className="line-clamp-2 text-[15px] font-bold leading-snug text-navy-deep">{v.title}</p>
+                    {v.description && <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">{v.description}</p>}
+                    <p className="mt-2 truncate text-[11px] text-muted-foreground">{v.category}{v.academicYear ? ` · ${v.academicYear}` : ""}</p>
+                  </div>
                 </Card>
               ))}
             </div>

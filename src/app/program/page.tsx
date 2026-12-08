@@ -20,12 +20,12 @@ export default function Page() {
       <Container className="py-12">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {SUBPAGES.map((s) => (
-            <Card key={s.href} className="group border bg-card p-0 transition-all hover:-translate-y-1 hover:shadow-lg">
-              <Link href={s.href} className="flex h-full flex-col p-5">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-orange-soft/15 text-orange-700"><s.icon className="h-5 w-5" aria-hidden /></span>
-                <h2 className="mt-4 font-bold text-navy-deep group-hover:text-royal">{s.label}</h2>
-                <p className="mt-1.5 flex-1 text-sm text-muted-foreground">{s.desc}</p>
-                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-royal">Buka <ArrowRight className="h-4 w-4" /></span>
+            <Card key={s.href} className="group border bg-card p-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:scale-[0.99]">
+              <Link href={s.href} className="flex h-full flex-col p-4">
+                <span className="grid h-10 w-10 place-items-center rounded-lg bg-orange-soft/15 text-orange-700 ring-1 ring-orange-soft/25"><s.icon className="h-[18px] w-[18px]" aria-hidden /></span>
+                <h2 className="mt-3 text-[15px] font-bold leading-snug text-navy-deep group-hover:text-royal">{s.label}</h2>
+                <p className="mt-1 flex-1 text-[13px] leading-relaxed text-muted-foreground line-clamp-2">{s.desc}</p>
+                <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-royal">Buka <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></span>
               </Link>
             </Card>
           ))}
