@@ -7,7 +7,7 @@ import {
 import { SITE } from "@/lib/site";
 import { getPublishedNews } from "@/lib/data/news-server";
 import { getCalendarEvents, getPublishedAchievements, getPublishedAnnouncements, getPublishedGallery } from "@/lib/data/content-server";
-import { getHomepageSettings, getPublishedPrograms, getSchoolProfile, getSocialData } from "@/lib/data/site-server";
+import { getActiveStories, getHomepageSettings, getPublishedPrograms, getSchoolProfile, getSocialData } from "@/lib/data/site-server";
 import { Container, SectionHeading, SimulatedBadge } from "@/components/school/common";
 import { AnimatedCounter } from "@/components/school/animated-counter";
 import { BarChart, DonutChart } from "@/components/school/charts";
@@ -16,6 +16,7 @@ import { KOSP, RAPOR_PENDIDIKAN_2025 } from "@/lib/data/kosp";
 import { STUDENT_STATS, totalStudents } from "@/lib/data/students";
 import { GTY_COUNT } from "@/lib/data/gty";
 import { SocialPostCard } from "@/components/school/social";
+import { StoriesSection } from "@/components/school/stories";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -23,13 +24,14 @@ import { Badge } from "@/components/ui/badge";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [{ articles: newsItems }, { items: achievementItems, source: achievementSource }, { items: announcementItems, source: announcementSource }, gallery, programData, socialData, calendarData, homepageData, profileData] = await Promise.all([
+  const [{ articles: newsItems }, { items: achievementItems, source: achievementSource }, { items: announcementItems, source: announcementSource }, gallery, programData, socialData, stories, calendarData, homepageData, profileData] = await Promise.all([
     getPublishedNews(),
     getPublishedAchievements(),
     getPublishedAnnouncements(),
     getPublishedGallery(),
     getPublishedPrograms(),
     getSocialData(),
+    getActiveStories(),
     getCalendarEvents(),
     getHomepageSettings(),
     getSchoolProfile(),
@@ -114,6 +116,9 @@ export default async function HomePage() {
           <ChevronDown className="h-5 w-5 animate-bounce" aria-hidden />
         </a>
       </section>
+
+      {/* ================= CERITA BERANDA (1×24 jam; kosong = tidak tampil) ================= */}
+      <StoriesSection stories={stories} />
 
       {/* ================= SAMBUTAN KEPALA SEKOLAH ================= */}
       {show("showWelcome") && (<>

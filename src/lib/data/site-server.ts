@@ -3,6 +3,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from "@/lib/sup
 import { NAV_ITEMS, SITE } from "@/lib/site";
 import { MOCK_PROGRAMS, MOCK_SOCIAL_ACCOUNTS, MOCK_SOCIAL_POSTS } from "@/lib/data/content";
 import type { NavItem, SchoolProgram, SocialPlatformInfo, SocialPost } from "@/types";
+import { isVideoMediaUrl, STORY_TTL_MS, type StoryItem } from "@/lib/stories";
 
 type Row = Record<string, unknown>;
 const str = (v: unknown): string => (typeof v === "string" ? v : v == null ? "" : String(v));
@@ -309,7 +310,8 @@ export async function getSocialData(): Promise<{ accounts: SocialPlatformInfo[];
     showFeed: bool(r.show_feed),
     connectionStatus: (str(r.connection_status) as SocialPlatformInfo["connectionStatus"]) || "belum_dikonfigurasi",
   }));
-  const posts = ((p.data ?? []) as Row[]).map((r): SocialPost => ({
+  // Cerita (type="story") tidak ikut feed — hanya tampil di beranda selama 1×24 jam.
+  const posts = ((p.data ?? []) as Row[]).filter((r) => str(r.type) !== "story").map((r): SocialPost => ({
     id: str(r.id),
     platform: (str(r.platform) as SocialPost["platform"]) || "lainnya",
     author: str(r.author),
@@ -326,4 +328,35 @@ export async function getSocialData(): Promise<{ accounts: SocialPlatformInfo[];
     return !Number.isNaN(t) && t >= Date.now() - 3 * 24 * 60 * 60 * 1000;
   });
   return { accounts, posts, source: "supabase" };
+}
+
+/** Cerita beranda aktif: type="story" yang terbit dalam 1×24 jam terakhir. */
+export async function getActiveStories(): Promise<StoryItem[]> {
+  const sb = anonClient();
+  if (!sb) return [];
+  const cutoff = new Date(Date.now() - STORY_TTL_MS).toISOString();
+  const { data, error } = await sb
+    .from("social_posts")
+    .select("*")
+    .eq("type", "story")
+    .gte("published_at", cutoff)
+    .order("published_at", { ascending: false })
+    .limit(30);
+  if (error) return [];
+  const now = Date.now();
+  return ((data ?? []) as Row[])
+    .map((r): StoryItem => {
+      const publishedAt = str(r.published_at);
+      const mediaUrl = str(r.thumbnail_url);
+      return {
+        id: str(r.id),
+        caption: str(r.caption),
+        mediaUrl,
+        kind: isVideoMediaUrl(mediaUrl) ? "video" : "image",
+        url: str(r.url),
+        publishedAt,
+        expiresAt: new Date(Date.parse(publishedAt) + STORY_TTL_MS).toISOString(),
+      };
+    })
+    .filter((s) => s.mediaUrl && !Number.isNaN(Date.parse(s.publishedAt)) && Date.parse(s.expiresAt) > now);
 }

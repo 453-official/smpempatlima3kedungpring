@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AdminPageHeader } from "@/components/admin/admin-kit";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,8 @@ import { SocialAccountRow, SOCIAL_STATUS_LABELS } from "@/components/school/soci
 import { MOCK_SOCIAL_ACCOUNTS } from "@/lib/data/content";
 import { listRows, saveRows } from "@/lib/services/settings-store";
 import { RefCrud } from "@/components/admin/ref-crud";
+import { createClient } from "@/lib/supabase/client";
+import { uploadMediaFile } from "@/lib/supabase/upload-media";
 import type { SocialConnectionStatus, SocialPlatformInfo } from "@/types";
 
 const STATUSES = Object.keys(SOCIAL_STATUS_LABELS) as SocialConnectionStatus[];
@@ -21,6 +23,24 @@ export default function Page() {
   const [error, setError] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
+  // Cerita beranda (1×24 jam)
+  const [storyCaption, setStoryCaption] = useState("");
+  const [storyLink, setStoryLink] = useState("");
+  const [storyBusy, setStoryBusy] = useState(false);
+  const [storyMsg, setStoryMsg] = useState<string | null>(null);
+  const [storyIsError, setStoryIsError] = useState(false);
+  const [activeStories, setActiveStories] = useState<{ id: string; caption: string; thumbnail_url: string | null; published_at: string | null }[]>([]);
+  const storyFileRef = useRef<HTMLInputElement | null>(null);
+
+  const loadStories = async () => {
+    try {
+      const sb = createClient();
+      if (!sb) return;
+      const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const { data } = await sb.from("social_posts").select("id,caption,thumbnail_url,published_at").eq("type", "story").gte("published_at", cutoff).order("published_at", { ascending: false });
+      setActiveStories(((data ?? []) as unknown) as { id: string; caption: string; thumbnail_url: string | null; published_at: string | null }[]);
+    } catch { /* daftar cerita opsional */ }
+  };
 
   useEffect(() => {
     listRows<Record<string, unknown>>("social_accounts", { column: "order_idx" }).then((rows) => {
@@ -89,6 +109,49 @@ export default function Page() {
     finally { setSyncing(false); }
   };
 
+  useEffect(() => { void loadStories(); }, []);
+
+  const publishStory = async () => {
+    const file = storyFileRef.current?.files?.[0];
+    if (!file) { setStoryIsError(true); setStoryMsg("Pilih foto atau video cerita terlebih dahulu."); return; }
+    setStoryBusy(true); setStoryMsg(null); setStoryIsError(false);
+    try {
+      const uploaded = await uploadMediaFile(file, "stories");
+      if (uploaded.simulated) throw new Error("Penyimpanan media belum tersedia (Supabase belum dikonfigurasi). Cerita tidak diterbitkan.");
+      const sb = createClient();
+      if (!sb) throw new Error("Supabase belum dikonfigurasi.");
+      const { error: insertError } = await sb.from("social_posts").insert({
+        platform: "lainnya",
+        author: "SMP Empat Lima 3 Kedungpring",
+        caption: storyCaption.trim(),
+        thumbnail_url: uploaded.url,
+        url: storyLink.trim() || null,
+        published_at: new Date().toISOString(),
+        type: "story",
+        is_simulation: false,
+      });
+      if (insertError) throw new Error(insertError.message);
+      setStoryMsg("Cerita diterbitkan — tampil di beranda selama 1×24 jam sejak sekarang, lalu otomatis hilang.");
+      setStoryCaption(""); setStoryLink("");
+      if (storyFileRef.current) storyFileRef.current.value = "";
+      await loadStories();
+    } catch (err) {
+      setStoryIsError(true);
+      setStoryMsg(err instanceof Error ? err.message : "Gagal menerbitkan cerita.");
+    } finally { setStoryBusy(false); }
+  };
+
+  const deleteStory = async (id: string) => {
+    if (!window.confirm("Hapus cerita ini dari beranda? Cerita yang dihapus tidak lagi tampil.")) return;
+    try {
+      const sb = createClient();
+      if (!sb) throw new Error("Supabase belum dikonfigurasi.");
+      const { error: delError } = await sb.from("social_posts").delete().eq("id", id).eq("type", "story");
+      if (delError) throw new Error(delError.message);
+      await loadStories();
+    } catch (err) { setStoryIsError(true); setStoryMsg(err instanceof Error ? err.message : "Gagal menghapus cerita."); }
+  };
+
   return (<><AdminPageHeader title="Media sosial" description="Kelola akun resmi sekolah, tautan, dan postingan yang tampil di situs. Tersimpan ke Supabase." />
     {error && <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     <div className="mb-3 rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">Isi URL akun resmi yang sudah dikonfirmasi, simpan, lalu klik <strong>Sinkronkan sekarang</strong>. Status koneksi diperbarui dari tautan resmi yang terisi. Pengambilan postingan otomatis baru aktif setelah kredensial API resmi tiap platform dikonfigurasi (tanpa scraping); untuk sekarang postingan dikelola lewat daftar “Postingan media sosial” di bawah.</div>
@@ -122,6 +185,38 @@ export default function Page() {
       </div>
     </Card>
 
+    <Card className="mb-6 border bg-white p-5">
+      <h2 className="mb-1 font-bold text-navy-deep">Cerita Beranda (1×24 jam)</h2>
+      <p className="text-sm text-muted-foreground">Cerita tampil sebagai lingkaran di beranda dan hanya bertahan <strong>1×24 jam</strong> sejak diterbitkan — setelah itu otomatis hilang dari beranda. Jika tidak ada cerita aktif, bagian cerita di beranda tidak tampil sama sekali (tidak ada ruang kosong). Cerita tidak ikut tampil di feed media sosial.</p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <label className="grid gap-1 text-sm"><span className="font-medium">Foto / video cerita</span><input ref={storyFileRef} type="file" accept="image/*,video/*" className="rounded-lg border px-2 py-1.5" /></label>
+        <label className="grid gap-1 text-sm"><span className="font-medium">Tautan (opsional)</span><input value={storyLink} onChange={(e) => setStoryLink(e.target.value)} placeholder="https://… (dibuka dengan persetujuan keluar situs)" className="rounded-lg border px-2 py-1.5" /></label>
+      </div>
+      <label className="mt-3 grid gap-1 text-sm"><span className="font-medium">Keterangan cerita</span><textarea value={storyCaption} onChange={(e) => setStoryCaption(e.target.value)} rows={2} placeholder="Teks yang tampil pada cerita…" className="rounded-lg border px-2 py-1.5" /></label>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <Button onClick={publishStory} disabled={storyBusy}>{storyBusy ? "Menerbitkan…" : "Terbitkan cerita"}</Button>
+        {storyMsg && <span className={storyIsError ? "text-sm text-red-700" : "text-sm text-emerald-700"}>{storyMsg}</span>}
+      </div>
+      {activeStories.length > 0 && (
+        <ul className="mt-4 grid gap-2">
+          {activeStories.map((s) => {
+            const isVideo = s.thumbnail_url ? /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(s.thumbnail_url) : false;
+            const expires = s.published_at ? new Date(Date.parse(s.published_at) + 24 * 60 * 60 * 1000) : null;
+            return (
+              <li key={s.id} className="flex items-center gap-3 rounded-xl border bg-cream px-3 py-2 text-sm">
+                {s.thumbnail_url ? (isVideo ? <video src={s.thumbnail_url} muted playsInline preload="metadata" className="h-11 w-11 shrink-0 rounded-lg object-cover" /> : <img src={s.thumbnail_url} alt="" className="h-11 w-11 shrink-0 rounded-lg object-cover" />) : null}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold text-navy-deep">{s.caption.trim() || "Cerita tanpa keterangan"}</span>
+                  <span className="block text-xs text-muted-foreground">{s.published_at ? new Date(s.published_at).toLocaleString("id-ID") : "-"}{expires && !Number.isNaN(expires.getTime()) ? ` · hilang ${expires.toLocaleString("id-ID")}` : ""}</span>
+                </span>
+                <Button type="button" variant="outline" size="sm" onClick={() => void deleteStory(s.id)}>Hapus</Button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Card>
+
     <div className="mb-6">
       <RefCrud
         hideHeader
@@ -142,7 +237,7 @@ export default function Page() {
           { key: "thumbnail_url", label: "Thumbnail (URL)" },
           { key: "url", label: "Tautan postingan asli" },
           { key: "published_at", label: "Tanggal terbit", type: "date" },
-          { key: "type", label: "Jenis", type: "select", options: [{ value: "image", label: "Foto" }, { value: "video", label: "Video" }] },
+          { key: "type", label: "Jenis", type: "select", options: [{ value: "image", label: "Foto" }, { value: "video", label: "Video" }, { value: "story", label: "Cerita beranda (1×24 jam)" }] },
           { key: "is_simulation", label: "Tandai sebagai simulasi", type: "checkbox" },
         ]}
       />
