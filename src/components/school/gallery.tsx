@@ -226,10 +226,10 @@ export function Gallery({ photos, taxonomy = GALLERY_TAXONOMY }: { photos: Galle
 
 function PhotoTile({ photo, onOpen, square, taxonomy = GALLERY_TAXONOMY }: { photo: GalleryPhoto; onOpen: () => void; square: boolean; taxonomy?: GalleryTaxonomyEntry[] }) {
   return (
-    <button type="button" onClick={onOpen} className="group block w-full break-inside-avoid overflow-hidden rounded-xl border bg-muted text-left shadow-sm transition-all duration-300 hover:shadow-lg active:scale-[0.98]" aria-label={`Lihat foto: ${photo.caption || "Foto kegiatan"}`}>
+    <button type="button" onClick={onOpen} className="group block w-full break-inside-avoid overflow-hidden rounded-xl border bg-[linear-gradient(180deg,#ffffff,#f3f7ff)] text-left shadow-sm transition-all duration-300 hover:shadow-lg active:scale-[0.98]" aria-label={`Lihat foto: ${photo.caption || "Foto kegiatan"}`}>
       <div className={`relative w-full overflow-hidden ${square ? "aspect-square" : "aspect-[4/3]"}`}>
         <Image src={photo.src || "/images/gallery.svg"} alt={photo.caption || "Foto galeri"} fill sizes="(max-width: 640px) 50vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105" unoptimized={photo.src?.startsWith("blob:")} />
-        {photo.featured && <span className="absolute left-2 top-2 rounded-full bg-orange-soft px-2 py-0.5 text-[10px] font-bold text-navy-deep shadow-sm">Unggulan</span>}
+        {photo.featured && <span className="absolute left-2 top-2 rounded-full bg-[linear-gradient(135deg,#f59e42,#d9a521)] px-2 py-0.5 text-[10px] font-bold text-navy-deep shadow-sm">Unggulan</span>}
       </div>
       <span className="block px-2.5 py-2">
         <span className="block truncate text-xs font-medium text-navy-deep group-hover:text-royal">{photo.caption || "Foto kegiatan"}</span>

@@ -29,7 +29,7 @@ export default async function Page() {
             <SectionHeading kicker="Album" title="Album Kegiatan" className="mb-5" />
             <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
               {albums.map((a) => (
-                <Card key={a.id} className="group h-full overflow-hidden border bg-card p-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:scale-[0.99]">
+                <Card key={a.id} className="group h-full overflow-hidden border bg-[linear-gradient(180deg,#ffffff,#f3f7ff)] p-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:scale-[0.99]">
                   <Link href={`/galeri/${a.slug}`} className="flex h-full flex-col">
                     <div className="relative aspect-[16/10] shrink-0 bg-muted"><Image src={a.cover || "/images/gallery.svg"} alt="" fill sizes="(max-width: 640px) 100vw, 25vw" className="object-cover transition-transform duration-500 group-hover:scale-105" /></div>
                     <div className="flex flex-1 flex-col p-3.5">
@@ -52,7 +52,7 @@ export default async function Page() {
                 <Card key={v.id} className="h-full overflow-hidden border bg-card p-0 shadow-sm">
                   <div className="relative aspect-video bg-muted">
                     <Image src={v.thumbnail || "/images/gallery.svg"} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover" />
-                    <span className="absolute left-2.5 top-2.5 rounded-full bg-navy-deep/85 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur">Video</span>
+                    <span className="absolute left-2.5 top-2.5 rounded-full bg-[linear-gradient(90deg,rgba(10,21,51,0.92),rgba(30,79,214,0.88))] px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur">Video</span>
                   </div>
                   <div className="p-3.5">
                     <p className="line-clamp-2 text-[15px] font-bold leading-snug text-navy-deep">{v.title}</p>

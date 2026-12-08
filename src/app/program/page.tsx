@@ -22,7 +22,7 @@ export default function Page() {
           {SUBPAGES.map((s) => (
             <Card key={s.href} className="group border bg-card p-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:scale-[0.99]">
               <Link href={s.href} className="flex h-full flex-col p-4">
-                <span className="grid h-10 w-10 place-items-center rounded-lg bg-orange-soft/15 text-orange-700 ring-1 ring-orange-soft/25"><s.icon className="h-[18px] w-[18px]" aria-hidden /></span>
+                <span className="grid h-10 w-10 place-items-center rounded-lg bg-[linear-gradient(135deg,rgba(245,158,66,0.28),rgba(245,158,66,0.08))] text-orange-700 ring-1 ring-orange-soft/30"><s.icon className="h-[18px] w-[18px]" aria-hidden /></span>
                 <h2 className="mt-3 text-[15px] font-bold leading-snug text-navy-deep group-hover:text-royal">{s.label}</h2>
                 <p className="mt-1 flex-1 text-[13px] leading-relaxed text-muted-foreground line-clamp-2">{s.desc}</p>
                 <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-royal">Buka <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></span>
