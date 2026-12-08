@@ -5,10 +5,11 @@ import { AdminPageHeader } from "@/components/admin/admin-kit";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getJsonSetting, saveJsonSetting } from "@/lib/services/settings-store";
+import { DEFAULT_REGISTRATION_MESSAGES, type RegistrationMessages } from "@/lib/registration-messages";
 
-interface SiteForm { siteName: string; tagline: string; email: string; whatsapp: string; mapEmbedUrl: string; maintenanceMode: boolean }
+interface SiteForm { siteName: string; tagline: string; email: string; whatsapp: string; mapEmbedUrl: string; maintenanceMode: boolean; registrationMessages: RegistrationMessages }
 
-const EMPTY: SiteForm = { siteName: "", tagline: "", email: "", whatsapp: "", mapEmbedUrl: "", maintenanceMode: false };
+const EMPTY: SiteForm = { siteName: "", tagline: "", email: "", whatsapp: "", mapEmbedUrl: "", maintenanceMode: false, registrationMessages: { ...DEFAULT_REGISTRATION_MESSAGES } };
 
 export default function Page() {
   const [f, setF] = useState<SiteForm>(EMPTY);
@@ -20,12 +21,16 @@ export default function Page() {
 
   useEffect(() => {
     getJsonSetting<SiteForm>("site_settings").then(({ id, data, maintenanceMode }) => {
-      setF({ ...EMPTY, ...data, maintenanceMode: maintenanceMode ?? false });
+      setF({
+        ...EMPTY, ...data, maintenanceMode: maintenanceMode ?? false,
+        registrationMessages: { ...DEFAULT_REGISTRATION_MESSAGES, ...(data.registrationMessages ?? {}) },
+      });
       setId(id);
     }).finally(() => setLoading(false));
   }, []);
 
   const set = (k: keyof SiteForm, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
+  const setReg = (k: keyof RegistrationMessages, v: string) => setF((x) => ({ ...x, registrationMessages: { ...x.registrationMessages, [k]: v } }));
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,6 +52,14 @@ export default function Page() {
         <label className="grid gap-1 text-sm"><span className="font-medium">Email resmi</span><input value={f.email} onChange={(e) => set("email", e.target.value)} className="rounded-lg border px-3 py-2" disabled={loading} /></label>
         <label className="grid gap-1 text-sm"><span className="font-medium">WhatsApp resmi</span><input value={f.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} className="rounded-lg border px-3 py-2" placeholder="62xxxxxxxxxx" disabled={loading} /></label>
         <label className="grid gap-1 text-sm"><span className="font-medium">Peta (embed URL)</span><input value={f.mapEmbedUrl} onChange={(e) => set("mapEmbedUrl", e.target.value)} className="rounded-lg border px-3 py-2" placeholder="https://www.google.com/maps?q=…&output=embed" disabled={loading} /></label>
+        <fieldset className="grid gap-3 rounded-xl border border-royal/15 bg-royal/5 p-4">
+          <legend className="px-1 text-sm font-bold text-navy-deep">Pesan Pendaftaran Akun Baru</legend>
+          <p className="text-xs text-muted-foreground">Teks berikut tampil pada halaman registrasi dan halaman akun pengguna. Kosongkan tidak diperbolehkan — teks bawaan dipakai bila dikosongkan.</p>
+          <label className="grid gap-1 text-sm"><span className="font-medium">Pesan pembuka (halaman registrasi)</span><textarea value={f.registrationMessages.intro} onChange={(e) => setReg("intro", e.target.value)} rows={3} className="rounded-lg border px-3 py-2" disabled={loading} /></label>
+          <label className="grid gap-1 text-sm"><span className="font-medium">Pesan setelah terdaftar (email & kata sandi)</span><textarea value={f.registrationMessages.successEmail} onChange={(e) => setReg("successEmail", e.target.value)} rows={3} className="rounded-lg border px-3 py-2" disabled={loading} /></label>
+          <label className="grid gap-1 text-sm"><span className="font-medium">Pesan setelah terdaftar (Google Login)</span><textarea value={f.registrationMessages.successGoogle} onChange={(e) => setReg("successGoogle", e.target.value)} rows={3} className="rounded-lg border px-3 py-2" disabled={loading} /></label>
+          <label className="grid gap-1 text-sm"><span className="font-medium">Pesan status menunggu persetujuan (halaman akun)</span><textarea value={f.registrationMessages.pending} onChange={(e) => setReg("pending", e.target.value)} rows={3} className="rounded-lg border px-3 py-2" disabled={loading} /></label>
+        </fieldset>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.maintenanceMode} onChange={(e) => set("maintenanceMode", e.target.checked)} className="h-4 w-4 accent-royal" disabled={loading} />Mode pemeliharaan</label>
         <div className="flex items-center gap-3"><Button type="submit" disabled={busy || loading}>{busy ? "Menyimpan…" : "Simpan"}</Button>{saved && <span className="text-sm text-emerald-700">Tersimpan ke Supabase.</span>}</div>
       </form>

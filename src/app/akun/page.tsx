@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { signOut } from "@/lib/supabase/sign-in";
+import { DEFAULT_REGISTRATION_MESSAGES, fetchRegistrationMessages } from "@/lib/registration-messages";
 
 interface MeData {
   user: {
@@ -38,6 +39,7 @@ export default function Page() {
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [pendingMessage, setPendingMessage] = useState(DEFAULT_REGISTRATION_MESSAGES.pending);
 
   useEffect(() => {
     let cancelled = false;
@@ -52,6 +54,7 @@ export default function Page() {
       })
       .catch(() => { if (!cancelled) router.replace("/login?next=/akun"); })
       .finally(() => { if (!cancelled) setLoading(false); });
+    void fetchRegistrationMessages().then((m) => { if (!cancelled) setPendingMessage(m.pending); }).catch(() => {});
     return () => { cancelled = true; };
   }, [router]);
 
@@ -107,6 +110,12 @@ export default function Page() {
                   <p className="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
                     <MailWarning className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                     Email Anda belum terverifikasi. Klik tautan verifikasi yang dikirim ke kotak masuk, lalu masuk lagi.
+                  </p>
+                )}
+                {(data.user.verificationStatus === "menunggu_verifikasi_email" || data.user.verificationStatus === "menunggu_persetujuan") && (
+                  <p className="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+                    <Clock3 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                    <span>{pendingMessage}</span>
                   </p>
                 )}
                 {data.user.approvalNote && (

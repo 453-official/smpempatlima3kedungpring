@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
 import { fetchSession } from "@/lib/supabase/sign-in";
+import { DEFAULT_REGISTRATION_MESSAGES, fetchRegistrationMessages, type RegistrationMessages } from "@/lib/registration-messages";
 
 type Group = "guru" | "siswa" | "alumni";
 type Step = 1 | 2 | 3 | "done";
@@ -34,11 +35,13 @@ export default function Page() {
   // Hanya status "sedang login via Google" yang disimpan — alamat email sesi
   // tidak pernah ditampilkan di halaman publik mana pun.
   const [hasGoogleSession, setHasGoogleSession] = useState(false);
+  const [messages, setMessages] = useState<RegistrationMessages>(DEFAULT_REGISTRATION_MESSAGES);
 
   useEffect(() => {
     void fetchSession().then((s) => {
       if (s?.user?.email) setHasGoogleSession(true);
     }).catch(() => {});
+    void fetchRegistrationMessages().then(setMessages).catch(() => {});
   }, []);
 
   const selected = GROUPS.find((g) => g.id === group)!;
@@ -92,16 +95,14 @@ export default function Page() {
 
   return (
     <>
-      <PageHero kicker="Registrasi Akun" title="Daftar Akun Sekolah" description="Hanya identitas yang tercatat di database induk sekolah yang dapat dibuatkan akun. Setelah terverifikasi, akun Anda berstatus Viewer sampai disetujui sekolah." crumbs={[{ label: "Registrasi" }]} />
+      <PageHero kicker="Registrasi Akun" title="Daftar Akun Sekolah" description={messages.intro} crumbs={[{ label: "Registrasi" }]} />
       <Container className="max-w-3xl py-12">
         {step === "done" ? (
           <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-center">
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" aria-hidden />
             <h2 className="mt-3 text-xl font-bold text-emerald-900">Akun berhasil dibuat</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-emerald-800">
-              {hasGoogleSession
-                ? "Profil akun Anda telah dibuat dan menunggu persetujuan sekolah. Anda dapat langsung login sebagai Viewer."
-                : "Periksa kotak masuk email Anda lalu klik tautan verifikasi. Setelah terverifikasi, Anda dapat login sebagai Viewer sambil menunggu persetujuan sekolah."}
+              {hasGoogleSession ? messages.successGoogle : messages.successEmail}
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               <Button asChild><a href="/login">Login Sekarang</a></Button>
