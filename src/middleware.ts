@@ -128,8 +128,24 @@ export async function middleware(req: NextRequest) {
     }
     if (!allowedByCategory) return NextResponse.redirect(new URL(rule.login, req.url));
   }
-  if (profile?.role === "admin_pengelola" && !isAdminPengelolaPath(pathname)) {
-    return NextResponse.redirect(new URL("/admin", req.url));
+  // Admin terbatas ditentukan dari profil ATAU kategori akses yang ditetapkan:
+  // akun guru berkategori Admin tetap hanya boleh membuka halaman whitelist konten.
+  if (rule.prefix === "/admin") {
+    let effectiveSuper = profile?.role === "administrator";
+    let effectiveRestricted = profile?.role === "admin_pengelola";
+    if (!effectiveSuper) {
+      const { data: rels } = await sb.from("user_categories").select("category_id").eq("user_id", user.id).is("revoked_at", null);
+      const ids = ((rels ?? []) as { category_id?: string }[]).map((r) => r.category_id).filter((x): x is string => Boolean(x));
+      if (ids.length > 0) {
+        const { data: cats } = await sb.from("access_categories").select("legacy_role,active").in("id", ids);
+        const legacyRoles = (((cats ?? []) as { legacy_role?: string; active?: boolean }[]).filter((c) => c.active !== false).map((c) => String(c.legacy_role ?? "")));
+        if (legacyRoles.includes("administrator")) effectiveSuper = true;
+        else if (legacyRoles.includes("admin_pengelola")) effectiveRestricted = true;
+      }
+    }
+    if (!effectiveSuper && effectiveRestricted && !isAdminPengelolaPath(pathname)) {
+      return NextResponse.redirect(new URL("/admin", req.url));
+    }
   }
   return res;
 }

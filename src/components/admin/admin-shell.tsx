@@ -18,29 +18,25 @@ import { isMenuHidden, useHiddenAdminMenus } from "@/hooks/use-hidden-admin-menu
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [role, setRole] = useState<string>("administrator");
+  // Fail-closed: arena terbatas (Admin) sampai sesi server membuktikan Super Administrator.
+  // Penentuan memakai kategori akses aktif juga (akun guru berkategori Admin tetap terbatas),
+  // bukan hanya peran profil — dan tidak pernah memercayai localStorage lama.
+  const [isRestricted, setIsRestricted] = useState(true);
   const [live, setLive] = useState(false);
 
   useEffect(() => {
-    try { setRole(window.localStorage.getItem("smp453.admin.role") ?? "administrator"); } catch {}
-    // Peran resmi selalu diambil dari sesi server (profil Supabase), bukan localStorage lama.
     let cancelled = false;
     fetch("/api/auth/session", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
-        if (cancelled) return;
-        const serverRole = d?.user?.role as string | undefined;
-        if (d?.user && serverRole) {
-          setRole(serverRole);
-          setLive(true);
-          try { window.localStorage.setItem("smp453.admin.role", serverRole); } catch {}
-        }
+        if (cancelled || !d?.user) return;
+        const restricted = d.user.isRestrictedAdmin === true || (d.user.isRestrictedAdmin === undefined && d.user.role === "admin_pengelola");
+        setIsRestricted(restricted && d.user.isSuperAdmin !== true);
+        setLive(true);
       })
       .catch(() => {});
     return () => { cancelled = true; };
   }, []);
-
-  const isRestricted = role === "admin_pengelola";
   const hiddenMenus = useHiddenAdminMenus();
   // Menu yang disembunyikan Super Administrator tidak tampil, tetapi halamannya
   // tetap tersimpan dan hanya bisa dibuka peran berhak lewat URL langsung.

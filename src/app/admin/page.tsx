@@ -30,7 +30,7 @@ const MOCK_STATS = [
 ];
 
 export default function AdminDashboard() {
-  const [role, setRole] = useState<string | null>(null);
+  const [restricted, setRestricted] = useState(true);
   const [stats, setStats] = useState(MOCK_STATS);
   const [live, setLive] = useState(false);
   const [newsStatus, setNewsStatus] = useState({ published: PUBLISHED_NEWS.length, draft: MOCK_NEWS.filter((n) => n.status === "draft").length, scheduled: MOCK_NEWS.filter((n) => n.status === "scheduled").length });
@@ -62,10 +62,16 @@ export default function AdminDashboard() {
     return () => { cancelled = true; };
   }, []);
   useEffect(() => {
-    // Ambil peran asli dari sesi Supabase (bukan localStorage yang bisa dipalsukan).
-    fetch("/api/auth/session").then((r) => r.json()).then((d) => setRole(d?.user?.role ?? "administrator")).catch(() => setRole("administrator"));
+    // Tingkat admin efektif dari sesi server (profil + kategori akses); gagal-aman sebagai terbatas.
+    fetch("/api/auth/session", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!d?.user) return;
+        const isRestricted = d.user.isRestrictedAdmin === true || (d.user.isRestrictedAdmin === undefined && d.user.role === "admin_pengelola");
+        setRestricted(isRestricted && d.user.isSuperAdmin !== true);
+      })
+      .catch(() => {});
   }, []);
-  const restricted = role === "admin_pengelola";
   const hiddenMenus = useHiddenAdminMenus();
   const menus = ADMIN_NAV
     .filter((m) => !isMenuHidden(m.href, hiddenMenus))

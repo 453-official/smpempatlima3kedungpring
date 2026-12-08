@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { CalendarDays, Clock, Megaphone, Search } from "lucide-react";
 import { ANNOUNCEMENT_TYPES } from "@/lib/site";
 import { SimulatedBadge, EmptyState } from "@/components/school/common";
+import { AnnouncementContent } from "@/components/school/announcement-content";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { Announcement } from "@/types";
@@ -48,11 +49,13 @@ export function AnnouncementBrowser({ announcements, source }: { announcements: 
                       {a.priority && <Badge className="border-0 bg-orange-soft px-2 py-0 text-[11px] text-navy-deep">Prioritas</Badge>}
                       <Badge variant="outline" className="px-2 py-0 text-[11px]">{a.type}</Badge>
                     </div>
-                    <h3 className="mt-1.5 text-[15px] font-bold leading-snug text-navy-deep">{a.title}</h3>
-                    <p className="mt-1 whitespace-pre-line text-[13px] leading-relaxed text-muted-foreground">{a.content}</p>
+                    <h3 className="mt-1.5 text-[15px] font-bold leading-snug text-navy-deep [text-wrap:balance]">{a.title}</h3>
+                    <div className="mt-1.5">
+                      <AnnouncementContent content={a.content} />
+                    </div>
                     <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1"><CalendarDays className="h-3 w-3" aria-hidden /> Dipublikasi {a.publishedAt ? new Date(a.publishedAt).toLocaleDateString("id-ID") : "-"}</span>
-                      {(a.startsAt || a.endsAt) && <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" aria-hidden /> Berlaku {a.startsAt ? new Date(a.startsAt).toLocaleDateString("id-ID") : "…"} – {a.endsAt ? new Date(a.endsAt).toLocaleDateString("id-ID") : "…"}</span>}
+                      <span className="inline-flex items-center gap-1"><CalendarDays className="h-3 w-3" aria-hidden /> Dipublikasi {a.publishedAt ? new Date(a.publishedAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "-"}</span>
+                      {(a.startsAt || a.endsAt) && <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" aria-hidden /> Berlaku {a.startsAt ? new Date(a.startsAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "…"} – {a.endsAt ? new Date(a.endsAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "…"}</span>}
                     </div>
                   </div>
                 </div>

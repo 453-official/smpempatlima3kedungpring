@@ -17,6 +17,7 @@ import { STUDENT_STATS, totalStudents } from "@/lib/data/students";
 import { GTY_COUNT } from "@/lib/data/gty";
 import { SocialPostCard } from "@/components/school/social";
 import { StoriesSection } from "@/components/school/stories";
+import { AnnouncementContent } from "@/components/school/announcement-content";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -396,19 +397,21 @@ export default async function HomePage() {
             <SectionHeading kicker="Papan Informasi Digital" title="Pengumuman" className="mb-6" />
             <ul className="grid gap-3">
               {announcements.map((a) => (
-                <li key={a.id} className="flex gap-4 rounded-xl border bg-card p-4">
-                  <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg ${a.priority ? "bg-orange-soft text-navy-deep" : "bg-royal/10 text-royal"}`}>
-                    <Megaphone className="h-5 w-5" aria-hidden />
+                <li key={a.id} className="flex gap-3 rounded-xl border bg-card p-4 shadow-sm">
+                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${a.priority ? "bg-orange-soft text-navy-deep" : "bg-royal/10 text-royal"}`}>
+                    <Megaphone className="h-[18px] w-[18px]" aria-hidden />
                   </span>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {a.priority && <Badge className="border-0 bg-orange-soft text-navy-deep">Prioritas</Badge>}
-                      <Badge variant="outline">{a.type}</Badge>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {a.priority && <Badge className="border-0 bg-orange-soft px-2 py-0 text-[11px] text-navy-deep">Prioritas</Badge>}
+                      <Badge variant="outline" className="px-2 py-0 text-[11px]">{a.type}</Badge>
                     </div>
-                    <p className="mt-1.5 font-semibold text-navy-deep">{a.title}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">{a.content}</p>
+                    <h3 className="mt-1.5 text-[15px] font-bold leading-snug text-navy-deep [text-wrap:balance]">{a.title}</h3>
+                    <div className="mt-1.5">
+                      <AnnouncementContent content={a.content} />
+                    </div>
                     {(a.startsAt || a.endsAt) && (
-                      <p className="mt-1.5 text-xs text-muted-foreground">Berlaku: {a.startsAt ? new Date(a.startsAt).toLocaleDateString("id-ID") : "…"} – {a.endsAt ? new Date(a.endsAt).toLocaleDateString("id-ID") : "…"}</p>
+                      <p className="mt-2 text-xs text-muted-foreground">Berlaku: {a.startsAt ? new Date(a.startsAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "…"} – {a.endsAt ? new Date(a.endsAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "…"}</p>
                     )}
                   </div>
                 </li>
