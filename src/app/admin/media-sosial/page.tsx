@@ -118,19 +118,14 @@ export default function Page() {
     try {
       const uploaded = await uploadMediaFile(file, "stories");
       if (uploaded.simulated) throw new Error("Penyimpanan media belum tersedia (Supabase belum dikonfigurasi). Cerita tidak diterbitkan.");
-      const sb = createClient();
-      if (!sb) throw new Error("Supabase belum dikonfigurasi.");
-      const { error: insertError } = await sb.from("social_posts").insert({
-        platform: "lainnya",
-        author: "SMP Empat Lima 3 Kedungpring",
-        caption: storyCaption.trim(),
-        thumbnail_url: uploaded.url,
-        url: storyLink.trim() || null,
-        published_at: new Date().toISOString(),
-        type: "story",
-        is_simulation: false,
+      // Insert lewat API server (terverifikasi sesi admin) — insert langsung dari klien ditolak RLS.
+      const res = await fetch("/api/admin/stories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "create", url: uploaded.url, caption: storyCaption.trim(), link: storyLink.trim() }),
       });
-      if (insertError) throw new Error(insertError.message);
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || data.ok === false) throw new Error(data.error || "Gagal menerbitkan cerita.");
       setStoryMsg("Cerita diterbitkan — tampil di beranda selama 1×24 jam sejak sekarang, lalu otomatis hilang.");
       setStoryCaption(""); setStoryLink("");
       if (storyFileRef.current) storyFileRef.current.value = "";
@@ -144,10 +139,13 @@ export default function Page() {
   const deleteStory = async (id: string) => {
     if (!window.confirm("Hapus cerita ini dari beranda? Cerita yang dihapus tidak lagi tampil.")) return;
     try {
-      const sb = createClient();
-      if (!sb) throw new Error("Supabase belum dikonfigurasi.");
-      const { error: delError } = await sb.from("social_posts").delete().eq("id", id).eq("type", "story");
-      if (delError) throw new Error(delError.message);
+      const res = await fetch("/api/admin/stories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete", id }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || data.ok === false) throw new Error(data.error || "Gagal menghapus cerita.");
       await loadStories();
     } catch (err) { setStoryIsError(true); setStoryMsg(err instanceof Error ? err.message : "Gagal menghapus cerita."); }
   };

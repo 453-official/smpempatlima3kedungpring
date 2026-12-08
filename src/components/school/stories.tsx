@@ -104,7 +104,7 @@ export function StoriesSection({ stories }: { stories: StoryItem[] }) {
   );
 }
 
-function StoryViewer({
+export function StoryViewer({
   stories,
   index,
   onClose,
