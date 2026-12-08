@@ -289,9 +289,11 @@ export async function getPublishedPrograms(): Promise<{ items: SchoolProgram[]; 
 export async function getSocialData(): Promise<{ accounts: SocialPlatformInfo[]; posts: SocialPost[]; source: "supabase" | "mock" }> {
   const sb = anonClient();
   if (!sb) return { accounts: [], posts: [], source: "mock" };
+  // Feed media sosial hanya menampilkan postingan terbaru 3×24 jam terakhir.
+  const feedCutoff = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
   const [a, p] = await Promise.all([
     sb.from("social_accounts").select("*").order("order_idx", { ascending: true }),
-    sb.from("social_posts").select("*").order("published_at", { ascending: false }).limit(24),
+    sb.from("social_posts").select("*").gte("published_at", feedCutoff).order("published_at", { ascending: false }).limit(24),
   ]);
   // Bila DB terkonfigurasi, tampilkan data nyata dari DB (bisa kosong) — jangan
   // jatuh ke konten simulasi/mock agar situs hanya menampilkan konten resmi.
@@ -319,6 +321,9 @@ export async function getSocialData(): Promise<{ accounts: SocialPlatformInfo[];
     likes: typeof r.likes === "number" ? r.likes : undefined,
     comments: typeof r.comments === "number" ? r.comments : undefined,
     isSimulation: bool(r.is_simulation),
-  }));
+  })).filter((post) => {
+    const t = Date.parse(post.publishedAt);
+    return !Number.isNaN(t) && t >= Date.now() - 3 * 24 * 60 * 60 * 1000;
+  });
   return { accounts, posts, source: "supabase" };
 }

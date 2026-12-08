@@ -149,19 +149,9 @@ export function SocialAccountViewer({ accounts }: { accounts: SocialPlatformInfo
                   </span>
                 </button>
               )}
-              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-                <p className="font-semibold">Pratinjau langsung dibatasi oleh platform {active.label}.</p>
-                <p className="mt-1">Untuk keamanan dan kebijakan platform, profil {active.label} tidak dapat ditanam penuh di dalam situs. Anda tetap bisa membukanya dengan persetujuan — Anda akan keluar dari situs sekolah.</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  type="button"
-                  onClick={() => { if (active.url && confirmLeave(active.url)) window.open(active.url, "_blank", "noopener,noreferrer"); }}
-                >
-                  Lanjut buka {active.label} (keluar situs) <ExternalLink className="h-4 w-4" />
-                </Button>
-                <span className="text-xs text-muted-foreground">Membuka tab baru hanya setelah Anda menyetujui.</span>
-              </div>
+              <p className="text-sm text-muted-foreground">
+                Pratinjau akun resmi {active.label} sekolah. Tekan <strong className="text-navy-deep">Lihat tayangan</strong> untuk membukanya — Anda akan diminta persetujuan sebelum keluar dari situs sekolah.
+              </p>
             </div>
           )}
         </Card>

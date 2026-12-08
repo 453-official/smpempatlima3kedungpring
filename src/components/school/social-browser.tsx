@@ -34,13 +34,13 @@ export function SocialBrowser({ accounts, posts }: { accounts: SocialPlatformInf
   return (
     <>
       <section className="mb-10" aria-label="Akun media sosial resmi">
-        <SectionHeading kicker="Akun Resmi" title="Akun Media Sosial Sekolah" description="Lihat akun resmi sekolah di dalam situs ini. Membuka halaman di luar situs sekolah akan meminta persetujuan Anda terlebih dahulu." className="mb-5" />
+        <SectionHeading kicker="Akun Resmi" title="Akun Media Sosial Sekolah" description="Tekan ikon akun untuk melihat pratinjaunya di situs ini." className="mb-5" />
         <SocialAccountViewer accounts={visibleAccounts} />
       </section>
 
       <section aria-label="Social Media Feed">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-          <SectionHeading kicker="Social Media Feed" title="Konten Terbaru" />
+          <SectionHeading kicker="Social Media Feed" title="Konten Terbaru" description="Hanya postingan terbaru 3×24 jam terakhir yang ditampilkan di feed ini." />
           <div className="flex flex-wrap gap-2">
             <label className="sr-only" htmlFor="soc-platform">Platform</label>
             <select id="soc-platform" value={platform} onChange={(e) => setPlatform(e.target.value)} className="rounded-lg border bg-background px-3 py-2 text-sm">{PLATFORMS.map((p) => <option key={p} value={p}>{PLATFORM_LABELS[p] ?? p}</option>)}</select>
@@ -51,7 +51,7 @@ export function SocialBrowser({ accounts, posts }: { accounts: SocialPlatformInf
         {filtered.length === 0 ? (
           <div>
             <p className="mb-4 max-w-3xl text-sm text-muted-foreground">
-              Postingan terbaru yang ditambahkan admin akan tampil di sini. Sementara itu, kunjungi akun resmi sekolah melalui thumbnail berikut — membuka platform aslinya akan meminta persetujuan Anda terlebih dahulu.
+              Belum ada postingan dalam 3 hari terakhir (3×24 jam) — postingan yang lebih lama tidak ditampilkan di feed. Sementara itu, kunjungi akun resmi sekolah melalui thumbnail berikut.
             </p>
             {filteredAccounts.length === 0 ? (
               <p className="rounded-2xl border border-dashed bg-cream/60 px-4 py-8 text-center text-sm text-muted-foreground">Belum ada akun media sosial resmi yang dikonfirmasi untuk filter ini.</p>
