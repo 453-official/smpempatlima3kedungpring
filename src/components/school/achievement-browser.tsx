@@ -46,14 +46,14 @@ export function AchievementBrowser({ achievements, source }: { achievements: Ach
       {filtered.length === 0 ? <EmptyState title="Belum ada prestasi" description="Konten prestasi resmi akan ditampilkan di sini." /> : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((a) => (
-            <Card key={a.id} className="group h-full overflow-hidden border bg-[linear-gradient(180deg,#ffffff,#fff8ec)] p-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:scale-[0.99]">
+            <Card key={a.id} className="group h-full overflow-hidden border bg-card p-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:scale-[0.99]">
               <Link href={`/prestasi/${a.slug}`} className="flex h-full flex-col">
                 <div className="relative aspect-[16/9] shrink-0 bg-muted">
                   <Image src={a.photo} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                  <span className="absolute bottom-2.5 left-2.5 grid h-9 w-9 place-items-center rounded-full bg-[linear-gradient(135deg,#f59e42,#d9a521)] text-navy-deep shadow-md ring-4 ring-white/90" aria-hidden><Trophy className="h-4 w-4" /></span>
+                  <span className="absolute bottom-2.5 left-2.5 grid h-9 w-9 place-items-center rounded-full bg-orange-soft text-navy-deep shadow-md ring-4 ring-white/90" aria-hidden><Trophy className="h-4 w-4" /></span>
                 </div>
                 <div className="flex flex-1 flex-col p-4">
-                  {a.category && <span><Badge variant="outline" className="border-orange-soft/50 bg-[linear-gradient(90deg,rgba(245,158,66,0.22),rgba(217,165,33,0.10))] text-[11px] font-semibold text-orange-700">{a.category}</Badge></span>}
+                  {a.category && <span><Badge variant="outline" className="border-orange-soft/50 bg-orange-soft/10 text-[11px] font-semibold text-orange-700">{a.category}</Badge></span>}
                   <h3 className="mt-2 line-clamp-2 text-[15px] font-bold leading-snug text-navy-deep group-hover:text-royal">{a.title}</h3>
                   {(a.studentName || a.level) && (
                     <p className="mt-1 flex items-center gap-1.5 text-[13px] font-medium text-royal">

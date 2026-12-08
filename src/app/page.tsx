@@ -277,7 +277,7 @@ export default async function HomePage() {
           <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {featuredPrograms.map((p) => (
               <Link key={p.id} href="/program" className="group glass-dark relative flex h-full flex-col rounded-2xl p-4 transition-all duration-300 hover:-translate-y-1 hover:border-cyan-soft/40 hover:shadow-lg hover:shadow-black/20 active:scale-[0.99]">
-                <ArrowUpRight className="absolute right-3.5 top-3.5 h-4 w-4 text-cyan-soft opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden /><span className="absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-cyan-soft/70 to-transparent" aria-hidden />
+                <ArrowUpRight className="absolute right-3.5 top-3.5 h-4 w-4 text-cyan-soft opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden />
                 <span className="grid h-10 w-10 place-items-center rounded-lg bg-[linear-gradient(135deg,#1e4fd6,#5cc8f2)] text-white shadow-sm ring-1 ring-white/20"><Flame className="h-[18px] w-[18px]" aria-hidden /></span>
                 <h3 className="mt-3 line-clamp-2 text-[15px] font-bold leading-snug text-white group-hover:text-cyan-soft">{p.title}</h3>
                 {(p.field || p.academicYear) && (
@@ -307,11 +307,11 @@ export default async function HomePage() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {latestNews.map((n) => (
-              <Card key={n.id} className="group h-full overflow-hidden border bg-[linear-gradient(180deg,#ffffff,#f3f7ff)] p-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:scale-[0.99]">
+              <Card key={n.id} className="group h-full overflow-hidden border bg-card p-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:scale-[0.99]">
                 <Link href={`/berita/${n.slug}`} className="flex h-full flex-col">
                   <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-muted">
                     <Image src={n.thumbnail} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                    <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-royal via-cyan-soft to-orange-soft" aria-hidden /><span className="absolute left-2.5 top-2.5 max-w-[80%] truncate rounded-full bg-[linear-gradient(90deg,#1e4fd6,#2f7fe0)] px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-sm">{n.category}</span>
+                    <span className="absolute left-2.5 top-2.5 max-w-[80%] truncate rounded-full bg-royal/95 px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-sm">{n.category}</span>
                   </div>
                   <div className="flex flex-1 flex-col p-4">
                     <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
@@ -361,15 +361,15 @@ export default async function HomePage() {
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {achievements.map((a) => (
-                <Card key={a.id} className="h-full overflow-hidden border bg-[linear-gradient(180deg,#ffffff,#fff8ec)] p-0 shadow-sm transition-shadow duration-300 hover:shadow-md">
+                <Card key={a.id} className="h-full overflow-hidden border bg-card p-0 shadow-sm transition-shadow duration-300 hover:shadow-md">
                   <div className="relative aspect-[16/9] bg-muted">
                     <Image src={a.photo} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover" />
-                    <span className="absolute bottom-2.5 left-2.5 grid h-9 w-9 place-items-center rounded-full bg-[linear-gradient(135deg,#f59e42,#d9a521)] text-navy-deep shadow-md ring-4 ring-white/90" aria-hidden>
+                    <span className="absolute bottom-2.5 left-2.5 grid h-9 w-9 place-items-center rounded-full bg-orange-soft text-navy-deep shadow-md ring-4 ring-white/90" aria-hidden>
                       <Trophy className="h-4 w-4" />
                     </span>
                   </div>
                   <div className="p-4">
-                    {a.category && <Badge variant="outline" className="border-orange-soft/50 bg-[linear-gradient(90deg,rgba(245,158,66,0.22),rgba(217,165,33,0.10))] text-[11px] font-semibold text-orange-700">{a.category}</Badge>}
+                    {a.category && <Badge variant="outline" className="border-orange-soft/50 bg-orange-soft/10 text-[11px] font-semibold text-orange-700">{a.category}</Badge>}
                     <h3 className="mt-2 line-clamp-2 text-[15px] font-bold leading-snug text-navy-deep">{a.title}</h3>
                     {(a.studentName || a.level) && (
                       <p className="mt-1 flex items-center gap-1.5 text-[13px] font-medium text-royal">

@@ -40,9 +40,9 @@ export function AnnouncementBrowser({ announcements, source }: { announcements: 
         <ul className="grid gap-3">
           {filtered.map((a) => (
             <li key={a.id}>
-              <Card className={`border p-4 shadow-sm ${a.priority ? "border-orange-soft bg-[linear-gradient(135deg,#fff6e8,#ffffff)] ring-1 ring-orange-soft/40" : "bg-card"}`}>
+              <Card className={`border bg-card p-4 shadow-sm ${a.priority ? "border-orange-soft ring-1 ring-orange-soft/40" : ""}`}>
                 <div className="flex gap-3">
-                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${a.priority ? "bg-[linear-gradient(135deg,#f59e42,#d9a521)] text-navy-deep" : "bg-[linear-gradient(135deg,#1e4fd6,#5cc8f2)] text-white"}`}><Megaphone className="h-[18px] w-[18px]" aria-hidden /></span>
+                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${a.priority ? "bg-orange-soft text-navy-deep" : "bg-royal/10 text-royal"}`}><Megaphone className="h-[18px] w-[18px]" aria-hidden /></span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {a.priority && <Badge className="border-0 bg-orange-soft px-2 py-0 text-[11px] text-navy-deep">Prioritas</Badge>}

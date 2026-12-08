@@ -70,11 +70,11 @@ export function NewsBrowser({ articles }: { articles: NewsArticle[] }) {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {pageItems.map((n) => (
-            <Card key={n.id} className="group h-full overflow-hidden border bg-[linear-gradient(180deg,#ffffff,#f3f7ff)] p-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:scale-[0.99]">
+            <Card key={n.id} className="group h-full overflow-hidden border bg-card p-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:scale-[0.99]">
               <Link href={`/berita/${n.slug}`} className="flex h-full flex-col">
                 <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-muted">
                   <Image src={n.thumbnail} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                  <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-royal via-cyan-soft to-orange-soft" aria-hidden /><span className="absolute left-2.5 top-2.5 max-w-[80%] truncate rounded-full bg-[linear-gradient(90deg,#1e4fd6,#2f7fe0)] px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-sm">{n.category}</span>
+                  <span className="absolute left-2.5 top-2.5 max-w-[80%] truncate rounded-full bg-royal/95 px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-sm">{n.category}</span>
                 </div>
                 <div className="flex flex-1 flex-col p-4">
                   <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
