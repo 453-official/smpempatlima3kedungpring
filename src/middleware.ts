@@ -22,15 +22,65 @@ const PROTECTED: { prefix: string; login: string; roles: string[] }[] = [
   { prefix: "/pilih-kategori", login: "/login", roles: ALL_ROLES },
 ];
 
+/**
+ * Mode pemeliharaan (site_settings.maintenance_mode): bila aktif, halaman publik
+ * dialihkan (rewrite) ke /maintenance; area admin/login/API dikecualikan dan
+ * Super Administrator tetap dapat melihat situs penuh. Hasil dicek per 30 detik.
+ */
+let maintenanceCache: { at: number; value: boolean } | null = null;
+async function isMaintenanceOn(): Promise<boolean> {
+  const now = Date.now();
+  if (maintenanceCache && now - maintenanceCache.at < 30_000) return maintenanceCache.value;
+  try {
+    const sb = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, { cookies: { getAll: () => [], setAll: () => {} } });
+    const { data, error } = await sb.from("site_settings").select("maintenance_mode").limit(1);
+    const value = !error && Boolean(((data ?? [])[0] as { maintenance_mode?: boolean } | undefined)?.maintenance_mode);
+    maintenanceCache = { at: now, value };
+    return value;
+  } catch {
+    return maintenanceCache?.value ?? false;
+  }
+}
+
+async function isSuperAdminRequest(req: NextRequest): Promise<boolean> {
+  try {
+    const sb = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, { cookies: { getAll: () => req.cookies.getAll(), setAll: () => {} } });
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) return false;
+    const { data: profile } = await sb.from("profiles").select("role,active").eq("id", user.id).maybeSingle();
+    return (profile as { role?: string } | null)?.role === "administrator" && (profile as { active?: boolean } | null)?.active !== false;
+  } catch {
+    return false;
+  }
+}
+
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (!ENFORCE || !isSupabaseConfigured()) return NextResponse.next();
-  if (pathname.includes("/login") || pathname.startsWith("/auth/")) return NextResponse.next();
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("x-pathname", pathname);
+  const nextWithPath = () => NextResponse.next({ request: { headers: requestHeaders } });
+
+  if (isSupabaseConfigured()) {
+    const exempt =
+      pathname.startsWith("/api/") ||
+      pathname.startsWith("/admin") ||
+      pathname.includes("/login") ||
+      pathname.startsWith("/auth/") ||
+      pathname.startsWith("/maintenance") ||
+      pathname.startsWith("/_next/") ||
+      /\.[a-z0-9]+$/i.test(pathname);
+    if (!exempt && (await isMaintenanceOn()) && !(await isSuperAdminRequest(req))) {
+      return NextResponse.rewrite(new URL("/maintenance", req.url));
+    }
+  }
+
+  if (!ENFORCE || !isSupabaseConfigured()) return nextWithPath();
+  if (pathname.includes("/login") || pathname.startsWith("/auth/")) return nextWithPath();
 
   const rule = PROTECTED.find((p) => pathname === p.prefix || pathname.startsWith(p.prefix + "/"));
-  if (!rule) return NextResponse.next();
+  if (!rule) return nextWithPath();
 
-  const res = NextResponse.next({ request: req });
+  const res = NextResponse.next({ request: { headers: requestHeaders } });
   const sb = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     cookies: {
       getAll: () => req.cookies.getAll(),
@@ -84,4 +134,4 @@ export async function middleware(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: ["/admin/:path*", "/siswa/:path*", "/wali-kelas/:path*", "/kepala-sekolah/:path*", "/guru/:path*", "/akun/:path*", "/pilih-kategori/:path*"] };
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|xml|txt)$).*)"] };

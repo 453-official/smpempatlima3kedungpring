@@ -330,6 +330,19 @@ export async function getSocialData(): Promise<{ accounts: SocialPlatformInfo[];
   return { accounts, posts, source: "supabase" };
 }
 
+/** Mode pemeliharaan situs (site_settings.maintenance_mode). */
+export async function getMaintenanceMode(): Promise<boolean> {
+  const sb = anonClient();
+  if (!sb) return false;
+  try {
+    const { data, error } = await sb.from("site_settings").select("maintenance_mode").limit(1);
+    if (error) return false;
+    return Boolean(((data ?? [])[0] as Row | undefined)?.maintenance_mode);
+  } catch {
+    return false;
+  }
+}
+
 /** Cerita beranda aktif: type="story" yang terbit dalam 1×24 jam terakhir. */
 export async function getActiveStories(): Promise<StoryItem[]> {
   const sb = anonClient();

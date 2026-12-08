@@ -16,7 +16,20 @@ async function requireAdmin() {
   if (!user) return { error: NextResponse.json({ error: "Silakan login terlebih dahulu." }, { status: 401 }) };
   const { data: profile } = await userSb.from("profiles").select("role,active").eq("id", user.id).maybeSingle();
   const role = String((profile as { role?: string } | null)?.role ?? "");
-  if ((profile as { active?: boolean } | null)?.active === false || !["administrator", "admin_pengelola", "kepala_sekolah"].includes(role)) {
+  const ADMIN_ROLES = ["administrator", "admin_pengelola", "kepala_sekolah"];
+  let allowed = (profile as { active?: boolean } | null)?.active !== false && ADMIN_ROLES.includes(role);
+  if (!allowed) {
+    // Akun multi-kategori: kategori Admin/administrator yang ditetapkan sekolah juga berhak.
+    const { data: rels } = await userSb.from("user_categories").select("category_id").eq("user_id", user.id).is("revoked_at", null);
+    const ids = ((rels ?? []) as { category_id?: string }[]).map((r) => r.category_id).filter((x): x is string => Boolean(x));
+    if (ids.length > 0) {
+      const { data: cats } = await userSb.from("access_categories").select("legacy_role,active").in("id", ids);
+      allowed = ((cats ?? []) as { legacy_role?: string; active?: boolean }[]).some(
+        (c) => c.active !== false && ADMIN_ROLES.includes(String(c.legacy_role ?? "")),
+      );
+    }
+  }
+  if (!allowed) {
     return { error: NextResponse.json({ error: "Hanya admin sekolah yang dapat menerbitkan cerita." }, { status: 403 }) };
   }
   const sb = createAdminSupabase();
