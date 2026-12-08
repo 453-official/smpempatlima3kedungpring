@@ -67,11 +67,9 @@ function Inner() {
     try {
       const sb = createClient();
       if (!sb) throw new Error("Supabase belum dikonfigurasi.");
-      const del = await sb.from("attendance").delete().eq("class_id", classId).eq("date", date);
-      if (del.error) throw new Error(del.error.message);
       const rows = students.map((s) => ({ student_id: s.id, class_id: classId, date, status: statuses[s.id] ?? "hadir", recorded_by: profile.userId }));
       if (rows.length) {
-        const { error: err } = await sb.from("attendance").insert(rows);
+        const { error: err } = await sb.from("attendance").upsert(rows, { onConflict: "student_id,date" });
         if (err) throw new Error(err.message);
       }
       setSaved(true);

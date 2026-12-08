@@ -30,7 +30,17 @@ function Inner() {
       sb.from("classes").select("id,name").order("name", { ascending: true }),
       sb.from("assignments").select("*").eq("created_by", p.userId).order("deadline", { ascending: true }),
     ]);
-    setClasses((cls ?? []) as ClassRow[]);
+    let allClasses = (cls ?? []) as ClassRow[];
+    // Batasi pilihan kelas ke penugasan resmi bila guru sudah ditugaskan (Fase 2).
+    try {
+      const { data: tRow } = await sb.from("teachers").select("id").eq("user_id", p.userId).maybeSingle();
+      if (tRow?.id) {
+        const { data: tc } = await sb.from("teacher_classes").select("class_id").eq("teacher_id", tRow.id);
+        const assignedIds = new Set(((tc ?? []) as { class_id: string }[]).map((r) => r.class_id));
+        if (assignedIds.size > 0) allClasses = allClasses.filter((c) => assignedIds.has(c.id));
+      }
+    } catch { /* fallback: tampilkan semua kelas */ }
+    setClasses(allClasses);
     const list = (asg ?? []) as AssignmentRow[];
     setRows(list);
     if (list.length) {

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { getPortalProfile, type PortalProfile } from "@/lib/services/portal-session";
 
-interface SubRow { id: string; assignment_id: string; student_id: string; submitted_at: string | null; status: string | null; content: string | null }
+interface SubRow { id: string; assignment_id: string; student_id: string; submitted_at: string | null; status: string | null; content: string | null; file_url: string | null; file_name: string | null }
 
 export default function Page() { return <GuruShellRoute><Inner /></GuruShellRoute>; }
 
@@ -92,6 +92,7 @@ function Inner() {
                 <span className="block truncate font-semibold text-navy-deep">{studentNames[s2.student_id] ?? "Siswa"}</span>
                 <span className="block truncate text-xs text-muted-foreground">{m?.title ?? "-"} · {m?.subject ?? "-"}{s2.submitted_at ? ` · ${new Date(s2.submitted_at).toLocaleString("id-ID")}` : ""}</span>
                 {s2.content && <span className="block truncate text-xs text-muted-foreground">{s2.content}</span>}
+                {s2.file_url && <a href={s2.file_url} target="_blank" rel="noopener noreferrer" className="mt-0.5 inline-block text-xs font-semibold text-royal underline decoration-royal/30 underline-offset-2">Buka berkas pengumpulan{s2.file_name ? `: ${s2.file_name}` : ""}</a>}
               </span>
               {g != null ? <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">Nilai {g}</span> : (
                 <span className="flex shrink-0 items-center gap-2">

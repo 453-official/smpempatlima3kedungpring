@@ -50,7 +50,7 @@ export interface Subject {
   quizzesCount: number;
 }
 
-export type GradeKind = "tugas" | "ulangan" | "ujian";
+export type GradeKind = "tugas" | "ulangan" | "ujian" | "kuis";
 export interface Grade { id: string; subject: string; title: string; kind: GradeKind; score: number; maxScore: number; date: string; }
 
 export interface ReportSummary { average: number; note?: string; homeroomNote?: string; }
@@ -58,6 +58,8 @@ export interface ReportSummary { average: number; note?: string; homeroomNote?: 
 export interface Announcement { id: string; title: string; body: string; date: string; scope: "sekolah" | "kelas"; }
 
 export interface NotificationItem { id: string; title: string; body?: string; time: string; read: boolean; kind: "tugas" | "nilai" | "pengumuman" | "sistem"; }
+
+export interface StudentMaterial { id: string; title: string; subject: string; description: string; fileUrl: string; fileName: string; createdAt: string }
 
 export interface StudentData {
   student: Student;
@@ -70,5 +72,6 @@ export interface StudentData {
   report: ReportSummary;
   announcements: Announcement[];
   notifications: NotificationItem[];
+  materials?: StudentMaterial[];
   loading?: boolean;
 }

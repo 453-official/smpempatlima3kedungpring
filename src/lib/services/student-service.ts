@@ -55,6 +55,7 @@ function mockDataFor(student: Student): StudentData {
     report: { average: 0, note: "", homeroomNote: "" },
     announcements: [],
     notifications: [],
+    materials: [],
   };
 }
 
@@ -70,7 +71,7 @@ async function fetchRealStudentData(studentId: string, profileName: string): Pro
   const s = stu as Row;
   const classId = str(s.class_id) || null;
 
-  const [{ data: cls }, { data: att }, { data: asg }, { data: sub }, { data: grd }, { data: rep }, { data: anns }] = await Promise.all([
+  const [{ data: cls }, { data: att }, { data: asg }, { data: sub }, { data: grd }, { data: rep }, { data: anns }, { data: mat }] = await Promise.all([
     classId ? sb.from("classes").select("*").eq("id", classId).maybeSingle() : Promise.resolve({ data: null }),
     sb.from("attendance").select("status").eq("student_id", studentId),
     classId ? sb.from("assignments").select("*").eq("class_id", classId).order("deadline", { ascending: true }) : Promise.resolve({ data: [] }),
@@ -78,6 +79,7 @@ async function fetchRealStudentData(studentId: string, profileName: string): Pro
     sb.from("grades").select("*").eq("student_id", studentId).order("date", { ascending: false }),
     sb.from("reports").select("*").eq("student_id", studentId).limit(1),
     sb.from("announcements").select("*").eq("status", "published").order("published_at", { ascending: false }).limit(10),
+    classId ? sb.from("materials").select("*").eq("class_id", classId).order("created_at", { ascending: false }) : Promise.resolve({ data: [] }),
   ]);
 
   const { data: sched } = classId
@@ -133,12 +135,13 @@ async function fetchRealStudentData(studentId: string, profileName: string): Pro
     id: str(g.id),
     subject: str(g.subject) || "-",
     title: str(g.title),
-    kind: (["tugas", "ulangan", "ujian"].includes(str(g.kind)) ? str(g.kind) : "tugas") as Grade["kind"],
+    kind: (["tugas", "ulangan", "ujian", "kuis"].includes(str(g.kind)) ? str(g.kind) : "tugas") as Grade["kind"],
     score: num(g.score),
     maxScore: num(g.max_score) || 100,
     date: str(g.date).slice(0, 10),
   }));
 
+  const matRows = ((mat ?? []) as Row[]);
   const teacherBySubject = new Map<string, string>();
   for (const r of ((sched ?? []) as Row[])) {
     const sn = str(r.subject); const tn = str(r.teacher_name);
@@ -149,7 +152,7 @@ async function fetchRealStudentData(studentId: string, profileName: string): Pro
     id: name.toLowerCase().replace(/\s+/g, "-"),
     name,
     teacher: teacherBySubject.get(name) ?? "",
-    materialsCount: 0,
+    materialsCount: matRows.filter((m) => str(m.subject) === name).length,
     assignmentsPending: assignments.filter((a) => a.subject === name && (a.status === "belum" || a.status === "terlambat")).length,
     quizzesCount: grades.filter((g) => g.subject === name && g.kind !== "tugas").length,
   }));
@@ -189,6 +192,15 @@ async function fetchRealStudentData(studentId: string, profileName: string): Pro
       scope: "sekolah" as const,
     })),
     notifications: [],
+    materials: matRows.map((m) => ({
+      id: str(m.id),
+      title: str(m.title) || "Materi",
+      subject: str(m.subject) || "-",
+      description: str(m.description),
+      fileUrl: str(m.file_url),
+      fileName: str(m.file_name),
+      createdAt: str(m.created_at),
+    })),
   };
 }
 
