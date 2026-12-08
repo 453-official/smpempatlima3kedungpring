@@ -135,15 +135,15 @@ export function SocialAccountViewer({ accounts }: { accounts: SocialPlatformInfo
                 <button
                   type="button"
                   onClick={() => { if (active.url && confirmLeave(active.url)) window.open(active.url, "_blank", "noopener,noreferrer"); }}
-                  className="group relative block overflow-hidden rounded-2xl border shadow-sm focus:outline-none focus:ring-2 focus:ring-royal"
+                  className="group block overflow-hidden rounded-2xl border bg-white text-left shadow-sm focus:outline-none focus:ring-2 focus:ring-royal"
                   aria-label={`Lihat ${active.label} resmi sekolah (persetujuan keluar situs)`}
                 >
                   <span className="relative block aspect-video w-full bg-navy-deep">
                     <Image src={SOCIAL_THUMBNAILS[active.platform]!} alt={`Thumbnail ${active.label} resmi SMP Empat Lima 3 Kedungpring`} fill sizes="(max-width: 768px) 100vw, 900px" className="object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
                   </span>
-                  <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-navy-deep/85 to-transparent px-4 pb-3 pt-10 text-left text-xs font-semibold text-white">
-                    <span>Thumbnail {active.label} resmi sekolah</span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 backdrop-blur">
+                  <span className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                    <span className="text-sm font-semibold text-navy-deep">Thumbnail {active.label} resmi sekolah</span>
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-royal px-3 py-1.5 text-xs font-semibold text-white">
                       <Play className="h-3.5 w-3.5" aria-hidden /> Lihat tayangan <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                     </span>
                   </span>
