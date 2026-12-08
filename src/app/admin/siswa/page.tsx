@@ -29,6 +29,7 @@ export default function Page() {
     { key: "class_id", label: "Kelas", type: "select", options: classOptions },
     { key: "academic_year_id", label: "Tahun ajaran", type: "select", options: yearOptions },
     { key: "photo_url", label: "Foto (URL)" },
+    { key: "student_status", label: "Status siswa", type: "select", options: [{ value: "aktif", label: "Aktif" }, { value: "alumni", label: "Alumni" }, { value: "nonaktif", label: "Nonaktif" }] },
     { key: "active", label: "Siswa aktif", type: "checkbox" },
   ];
 
@@ -36,7 +37,7 @@ export default function Page() {
     <RefCrud
       table="students"
       title="Data siswa"
-      description="Kelola data siswa beserta kelasnya. Hubungkan akun login siswa lewat profil pengguna (kolom student_id) di Manajemen pengguna setelah siswa dibuat di sini. Tersimpan ke Supabase."
+      description="Kelola data siswa beserta kelasnya. Siswa yang terdata langsung berstatus aktif dan riwayatnya (kehadiran, tugas, nilai) tercatat atas namanya — sekalipun akun loginnya belum dibuat. Saat akunnya disetujui, riwayat itu otomatis melekat. Tersimpan ke Supabase."
       orderBy="name"
       searchKeys={["name", "nis", "nisn"]}
       defaults={{ active: true }}

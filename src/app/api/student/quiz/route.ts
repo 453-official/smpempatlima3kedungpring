@@ -25,8 +25,9 @@ async function studentContext() {
   if (!userSb) return { error: NextResponse.json({ error: "Supabase belum dikonfigurasi." }, { status: 503 }) };
   const { data: { user } } = await userSb.auth.getUser();
   if (!user) return { error: NextResponse.json({ error: "Silakan login terlebih dahulu." }, { status: 401 }) };
-  const { data: profile } = await userSb.from("profiles").select("student_id,active").eq("id", user.id).maybeSingle();
-  const studentId = (profile as { student_id?: string } | null)?.student_id ?? null;
+  const { data: profile } = await userSb.from("profiles").select("student_id,active,master_ref_type,master_ref_id").eq("id", user.id).maybeSingle();
+  const prof = profile as { student_id?: string; master_ref_type?: string; master_ref_id?: string } | null;
+  const studentId = prof?.student_id ?? ((prof?.master_ref_type === "student" || prof?.master_ref_type === "alumni") ? (prof.master_ref_id ?? null) : null);
   if (!studentId || (profile as { active?: boolean } | null)?.active === false) {
     return { error: NextResponse.json({ error: "Akun ini belum tertaut ke data siswa." }, { status: 403 }) };
   }

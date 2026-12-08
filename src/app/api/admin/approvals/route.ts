@@ -24,11 +24,11 @@ export async function POST(req: Request) {
   const note = String(b.note ?? "").trim() || null;
   if (!targetId) return NextResponse.json({ error: "Pengguna tidak valid." }, { status: 400 });
 
-  const { data: target } = await db.from("profiles").select("id,role,verification_status").eq("id", targetId).maybeSingle();
+  const { data: target } = await db.from("profiles").select("id,role,verification_status,master_ref_type,master_ref_id,student_id,class_id").eq("id", targetId).maybeSingle();
   if (!target) return NextResponse.json({ error: "Pengguna tidak ditemukan." }, { status: 404 });
   const statusBefore = String(target.verification_status ?? "");
   const audit = async (act: string, meta: Record<string, unknown>) => {
-    await db.from("audit_logs").insert({ actor_id: user.id, target_user_id: targetId, action: act, metadata: meta }).then(() => {}, () => {});
+    await db.from("audit_logs").insert({ actor_id: user.id, action: act, entity: "profile", entity_id: targetId, meta }).then(() => {}, () => {});
     await db.from("user_verifications").insert({ user_id: targetId, action: act, status_before: statusBefore || null, status_after: String(meta.statusAfter ?? statusBefore), note, actor_id: user.id }).then(() => {}, () => {});
   };
 
@@ -55,6 +55,18 @@ export async function POST(req: Request) {
     }
     const patch: Record<string, unknown> = { role: primaryLegacyRole, active: true, approval_note: note };
     if (action === "approve") patch.verification_status = "disetujui";
+    // Tautkan otomatis ke data induk hasil verifikasi identitas: riwayat aktif
+    // (kehadiran, tugas, nilai) yang tercatat atas nama orangnya langsung melekat ke akun ini,
+    // sekalipun sebelumnya ia belum memiliki akun website.
+    const refType = String((target as { master_ref_type?: string }).master_ref_type ?? "");
+    const refId = String((target as { master_ref_id?: string }).master_ref_id ?? "");
+    if ((refType === "student" || refType === "alumni") && refId) {
+      patch.student_id = refId;
+      const { data: stu } = await db.from("students").select("class_id").eq("id", refId).maybeSingle();
+      patch.class_id = (stu as { class_id?: string } | null)?.class_id ?? null;
+    } else if (refType === "personnel" && refId) {
+      await db.from("teachers").update({ user_id: targetId }).eq("id", refId).is("user_id", null).then(() => {}, () => {});
+    }
     const { error } = await db.from("profiles").update(patch).eq("id", targetId);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     await audit(action, { categoryIds, primaryLegacyRole, statusAfter: patch.verification_status ?? statusBefore });

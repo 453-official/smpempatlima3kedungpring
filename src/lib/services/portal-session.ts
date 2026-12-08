@@ -21,14 +21,17 @@ export async function getPortalProfile(): Promise<PortalProfile | null> {
   if (!sb) return null;
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return null;
-  const { data: p } = await sb.from("profiles").select("name,role,active,student_id,class_id").eq("id", user.id).maybeSingle();
+  const { data: p } = await sb.from("profiles").select("name,role,active,student_id,class_id,master_ref_type,master_ref_id").eq("id", user.id).maybeSingle();
   if (!p || p.active === false) return null;
+  // Akun lama yang belum tertaut eksplisit: pakai rujukan data induk hasil verifikasi registrasi.
+  const resolvedStudentId = p.student_id ? String(p.student_id)
+    : (p.master_ref_type === "student" || p.master_ref_type === "alumni") && p.master_ref_id ? String(p.master_ref_id) : null;
   return {
     userId: user.id,
     name: String(p.name ?? user.email ?? ""),
     email: user.email ?? null,
     role: String(p.role ?? ""),
-    studentId: p.student_id ? String(p.student_id) : null,
+    studentId: resolvedStudentId,
     classId: p.class_id ? String(p.class_id) : null,
   };
 }

@@ -68,7 +68,7 @@ export async function POST(req: Request) {
         continue;
       }
       if (String(existing.name ?? "") === row.name) { summary.skipped += 1; continue; }
-      const { error } = await sb.from(table).update({ name: row.name }).eq("id", existing.id);
+      const { error } = await sb.from(table).update(type === "siswa" ? { name: row.name, active: true, student_status: "aktif" } : { name: row.name }).eq("id", existing.id);
       if (error) summary.errors.push({ line: row.line, message: error.message });
       else summary.updated += 1;
       continue;
