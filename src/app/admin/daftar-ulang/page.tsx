@@ -97,7 +97,7 @@ export default function Page() {
     {configured && <p className="mb-3 text-sm text-muted-foreground">{loading ? "Memuat…" : `${rows.length} pengisian daftar ulang · ${rows.filter((r) => (r.status ?? "menunggu") === "menunggu").length} menunggu verifikasi`}</p>}
     <div className="grid gap-3">
       {loading ? <Card className="border bg-white p-5 text-sm text-muted-foreground">Memuat…</Card>
-        : rows.length === 0 ? <Card className="border bg-white p-5 text-sm text-muted-foreground">Belum ada daftar ulang masuk. Jalankan migrasi 0018 di Supabase bila tabel belum dibuat.</Card>
+        : rows.length === 0 ? <Card className="border bg-white p-5 text-sm text-muted-foreground">Belum ada daftar ulang masuk.</Card>
         : rows.map((r) => (
           <Card key={r.id} className="border bg-white p-4">
             <div className="flex flex-wrap items-start gap-3">

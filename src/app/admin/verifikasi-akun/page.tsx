@@ -44,7 +44,10 @@ export default function Page() {
       sb.from("access_categories").select("*").eq("active", true).order("sort_order"),
       sb.from("user_categories").select("user_id,category_id,is_primary").is("revoked_at", null),
     ]);
-    const rows = ((profs ?? []) as ProfileRow[]).filter((p) => p.master_ref_type || p.verification_status === "menunggu_persetujuan" || p.role === "viewer");
+    // Tampilkan semua akun non-Super-Administrator: pendaftar mandiri yang menunggu
+    // persetujuan maupun akun guru/siswa yang sudah disetujui (agar kategorinya
+    // dapat ditetapkan/diubah kapan saja oleh Super Administrator).
+    const rows = ((profs ?? []) as ProfileRow[]).filter((p) => p.role !== "administrator");
     setUsers(rows);
     setCategories((cats ?? []) as Category[]);
     const relList = (rels ?? []) as UserCat[];
@@ -92,10 +95,10 @@ export default function Page() {
 
   return (
     <>
-      <AdminPageHeader title="Verifikasi & Persetujuan Akun" description="Periksa registrasi mandiri, setujui/tolak akun, dan tetapkan satu atau beberapa kategori akses untuk satu akun. Pengguna tetap dapat login sebagai Viewer sebelum disetujui." />
+      <AdminPageHeader title="Verifikasi & Persetujuan Akun" description="Periksa registrasi mandiri, setujui/tolak akun, dan tetapkan satu atau beberapa kategori akses untuk satu akun — termasuk akun guru/tenaga kependidikan dan siswa yang sudah disetujui. Pengguna tetap dapat login sebagai Viewer sebelum disetujui." />
       {error && <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {loading ? <Card className="border bg-white p-5 text-sm text-muted-foreground">Memuat…</Card>
-        : users.length === 0 ? <Card className="border bg-white p-5 text-sm text-muted-foreground">Belum ada registrasi mandiri. Jalankan migrasi 0019 di Supabase agar tabel kategori tersedia, lalu data pendaftar akun akan muncul di sini.</Card>
+        : users.length === 0 ? <Card className="border bg-white p-5 text-sm text-muted-foreground">Belum ada pengguna. Akun yang dibuat administrator atau mendaftar mandiri akan muncul di sini.</Card>
         : (
           <div className="grid gap-3">
             {users.map((u) => {
