@@ -312,7 +312,7 @@ export async function getSocialData(): Promise<{ accounts: SocialPlatformInfo[];
     platform: (str(r.platform) as SocialPost["platform"]) || "lainnya",
     author: str(r.author),
     caption: str(r.caption),
-    thumbnail: str(r.thumbnail_url) || "/images/gallery.svg",
+    thumbnail: str(r.thumbnail_url) || ({ instagram: "/images/social/instagram.png", youtube: "/images/social/youtube.png", facebook: "/images/social/facebook.png", tiktok: "/images/social/tiktok.png" } as Record<string, string>)[str(r.platform)] || "/images/gallery.svg",
     url: str(r.url),
     publishedAt: str(r.published_at),
     type: (str(r.type) === "video" ? "video" : "image") as SocialPost["type"],

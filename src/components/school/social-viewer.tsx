@@ -1,11 +1,21 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ExternalLink, X } from "lucide-react";
+import Image from "next/image";
+import { ExternalLink, X, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SocialIcon, PLATFORM_COLORS } from "@/components/school/social";
 import type { SocialPlatform, SocialPlatformInfo } from "@/types";
+
+/** Thumbnail resmi per platform (dibuat khusus untuk akun yang terunggah),
+ *  dipakai sebagai pratinjau di dalam situs sesuai kebijakan embed tiap platform. */
+export const SOCIAL_THUMBNAILS: Partial<Record<SocialPlatform, string>> = {
+  instagram: "/images/social/instagram.png",
+  youtube: "/images/social/youtube.png",
+  facebook: "/images/social/facebook.png",
+  tiktok: "/images/social/tiktok.png",
+};
 
 function youtubeEmbed(url?: string | null): string | null {
   if (!url) return null;
@@ -121,6 +131,24 @@ export function SocialAccountViewer({ accounts }: { accounts: SocialPlatformInfo
             </div>
           ) : (
             <div className="grid gap-4 p-6">
+              {SOCIAL_THUMBNAILS[active.platform] && (
+                <button
+                  type="button"
+                  onClick={() => { if (active.url && confirmLeave(active.url)) window.open(active.url, "_blank", "noopener,noreferrer"); }}
+                  className="group relative block overflow-hidden rounded-2xl border shadow-sm focus:outline-none focus:ring-2 focus:ring-royal"
+                  aria-label={`Lihat ${active.label} resmi sekolah (persetujuan keluar situs)`}
+                >
+                  <span className="relative block aspect-video w-full bg-navy-deep">
+                    <Image src={SOCIAL_THUMBNAILS[active.platform]!} alt={`Thumbnail ${active.label} resmi SMP Empat Lima 3 Kedungpring`} fill sizes="(max-width: 768px) 100vw, 900px" className="object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
+                  </span>
+                  <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-navy-deep/85 to-transparent px-4 pb-3 pt-10 text-left text-xs font-semibold text-white">
+                    <span>Thumbnail {active.label} resmi sekolah</span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 backdrop-blur">
+                      <Play className="h-3.5 w-3.5" aria-hidden /> Lihat tayangan <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                    </span>
+                  </span>
+                </button>
+              )}
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                 <p className="font-semibold">Pratinjau langsung dibatasi oleh platform {active.label}.</p>
                 <p className="mt-1">Untuk keamanan dan kebijakan platform, profil {active.label} tidak dapat ditanam penuh di dalam situs. Anda tetap bisa membukanya dengan persetujuan — Anda akan keluar dari situs sekolah.</p>
