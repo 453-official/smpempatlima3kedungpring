@@ -1,6 +1,6 @@
 export const SITE = {
   name: "SMP EMPAT LIMA 3 KEDUNGPRING",
-  shortName: "SMP453 Kedungpring",
+  shortName: "SMP 45 3 Kedungpring",
   tagline: "Berlandaskan Nilai Religius, Berprestasi, Hidup Sehat & Kompetitif",
   foundation: "Yayasan Pendidikan dan Sosial Al-Ma’arif Nurul Huda Majenang",
   principal: "Drs. H. SAFIUDDIN",

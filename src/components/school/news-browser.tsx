@@ -79,7 +79,7 @@ export function NewsBrowser({ articles }: { articles: NewsArticle[] }) {
                 <div className="flex flex-1 flex-col p-4">
                   <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                     <Clock className="h-3 w-3 shrink-0" aria-hidden />
-                    <span className="shrink-0">{n.publishedAt ? new Date(n.publishedAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "-"}</span>
+                    <span className="shrink-0">{n.publishedAt ? new Date(n.publishedAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" }) : "-"}</span>
                     {n.author && <span className="truncate">· {n.author}</span>}
                   </p>
                   <h3 className="mt-1.5 line-clamp-2 text-[15px] font-bold leading-snug text-navy-deep group-hover:text-royal">{n.title}</h3>

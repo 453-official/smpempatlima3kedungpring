@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Page() {
   const [{ profile }, social] = await Promise.all([getSchoolProfile(), getSocialData()]);
-  const addressLine = `${profile.address}, Kel. ${profile.kelurahan}, Kec. ${profile.kecamatan}, ${profile.kota}, ${profile.provinsi} ${profile.postalCode}, Indonesia`;
+  const addressLine = `${profile.address}, Ds. ${profile.kelurahan}, Kec. ${profile.kecamatan}, ${profile.kota}, ${profile.provinsi} ${profile.postalCode}, Indonesia`;
   const urlOf = (platform: string) => social.accounts.find((a) => a.platform === platform)?.url ?? null;
   const mapSrc = profile.mapEmbedUrl || "https://www.google.com/maps?q=SMP%20Empat%20Lima%203%20Kedungpring%20Lamongan&output=embed";
   return (

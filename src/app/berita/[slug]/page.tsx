@@ -39,7 +39,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         </div>
         <h1 className="text-3xl font-bold leading-tight tracking-tight text-navy-deep sm:text-4xl">{article.title}</h1>
         <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" aria-hidden /> {article.publishedAt ? new Date(article.publishedAt).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "-"}</span>
+          <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" aria-hidden /> {article.publishedAt ? new Date(article.publishedAt).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }) : "-"}</span>
           <span className="inline-flex items-center gap-1.5"><User className="h-4 w-4" aria-hidden /> {article.author}</span>
         </div>
         <div className="mt-4 border-y py-3"><ShareButtons title={article.title} path={`/berita/${article.slug}`} /></div>

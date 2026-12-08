@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { compressAttachmentImage } from "@/lib/supabase/upload-media";
 
-const DOCS = ["Kartu Keluarga", "Akta Kelahiran", "Rapor semester sebelumnya", "Ijazah/SKHUN (jika ada)", "Pas foto", "KTP orang tua/wali"];
+const DOCS = ["Kartu Keluarga", "Akta Kelahiran", "Rapor semester sebelumnya", "Ijazah/SKL (jika ada)", "Pas foto", "KTP orang tua/wali", "Surat keterangan sehat (jika ada)"];
 
 const EMPTY: PpdbSubmission = { fullName: "", nisn: "", birthPlace: "", birthDate: "", gender: "", address: "", parentName: "", parentPhone: "", previousSchool: "", documents: [] };
 

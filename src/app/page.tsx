@@ -40,7 +40,7 @@ export default async function HomePage() {
   const hero = homepageData.settings;
   const schoolName = profileData.profile.name;
   const schoolTagline = profileData.profile.tagline;
-  const visiSekolah = profileData.profile.visi || SITE.visi;
+  const visiSekolah = (profileData.profile.visi || SITE.visi).trim();
   const show = (key: string) => hero.sections[key] !== false;
   const latestNews = newsItems.slice(0, 3);
   const latestPhotos = [...gallery.photos].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, 8);
@@ -317,7 +317,7 @@ export default async function HomePage() {
                   <div className="flex flex-1 flex-col p-4">
                     <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                       <Clock className="h-3 w-3 shrink-0" aria-hidden />
-                      <span className="shrink-0">{new Date(n.publishedAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}</span>
+                      <span className="shrink-0">{new Date(n.publishedAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" })}</span>
                       {n.author && <span className="truncate">· {n.author}</span>}
                     </p>
                     <h3 className="mt-1.5 line-clamp-2 text-[15px] font-bold leading-snug text-navy-deep group-hover:text-royal">{n.title}</h3>
@@ -486,7 +486,7 @@ export default async function HomePage() {
           <div>
             <SectionHeading kicker="Kunjungi Kami" title="Lokasi Sekolah" className="mb-5" />
             <ul className="grid gap-3 text-sm">
-              <li className="flex items-start gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-royal" aria-hidden /><span>{SITE.address.street}, Kel. {SITE.address.kelurahan}, Kec. {SITE.address.kecamatan}, {SITE.address.kota}, {SITE.address.provinsi}, Indonesia</span></li>
+              <li className="flex items-start gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-royal" aria-hidden /><span>{SITE.address.street}, Ds. {SITE.address.kelurahan}, Kec. {SITE.address.kecamatan}, {SITE.address.kota}, {SITE.address.provinsi}, Indonesia</span></li>
               <li className="flex items-start gap-2.5"><MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-royal" aria-hidden /><span>WhatsApp: {profileData.profile.whatsapp || SITE.contact.whatsapp || <em className="text-muted-foreground">Belum tersedia</em>}</span></li>
             </ul>
             <div className="mt-5 flex gap-3">

@@ -10,7 +10,7 @@ import { SITE } from "@/lib/site";
 import { getPpdbSettings, getSchoolProfile } from "@/lib/data/site-server";
 export const metadata: Metadata = { title: "PPDB", description: "Penerimaan Peserta Didik Baru SMP Empat Lima 3 Kedungpring: informasi, persyaratan, jadwal, alur, kuota, FAQ, dan formulir pendaftaran." };
 
-const REQUIREMENTS = ["Kartu Keluarga", "Akta Kelahiran", "Rapor semester sebelumnya", "Ijazah/SKHUN (jika ada)", "Pas foto", "KTP orang tua/wali", "Surat keterangan sehat (jika ada)"];
+const REQUIREMENTS = ["Kartu Keluarga", "Akta Kelahiran", "Rapor semester sebelumnya", "Ijazah/SKL (jika ada)", "Pas foto", "KTP orang tua/wali", "Surat keterangan sehat (jika ada)"];
 const FLOW = [
   { title: "Informasi & Persyaratan", description: "Pelajari syarat, jadwal, dan kuota PPDB." },
   { title: "Siapkan Berkas", description: "Lengkapi dokumen persyaratan." },

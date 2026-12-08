@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Page() {
   const { profile } = await getSchoolProfile();
-  const visi = profile.visi || SITE.visi;
+  const visi = (profile.visi || SITE.visi).trim();
   const misi = profile.misi.length ? profile.misi : SITE.misi;
   return (
     <>
