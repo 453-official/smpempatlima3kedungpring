@@ -139,11 +139,16 @@ async function fetchRealStudentData(studentId: string, profileName: string): Pro
     date: str(g.date).slice(0, 10),
   }));
 
+  const teacherBySubject = new Map<string, string>();
+  for (const r of ((sched ?? []) as Row[])) {
+    const sn = str(r.subject); const tn = str(r.teacher_name);
+    if (sn && tn && !teacherBySubject.has(sn)) teacherBySubject.set(sn, tn);
+  }
   const subjectNames = [...new Set([...assignments.map((a) => a.subject), ...grades.map((g) => g.subject)])].filter(Boolean);
   const subjects = subjectNames.map((name) => ({
     id: name.toLowerCase().replace(/\s+/g, "-"),
     name,
-    teacher: "",
+    teacher: teacherBySubject.get(name) ?? "",
     materialsCount: 0,
     assignmentsPending: assignments.filter((a) => a.subject === name && (a.status === "belum" || a.status === "terlambat")).length,
     quizzesCount: grades.filter((g) => g.subject === name && g.kind !== "tugas").length,

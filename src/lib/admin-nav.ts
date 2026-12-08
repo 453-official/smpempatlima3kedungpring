@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   LayoutDashboard, School, MessageSquareQuote, Newspaper, Image, Video, Layers, Trophy, Megaphone,
-  GraduationCap, Users, BarChart3, CalendarDays, Clock, ClipboardList, ClipboardCheck, Mail, CalendarRange, LayoutGrid, Backpack, RefreshCw, Share2, Menu, Settings2, Search, SlidersHorizontal, Upload, UserCheck, UserCog, Network, Tags,
+  GraduationCap, Users, BarChart3, CalendarDays, Clock, ClipboardList, ClipboardCheck, Mail, CalendarRange, LayoutGrid, Backpack, RefreshCw, Share2, Menu, Settings2, Search, SlidersHorizontal, Upload, UserCheck, UserCog, Network, Tags, Link2,
 } from "lucide-react";
 
 export interface AdminNavItem {
@@ -23,6 +23,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { label: "Pengumuman", href: "/admin/pengumuman", icon: Megaphone },
   { label: "Program sekolah", href: "/admin/program", icon: GraduationCap },
   { label: "Data guru", href: "/admin/guru", icon: Users },
+  { label: "Penugasan guru ke kelas", href: "/admin/penugasan-guru", icon: Link2 },
   { label: "Tahun ajaran", href: "/admin/tahun-ajaran", icon: CalendarRange },
   { label: "Kelas & rombel", href: "/admin/kelas", icon: LayoutGrid },
   { label: "Data siswa", href: "/admin/siswa", icon: Backpack },

@@ -29,8 +29,25 @@ export async function fetchGuruSummary(): Promise<GuruSummary> {
     if (profile && sb) {
       const { data: asg } = await sb.from("assignments").select("id,subject,class_id,title").eq("created_by", profile.userId);
       const myAssignments = (asg ?? []) as Row[];
-      const classIds = [...new Set(myAssignments.map((a) => str(a.class_id)).filter(Boolean))];
-      const subjects = [...new Set(myAssignments.map((a) => str(a.subject)).filter(Boolean))];
+
+      // Fase 2: penugasan resmi guru ke kelas (teacher_classes) digabung dengan
+      // kelas dari tugas yang pernah dibuat — guru tetap terbaca walau belum membuat tugas.
+      let teacherRow: Row | null = null;
+      let assignedClasses: string[] = [];
+      let assignedSubjects: string[] = [];
+      try {
+        const { data: tRow } = await sb.from("teachers").select("id,subject").eq("user_id", profile.userId).maybeSingle();
+        teacherRow = (tRow ?? null) as Row | null;
+        if (teacherRow?.id) {
+          const { data: tc } = await sb.from("teacher_classes").select("class_id,subject").eq("teacher_id", str(teacherRow.id));
+          assignedClasses = ((tc ?? []) as Row[]).map((r) => str(r.class_id)).filter(Boolean);
+          assignedSubjects = ((tc ?? []) as Row[]).map((r) => str(r.subject)).filter(Boolean);
+          if (str(teacherRow.subject)) assignedSubjects.push(str(teacherRow.subject));
+        }
+      } catch { /* tabel penghubung opsional selama masa transisi */ }
+
+      const classIds = [...new Set([...assignedClasses, ...myAssignments.map((a) => str(a.class_id)).filter(Boolean)])];
+      const subjects = [...new Set([...assignedSubjects, ...myAssignments.map((a) => str(a.subject)).filter(Boolean)])];
 
       let totalStudents = 0;
       if (classIds.length) {
@@ -43,7 +60,7 @@ export async function fetchGuruSummary(): Promise<GuruSummary> {
       if (myAssignmentIds.length) {
         const [{ data: subs }, { data: grd }] = await Promise.all([
           sb.from("submissions").select("student_id,assignment_id").in("assignment_id", myAssignmentIds),
-          sb.from("grades").select("student_id,title").in("subject", subjects.length ? subjects : ["__none__"]),
+          sb.from("grades").select("student_id,title").eq("recorded_by", profile.userId).in("subject", subjects.length ? subjects : ["__none__"]),
         ]);
         const gradedKeys = new Set(((grd ?? []) as Row[]).map((g) => `${str(g.student_id)}|${str(g.title)}`));
         const titleByAssignment = new Map(myAssignments.map((a) => [str(a.id), str(a.title)]));
@@ -64,7 +81,13 @@ export async function fetchGuruSummary(): Promise<GuruSummary> {
           sb.from("classes").select("id,name").in("id", classIds),
         ]);
         const classNameById = new Map(((clsRows ?? []) as Row[]).map((c) => [str(c.id), str(c.name)]));
-        scheduleToday = ((sched ?? []) as Row[]).map((r) => ({
+        const schedRows = ((sched ?? []) as Row[]).filter((r) => {
+          if (!teacherRow?.id) return true;
+          const tid = str(r.teacher_id);
+          if (tid) return tid === str(teacherRow.id);
+          return subjects.length === 0 || subjects.includes(str(r.subject));
+        });
+        scheduleToday = schedRows.map((r) => ({
           id: str(r.id),
           subject: str(r.subject),
           className: classNameById.get(str(r.class_id)) ?? "",
