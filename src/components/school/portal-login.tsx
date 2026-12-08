@@ -12,6 +12,11 @@ import { signInWithPassword, fetchSession, landingForRole } from "@/lib/supabase
 
 type PortalApp = { name: string; description: string; status: "terhubung" | "segera" };
 
+// Halaman login utama hanya menawarkan peran pintu masuk portal.
+// Kepala Sekolah, Wali Kelas, dan Admin dimasuki setelah login sebagai guru/tenaga
+// kependidikan melalui dashboard bersama (beralaih kategori), bukan dari daftar ini.
+const LOGIN_ROLE_IDS: UserRole[] = ["administrator", "guru", "siswa"];
+
 // Aplikasi yang terhubung pada satu portal. Nama aplikasi resmi diisi administrator (Fase 2).
 const PORTAL_APPS: PortalApp[] = [
   { name: `${SITE.shortName} — Website & CMS`, description: "Situs resmi & dashboard sekolah", status: "terhubung" },
@@ -73,11 +78,20 @@ export function PortalLogin() {
       }
       setLoginMode("real");
       setState("success");
-      // Multi-kategori: routing menurut kategori akses yang ditetapkan administrator.
+      // Kategori guru/tenaga kependidikan dimasuki dari dashboard bersama guru:
+      // pengguna berkategori guru diarahkan ke sana dulu, lalu beralih kategori
+      // melalui bilah kategori di dashboard atau menu profil akun.
       try {
         const meRes = await fetch("/api/category/me", { cache: "no-store" });
         const me = await meRes.json().catch(() => ({}));
-        const cats = (me?.categories ?? []) as { code: string; dashboard_path: string }[];
+        const cats = (me?.categories ?? []) as { code: string; label: string; dashboard_path: string; legacy_role?: string; isPrimary?: boolean }[];
+        const guruCats = cats.filter((c) => c.legacy_role === "guru");
+        if (guruCats.length) {
+          const primaryGuru = guruCats.find((c) => c.isPrimary) ?? guruCats[0];
+          await fetch("/api/category/switch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: primaryGuru.code }) }).catch(() => {});
+          window.location.assign("/guru/dashboard");
+          return;
+        }
         if (cats.length > 1) { window.location.assign("/pilih-kategori"); return; }
         if (cats.length === 1) {
           await fetch("/api/category/switch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: cats[0].code }) }).catch(() => {});
@@ -190,7 +204,7 @@ export function PortalLogin() {
                 </label>
 
                 <label className="grid gap-1.5 text-sm"><span className="font-medium text-navy-deep">Peran Anda <span className="text-xs font-normal text-muted-foreground">(satu portal; kategori Anda ditentukan server)</span></span>
-                  <select value={role} onChange={(e) => setRole(e.target.value as UserRole)} className="rounded-lg border bg-white px-3 py-2.5">{USER_ROLES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</select></label>
+                  <select value={role} onChange={(e) => setRole(e.target.value as UserRole)} className="rounded-lg border bg-white px-3 py-2.5">{USER_ROLES.filter((r) => LOGIN_ROLE_IDS.includes(r.id)).map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</select></label>
                 <p className="-mt-1 text-xs text-muted-foreground">{USER_ROLES.find((r) => r.id === role)?.description}</p>
 
                 <div className="flex items-center justify-between gap-3">
