@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Music2, MessageCircle, Globe, Play, BadgeCheck, Clock } from "lucide-react";
+import { Music2, MessageCircle, Globe, Play, BadgeCheck, Clock, ExternalLink } from "lucide-react";
 import { Facebook, Instagram, Youtube } from "./brand-icons";
 import type { SocialPlatform, SocialPlatformInfo, SocialPost } from "@/types";
 import { Card } from "@/components/ui/card";
@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SimulatedBadge } from "./common";
 import { cn } from "@/lib/utils";
+import { confirmLeave } from "./social-viewer";
 
 export function SocialIcon({ platform, className }: { platform: SocialPlatform; className?: string }) {
   const props = { className: cn("h-4 w-4", className), "aria-hidden": true } as const;
@@ -84,9 +85,13 @@ export function SocialPostCard({ post }: { post: SocialPost }) {
             {isNaN(date.getTime()) ? post.publishedAt : date.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
           </span>
           {post.url && post.url !== "#" ? (
-            <Link href={post.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-royal hover:underline">
-              Lihat postingan asli →
-            </Link>
+            <button
+              type="button"
+              onClick={() => { if (confirmLeave(post.url)) window.open(post.url, "_blank", "noopener,noreferrer"); }}
+              className="inline-flex items-center gap-1 font-semibold text-royal hover:underline"
+            >
+              Lihat postingan asli <ExternalLink className="h-3 w-3" aria-hidden />
+            </button>
           ) : (
             <span className="italic">Tautan asli diisi admin</span>
           )}
@@ -123,8 +128,13 @@ export function SocialAccountRow({ account, onToggle, onChange }: {
         </label>
       )}
       {account.url ? (
-        <Button asChild variant="outline" size="sm">
-          <Link href={account.url} target="_blank" rel="noopener noreferrer">Buka akun <BadgeCheck className="h-3.5 w-3.5" /></Link>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => { if (account.url && confirmLeave(account.url)) window.open(account.url, "_blank", "noopener,noreferrer"); }}
+        >
+          Buka akun <BadgeCheck className="h-3.5 w-3.5" />
         </Button>
       ) : null}
     </div>

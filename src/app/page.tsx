@@ -439,9 +439,12 @@ export default async function HomePage() {
       {show("showSocial") && (<>
       <section className="py-16 sm:py-20">
         <Container>
-          <SectionHeading kicker="Terhubung" title="Media Sosial" description={socialData.source === "mock" ? "Pusat informasi media sosial sekolah. Konten di bawah ini data contoh." : "Postingan terbaru dari media sosial resmi sekolah."} align="center" className="mb-8" />
-          {socialData.source === "mock" && <div className="mb-6 flex justify-center"><SimulatedBadge label="Konten simulasi — bukan postingan akun resmi" /></div>}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{socialPosts.map((p) => <SocialPostCard key={p.id} post={p} />)}</div>
+          <SectionHeading kicker="Terhubung" title="Media Sosial" description="Akun dan postingan resmi sekolah." align="center" className="mb-8" />
+          {socialPosts.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{socialPosts.map((p) => <SocialPostCard key={p.id} post={p} />)}</div>
+          ) : (
+            <p className="mx-auto max-w-2xl text-center text-sm text-muted-foreground">Postingan media sosial belum tersedia. Ikuti akun resmi sekolah melalui halaman Media Sosial.</p>
+          )}
           <div className="mt-8 text-center"><Button asChild variant="outline"><Link href="/media-sosial">Social Media Gallery <ArrowRight className="h-4 w-4" /></Link></Button></div>
         </Container>
       </section>

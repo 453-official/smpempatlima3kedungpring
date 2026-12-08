@@ -288,12 +288,14 @@ export async function getPublishedPrograms(): Promise<{ items: SchoolProgram[]; 
 
 export async function getSocialData(): Promise<{ accounts: SocialPlatformInfo[]; posts: SocialPost[]; source: "supabase" | "mock" }> {
   const sb = anonClient();
-  if (!sb) return { accounts: MOCK_SOCIAL_ACCOUNTS, posts: MOCK_SOCIAL_POSTS, source: "mock" };
+  if (!sb) return { accounts: [], posts: [], source: "mock" };
   const [a, p] = await Promise.all([
     sb.from("social_accounts").select("*").order("order_idx", { ascending: true }),
     sb.from("social_posts").select("*").order("published_at", { ascending: false }).limit(24),
   ]);
-  if (a.error || p.error) return { accounts: MOCK_SOCIAL_ACCOUNTS, posts: MOCK_SOCIAL_POSTS, source: "mock" };
+  // Bila DB terkonfigurasi, tampilkan data nyata dari DB (bisa kosong) — jangan
+  // jatuh ke konten simulasi/mock agar situs hanya menampilkan konten resmi.
+  if (a.error || p.error) return { accounts: [], posts: [], source: "supabase" };
   const accounts = ((a.data ?? []) as Row[]).map((r): SocialPlatformInfo => ({
     id: str(r.id),
     platform: (str(r.platform) as SocialPlatformInfo["platform"]) || "lainnya",

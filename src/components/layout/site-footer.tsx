@@ -7,9 +7,10 @@ import { usePathname } from "next/navigation";
 import { MapPin, Mail, Phone, MessageCircle, Music2 } from "lucide-react";
 import { Facebook, Instagram, Youtube } from "@/components/school/brand-icons";
 import { NAV_ITEMS, SITE } from "@/lib/site";
-import type { NavItem } from "@/types";
+import type { NavItem, SocialPlatformInfo } from "@/types";
+import { confirmLeave } from "@/components/school/social-viewer";
 
-export function SiteFooter({ nav, contact }: { nav?: NavItem[]; contact?: { whatsapp: string; email: string; phone: string } } = {}) {
+export function SiteFooter({ nav, contact, socialAccounts = [] }: { nav?: NavItem[]; contact?: { whatsapp: string; email: string; phone: string }; socialAccounts?: SocialPlatformInfo[] } = {}) {
   const items = nav && nav.length ? nav : (NAV_ITEMS as NavItem[]);
   const pathname = usePathname();
   const hidden = pathname?.startsWith("/admin") || pathname?.startsWith("/login") || pathname?.startsWith("/siswa") || pathname?.startsWith("/wali-kelas") || pathname?.startsWith("/kepala-sekolah") || pathname?.startsWith("/guru");
@@ -84,10 +85,14 @@ export function SiteFooter({ nav, contact }: { nav?: NavItem[]; contact?: { what
             </li>
           </ul>
           <div className="mt-5 flex items-center gap-3" aria-label="Media sosial">
-            {SITE.social.facebook && <a href={SITE.social.facebook} aria-label="Facebook" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="Facebook sekolah"><Facebook className="h-4 w-4" aria-hidden /></a>}
-            {SITE.social.instagram && <a href={SITE.social.instagram} aria-label="Instagram" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="Instagram sekolah"><Instagram className="h-4 w-4" aria-hidden /></a>}
-            {SITE.social.youtube && <a href={SITE.social.youtube} aria-label="YouTube" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="YouTube sekolah"><Youtube className="h-4 w-4" aria-hidden /></a>}
-            {SITE.social.tiktok && <a href={SITE.social.tiktok} aria-label="TikTok" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title="TikTok sekolah"><Music2 className="h-4 w-4" aria-hidden /></a>}
+            {socialAccounts.map((acc) => {
+              const Icon = acc.platform === "facebook" ? Facebook : acc.platform === "instagram" ? Instagram : acc.platform === "youtube" ? Youtube : Music2;
+              return (
+                <button key={acc.id} type="button" aria-label={acc.label || acc.platform} onClick={() => { if (acc.url && confirmLeave(acc.url)) window.open(acc.url, "_blank", "noopener,noreferrer"); }} className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white" title={acc.label || acc.platform}>
+                  <Icon className="h-4 w-4" aria-hidden />
+                </button>
+              );
+            })}
             <Link href="/media-sosial" aria-label="Semua media sosial" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 transition-colors hover:border-cyan-soft hover:text-white"><span className="text-xs font-bold" aria-hidden>···</span></Link>
           </div>
         </div>
@@ -95,7 +100,19 @@ export function SiteFooter({ nav, contact }: { nav?: NavItem[]; contact?: { what
         {/* Media sosial + peta singkat */}
         <div>
           <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-white">Media Sosial</h2>
-          <p className="text-sm text-slate-400">Belum ada akun media sosial resmi yang dikonfirmasi.</p>
+          {socialAccounts.length > 0 ? (
+            <ul className="grid gap-2 text-sm">
+              {socialAccounts.map((acc) => (
+                <li key={acc.id}>
+                  <button type="button" onClick={() => { if (acc.url && confirmLeave(acc.url)) window.open(acc.url, "_blank", "noopener,noreferrer"); }} className="text-left transition-colors hover:text-white">
+                    {acc.label || acc.platform}{acc.username ? ` (${acc.username})` : ""}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-slate-400">Belum ada akun media sosial resmi yang dikonfirmasi.</p>
+          )}
           <Link href="/media-sosial" className="mt-3 inline-block rounded-lg border border-white/10 px-4 py-2 text-sm font-medium transition-colors hover:border-cyan-soft hover:text-white">
             Semua Media Sosial
           </Link>

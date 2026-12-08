@@ -6,10 +6,11 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getJsonSetting, saveJsonSetting } from "@/lib/services/settings-store";
 import { DEFAULT_REGISTRATION_MESSAGES, type RegistrationMessages } from "@/lib/registration-messages";
+import { ADMIN_NAV } from "@/lib/admin-nav";
 
-interface SiteForm { siteName: string; tagline: string; email: string; whatsapp: string; mapEmbedUrl: string; maintenanceMode: boolean; registrationMessages: RegistrationMessages }
+interface SiteForm { siteName: string; tagline: string; email: string; whatsapp: string; mapEmbedUrl: string; maintenanceMode: boolean; registrationMessages: RegistrationMessages; hiddenAdminMenus: string[] }
 
-const EMPTY: SiteForm = { siteName: "", tagline: "", email: "", whatsapp: "", mapEmbedUrl: "", maintenanceMode: false, registrationMessages: { ...DEFAULT_REGISTRATION_MESSAGES } };
+const EMPTY: SiteForm = { siteName: "", tagline: "", email: "", whatsapp: "", mapEmbedUrl: "", maintenanceMode: false, registrationMessages: { ...DEFAULT_REGISTRATION_MESSAGES }, hiddenAdminMenus: [] };
 
 export default function Page() {
   const [f, setF] = useState<SiteForm>(EMPTY);
@@ -24,6 +25,7 @@ export default function Page() {
       setF({
         ...EMPTY, ...data, maintenanceMode: maintenanceMode ?? false,
         registrationMessages: { ...DEFAULT_REGISTRATION_MESSAGES, ...(data.registrationMessages ?? {}) },
+        hiddenAdminMenus: Array.isArray(data.hiddenAdminMenus) ? data.hiddenAdminMenus : [],
       });
       setId(id);
     }).finally(() => setLoading(false));
@@ -31,6 +33,8 @@ export default function Page() {
 
   const set = (k: keyof SiteForm, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
   const setReg = (k: keyof RegistrationMessages, v: string) => setF((x) => ({ ...x, registrationMessages: { ...x.registrationMessages, [k]: v } }));
+  const toggleHidden = (href: string) =>
+    setF((x) => ({ ...x, hiddenAdminMenus: x.hiddenAdminMenus.includes(href) ? x.hiddenAdminMenus.filter((h) => h !== href) : [...x.hiddenAdminMenus, href] }));
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,6 +63,18 @@ export default function Page() {
           <label className="grid gap-1 text-sm"><span className="font-medium">Pesan setelah terdaftar (email & kata sandi)</span><textarea value={f.registrationMessages.successEmail} onChange={(e) => setReg("successEmail", e.target.value)} rows={3} className="rounded-lg border px-3 py-2" disabled={loading} /></label>
           <label className="grid gap-1 text-sm"><span className="font-medium">Pesan setelah terdaftar (Google Login)</span><textarea value={f.registrationMessages.successGoogle} onChange={(e) => setReg("successGoogle", e.target.value)} rows={3} className="rounded-lg border px-3 py-2" disabled={loading} /></label>
           <label className="grid gap-1 text-sm"><span className="font-medium">Pesan status menunggu persetujuan (halaman akun)</span><textarea value={f.registrationMessages.pending} onChange={(e) => setReg("pending", e.target.value)} rows={3} className="rounded-lg border px-3 py-2" disabled={loading} /></label>
+        </fieldset>
+        <fieldset className="grid gap-2 rounded-xl border border-royal/15 bg-royal/5 p-4">
+          <legend className="px-1 text-sm font-bold text-navy-deep">Menu Dashboard Admin</legend>
+          <p className="text-xs text-muted-foreground">Centang menu untuk <strong>menyembunyikannya</strong> dari sidebar dan daftar menu. Halaman tetap tersimpan dan berfungsi, hanya dapat dibuka lewat URL langsung oleh peran yang berhak.</p>
+          <div className="mt-1 grid gap-1 sm:grid-cols-2">
+            {ADMIN_NAV.map((m) => (
+              <label key={m.href} className="flex items-center gap-2 rounded-lg bg-white px-2.5 py-1.5 text-sm">
+                <input type="checkbox" className="h-4 w-4 accent-royal" checked={f.hiddenAdminMenus.includes(m.href)} onChange={() => toggleHidden(m.href)} disabled={loading} />
+                <span className={f.hiddenAdminMenus.includes(m.href) ? "text-muted-foreground line-through" : "text-navy-deep"}>{m.label}</span>
+              </label>
+            ))}
+          </div>
         </fieldset>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.maintenanceMode} onChange={(e) => set("maintenanceMode", e.target.checked)} className="h-4 w-4 accent-royal" disabled={loading} />Mode pemeliharaan</label>
         <div className="flex items-center gap-3"><Button type="submit" disabled={busy || loading}>{busy ? "Menyimpan…" : "Simpan"}</Button>{saved && <span className="text-sm text-emerald-700">Tersimpan ke Supabase.</span>}</div>

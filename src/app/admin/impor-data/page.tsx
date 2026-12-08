@@ -1,16 +1,24 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, Loader2, Upload } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, History, Loader2, Upload } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/admin-kit";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { parsePeopleCsv, TEMPLATE_GURU, TEMPLATE_SISWA } from "@/lib/csv";
+import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 type ImportType = "guru" | "siswa";
 interface ImportSummary {
   ok: boolean; type: ImportType; total: number; added: number; updated: number; skipped: number;
   errors: { line: number; message: string }[];
+  savedFile?: { name: string; path: string } | null;
+}
+interface HistoryEntry {
+  id: string; action: string | null; created_at: string | null;
+  fileName: string; path: string | null; total: number; added: number; updated: number; skipped: number;
+  signedUrl?: string;
 }
 
 export default function Page() {
@@ -21,7 +29,38 @@ export default function Page() {
   const [summary, setSummary] = useState<ImportSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [historyBusy, setHistoryBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // Riwayat impor: baris audit_logs import_master_* + tautan signed URL untuk berkas CSV asli.
+  const loadHistory = useCallback(async () => {
+    const sb = createClient();
+    if (!sb) return;
+    setHistoryBusy(true);
+    try {
+      const { data } = await sb.from("audit_logs").select("id,action,meta,created_at").like("action", "import_master_%").order("created_at", { ascending: false }).limit(10);
+      const entries: HistoryEntry[] = await Promise.all(((data ?? []) as Record<string, unknown>[]).map(async (r) => {
+        const meta = (typeof r.meta === "string" ? JSON.parse(r.meta) : (r.meta ?? {})) as Record<string, unknown>;
+        const path = typeof meta.path === "string" ? meta.path : null;
+        let signedUrl: string | undefined;
+        if (path) {
+          const { data: s } = await sb.storage.from("documents").createSignedUrl(path, 3600);
+          signedUrl = s?.signedUrl ?? undefined;
+        }
+        return {
+          id: String(r.id), action: r.action ? String(r.action) : null, created_at: r.created_at ? String(r.created_at) : null,
+          fileName: String(meta.fileName ?? "data.csv"), path,
+          total: Number(meta.total ?? 0), added: Number(meta.added ?? 0), updated: Number(meta.updated ?? 0), skipped: Number(meta.skipped ?? 0),
+          signedUrl,
+        };
+      }));
+      setHistory(entries);
+    } catch { /* riwayat opsional */ }
+    finally { setHistoryBusy(false); }
+  }, []);
+
+  useEffect(() => { if (isSupabaseConfigured()) void loadHistory(); }, [loadHistory]);
 
   const preview = useMemo(() => (csv ? parsePeopleCsv(csv) : { rows: [], errors: [], headers: [] }), [csv]);
 
@@ -43,11 +82,12 @@ export default function Page() {
       const res = await fetch("/api/admin/master-import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, csv }),
+        body: JSON.stringify({ type, csv, fileName }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error || "Gagal mengimpor data.");
       setSummary(data as ImportSummary);
+      await loadHistory();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal mengimpor data.");
     } finally { setBusy(false); }
@@ -131,8 +171,35 @@ export default function Page() {
               <ul className="mt-2 grid gap-1 text-xs text-amber-900">{summary.errors.slice(0, 10).map((e, i) => <li key={i}>Baris {e.line}: {e.message}</li>)}</ul>
             )}
             <p className="mt-2 text-xs text-emerald-800">Data langsung dipakai verifikasi registrasi akun. Periksa Admin → Data Guru / Data Siswa untuk melihat hasilnya.</p>
+            <p className="mt-1 text-xs text-emerald-800">{summary.savedFile ? `Berkas CSV asli tersimpan di arsip dokumen privat sebagai “${summary.savedFile.name}” dan dapat dibuka dari Riwayat impor di bawah.` : "Berkas CSV asli tidak terarsip pada impor ini; data hasil impor tetap tersimpan di database."}</p>
           </Card>
         )}
+
+        <Card className="border bg-white p-5">
+          <h2 className="flex items-center gap-2 font-bold text-navy-deep"><History className="h-5 w-5 text-royal" aria-hidden /> Riwayat impor &amp; berkas terunggah</h2>
+          <p className="mt-1 text-xs text-muted-foreground">Berkas CSV asli disimpan privat di arsip dokumen (bucket documents). Tautan buka berlaku 1 jam dan hanya untuk administrator yang berhak.</p>
+          {historyBusy && history.length === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">Memuat riwayat…</p>
+          ) : history.length === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">Belum ada impor yang tercatat.</p>
+          ) : (
+            <ul className="mt-3 grid gap-2">
+              {history.map((h) => (
+                <li key={h.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-cream px-3 py-2 text-sm">
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold text-navy-deep">{h.fileName} <span className="font-normal text-muted-foreground">· {h.action === "import_master_guru" ? "Guru/Tendik" : "Siswa"}</span></span>
+                    <span className="block text-xs text-muted-foreground">{h.created_at ? new Date(h.created_at).toLocaleString("id-ID") : "-"} · {h.total} baris · {h.added} ditambah · {h.updated} diperbarui · {h.skipped} dilewati</span>
+                  </span>
+                  {h.signedUrl ? (
+                    <a href={h.signedUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-royal underline">Lihat CSV</a>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">{h.path ? "Tautan tidak tersedia" : "Berkas tidak terarsip"}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
       </div>
     </>
   );

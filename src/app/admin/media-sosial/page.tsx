@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { AdminPageHeader } from "@/components/admin/admin-kit";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { SocialAccountRow, SocialStatusBadge, SOCIAL_STATUS_LABELS } from "@/components/school/social";
-import { MOCK_SOCIAL_ACCOUNTS, MOCK_SOCIAL_POSTS } from "@/lib/data/content";
+import { SocialAccountRow, SOCIAL_STATUS_LABELS } from "@/components/school/social";
+import { MOCK_SOCIAL_ACCOUNTS } from "@/lib/data/content";
 import { listRows, saveRows } from "@/lib/services/settings-store";
 import { RefCrud } from "@/components/admin/ref-crud";
 import type { SocialConnectionStatus, SocialPlatformInfo } from "@/types";
@@ -19,6 +19,8 @@ export default function Page() {
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const [syncMsg, setSyncMsg] = useState<string | null>(null);
 
   useEffect(() => {
     listRows<Record<string, unknown>>("social_accounts", { column: "order_idx" }).then((rows) => {
@@ -66,9 +68,30 @@ export default function Page() {
     finally { setBusy(false); }
   };
 
-  return (<><AdminPageHeader title="Media sosial" description="Pengaturan akun resmi, status koneksi, urutan, dan tampil feed. Tersimpan ke Supabase." />
+  const syncNow = async () => {
+    setSyncing(true); setSyncMsg(null); setError(null);
+    try {
+      const res = await fetch("/api/social/sync", { method: "POST" });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; error?: string };
+      if (!res.ok || data.ok === false) throw new Error(data.error || "Gagal menyinkronkan.");
+      setSyncMsg(data.message || "Sinkronisasi selesai.");
+      // muat ulang status terbaru
+      const rows = await listRows<Record<string, unknown>>("social_accounts", { column: "order_idx" });
+      if (rows.length) {
+        setAccounts(rows.map((r) => ({
+          id: String(r.id), platform: (String(r.platform) as SocialPlatformInfo["platform"]) || "lainnya",
+          label: String(r.label ?? ""), url: r.url ? String(r.url) : null, username: r.username ? String(r.username) : null,
+          enabled: r.enabled !== false, order: Number(r.order_idx ?? 0), showFeed: r.show_feed !== false,
+          connectionStatus: (String(r.connection_status) as SocialConnectionStatus) || "belum_dikonfigurasi",
+        })).sort((a, b) => a.order - b.order));
+      }
+    } catch (err) { setError(err instanceof Error ? err.message : "Gagal menyinkronkan."); }
+    finally { setSyncing(false); }
+  };
+
+  return (<><AdminPageHeader title="Media sosial" description="Kelola akun resmi sekolah, tautan, dan postingan yang tampil di situs. Tersimpan ke Supabase." />
     {error && <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-    <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Koneksi API/OAuth aktual memerlukan kredensial resmi tiap platform dan belum dikonfigurasi. Sinkronisasi feed otomatis belum aktif; postingan contoh pada pratinjau ditandai simulasi.</div>
+    <div className="mb-3 rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">Isi URL akun resmi yang sudah dikonfirmasi, simpan, lalu klik <strong>Sinkronkan sekarang</strong>. Status koneksi diperbarui dari tautan resmi yang terisi. Pengambilan postingan otomatis baru aktif setelah kredensial API resmi tiap platform dikonfigurasi (tanpa scraping); untuk sekarang postingan dikelola lewat daftar “Postingan media sosial” di bawah.</div>
     <Card className="mb-6 border bg-white p-5">
       <h2 className="mb-4 font-bold text-navy-deep">Akun Media Sosial</h2>
       {loading ? <p className="text-sm text-muted-foreground">Memuat…</p> : <div className="grid gap-3">
@@ -92,8 +115,11 @@ export default function Page() {
 
     <Card className="mb-6 border bg-white p-5">
       <h2 className="mb-3 font-bold text-navy-deep">Sinkronisasi Konten</h2>
-      <p className="text-sm text-muted-foreground">Arsitektur siap mengambil postingan terbaru via API resmi / embed resmi setelah token platform dikonfigurasi administrator. Tanpa scraping. Saat ini feed publik membaca tabel postingan di database.</p>
-      <Button className="mt-3" variant="outline" disabled title="Memerlukan kredensial platform resmi">Sinkronkan sekarang (menunggu kredensial)</Button>
+      <p className="text-sm text-muted-foreground">Menyinkronkan status akun resmi berdasarkan tautan yang tersimpan. Pengambilan postingan otomatis via API resmi/ embed resmi baru aktif setelah kredensial platform dikonfigurasi (tanpa scraping). Saat ini feed publik membaca postingan dari database.</p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <Button variant="outline" onClick={syncNow} disabled={syncing || loading}>{syncing ? "Menyinkronkan…" : "Sinkronkan sekarang"}</Button>
+        {syncMsg && <span className="text-sm text-emerald-700">{syncMsg}</span>}
+      </div>
     </Card>
 
     <div className="mb-6">
@@ -122,8 +148,5 @@ export default function Page() {
       />
     </div>
 
-    <Card className="border bg-white p-5">
-      <h2 className="mb-3 font-bold text-navy-deep">Pratinjau Feed ({MOCK_SOCIAL_POSTS.length} konten simulasi)</h2>
-      <ul className="grid gap-2 text-sm">{MOCK_SOCIAL_POSTS.map((p) => <li key={p.id} className="flex items-center gap-2 border-b py-2 last:border-0"><span className="font-medium capitalize">{p.platform}</span><span className="line-clamp-1 text-muted-foreground">{p.caption}</span><span className="ml-auto shrink-0"><SocialStatusBadge status="belum_dikonfigurasi" /></span></li>)}</ul>
-    </Card></>);
+  </>);
 }

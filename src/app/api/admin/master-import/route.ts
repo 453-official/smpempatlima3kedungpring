@@ -26,9 +26,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Hanya administrator yang dapat mengimpor data induk." }, { status: 403 });
   }
 
-  let body: { type?: string; csv?: string };
-  try { body = (await req.json()) as { type?: string; csv?: string }; }
+  let body: { type?: string; csv?: string; fileName?: string };
+  try { body = (await req.json()) as { type?: string; csv?: string; fileName?: string }; }
   catch { return NextResponse.json({ error: "Permintaan tidak valid." }, { status: 400 }); }
+  const fileName = String(body.fileName ?? "data.csv").replace(/[^\w.\- ]/g, "").slice(0, 120) || "data.csv";
   const type = body.type as ImportType;
   if (type !== "guru" && type !== "siswa") return NextResponse.json({ error: "Jenis data harus guru atau siswa." }, { status: 400 });
   if (!body.csv || body.csv.length > 2_000_000) return NextResponse.json({ error: "Berkas CSV kosong atau terlalu besar (maks 2 MB)." }, { status: 400 });
@@ -88,11 +89,30 @@ export async function POST(req: Request) {
     else summary.added += 1;
   }
 
+  // Arsipkan berkas CSV asli di bucket privat `documents` agar dapat dilihat kembali
+  // dari halaman Impor data (tautan signed URL), bukan hanya hasil impornya.
+  let savedFile: { name: string; path: string } | null = null;
+  try {
+    const rand = Array.from(crypto.getRandomValues(new Uint8Array(8))).map((x) => x.toString(16).padStart(2, "0")).join("");
+    const path = `master-import/${Date.now()}-${rand}.csv`;
+    const up = await sb.storage.from("documents").upload(path, new Blob([body.csv], { type: "text/csv" }), { contentType: "text/csv", upsert: false });
+    if (!up.error) savedFile = { name: fileName, path };
+  } catch { /* impor tetap berhasil walau arsip gagal */ }
+
   await sb.from("audit_logs").insert({
     actor_id: user.id,
     action: `import_master_${type}`,
-    metadata: { total: parsed.rows.length, added: summary.added, updated: summary.updated, skipped: summary.skipped, errors: summary.errors.length },
+    entity: "master_import",
+    meta: {
+      fileName,
+      path: savedFile?.path ?? null,
+      total: parsed.rows.length,
+      added: summary.added,
+      updated: summary.updated,
+      skipped: summary.skipped,
+      errors: summary.errors.length,
+    },
   }).then(() => {}, () => {});
 
-  return NextResponse.json({ ok: true, type, total: parsed.rows.length, ...summary });
+  return NextResponse.json({ ok: true, type, total: parsed.rows.length, savedFile, ...summary });
 }

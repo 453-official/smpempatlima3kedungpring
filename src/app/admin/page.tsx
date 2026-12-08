@@ -12,6 +12,7 @@ import { PUBLISHED_NEWS, MOCK_NEWS } from "@/lib/data/news";
 import { MOCK_ALBUMS, MOCK_EVENTS, MOCK_PHOTOS, MOCK_VIDEOS, MOCK_ANNOUNCEMENTS, MOCK_PROGRAMS, MOCK_TEACHERS, MOCK_ACHIEVEMENTS } from "@/lib/data/content";
 import { ADMIN_NAV } from "@/lib/admin-nav";
 import { isAdminPengelolaPath } from "@/types/roles";
+import { isMenuHidden, useHiddenAdminMenus } from "@/hooks/use-hidden-admin-menus";
 import { useEffect, useState } from "react";
 import { SyncCenter } from "@/components/admin/sync-center";
 
@@ -65,7 +66,10 @@ export default function AdminDashboard() {
     fetch("/api/auth/session").then((r) => r.json()).then((d) => setRole(d?.user?.role ?? "administrator")).catch(() => setRole("administrator"));
   }, []);
   const restricted = role === "admin_pengelola";
-  const menus = restricted ? ADMIN_NAV.filter((m) => isAdminPengelolaPath(m.href)) : ADMIN_NAV;
+  const hiddenMenus = useHiddenAdminMenus();
+  const menus = ADMIN_NAV
+    .filter((m) => !isMenuHidden(m.href, hiddenMenus))
+    .filter((m) => (restricted ? isAdminPengelolaPath(m.href) : true));
   const drafts = newsStatus.draft;
   const scheduled = newsStatus.scheduled;
 

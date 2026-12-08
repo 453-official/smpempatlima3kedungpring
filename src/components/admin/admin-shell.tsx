@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { SessionGuard, BackToSite } from "@/components/layout/session-guard";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { isAdminPengelolaPath } from "@/types/roles";
+import { isMenuHidden, useHiddenAdminMenus } from "@/hooks/use-hidden-admin-menus";
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -40,9 +41,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   const isRestricted = role === "admin_pengelola";
-  // Menu pengelola disaring dengan whitelist yang sama seperti middleware,
+  const hiddenMenus = useHiddenAdminMenus();
+  // Menu yang disembunyikan Super Administrator tidak tampil, tetapi halamannya
+  // tetap tersimpan dan hanya bisa dibuka peran berhak lewat URL langsung.
+  // Menu pengelola juga disaring dengan whitelist yang sama seperti middleware,
   // agar tidak ada item menu yang berujung redirect saat diklik.
-  const navItems = isRestricted ? ADMIN_NAV.filter((n) => isAdminPengelolaPath(n.href)) : ADMIN_NAV;
+  const navItems = ADMIN_NAV
+    .filter((n) => !isMenuHidden(n.href, hiddenMenus))
+    .filter((n) => (isRestricted ? isAdminPengelolaPath(n.href) : true));
 
   const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname?.startsWith(href));
 

@@ -5,7 +5,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { SITE } from "@/lib/site";
-import { getNavigation, getSchoolProfile, getSeoSettings } from "@/lib/data/site-server";
+import { getNavigation, getSchoolProfile, getSeoSettings, getSocialData } from "@/lib/data/site-server";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -51,7 +51,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [{ items: nav }, { profile }] = await Promise.all([getNavigation(), getSchoolProfile()]);
+  const [{ items: nav }, { profile }, socialData] = await Promise.all([getNavigation(), getSchoolProfile(), getSocialData()]);
+  const socialAccounts = socialData.accounts.filter((a) => a.enabled && a.url);
   return (
     <html lang="id" className={`${inter.variable} ${jakarta.variable} h-full antialiased`}>
       <body className="min-h-screen flex flex-col bg-background text-foreground">
@@ -62,7 +63,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main id="main" className="flex-1">
           {children}
         </main>
-        <SiteFooter nav={nav} contact={{ whatsapp: profile.whatsapp, email: profile.email, phone: profile.phone }} />
+        <SiteFooter nav={nav} contact={{ whatsapp: profile.whatsapp, email: profile.email, phone: profile.phone }} socialAccounts={socialAccounts} />
         <BottomNav whatsapp={profile.whatsapp} />
       </body>
     </html>
