@@ -28,31 +28,42 @@ const TONES = [
 ] as const;
 
 /**
- * Pola ubin Metro: HP 4 kolom (1 lebar penuh + 6 setengah),
- * desktop 6 kolom (4+2, 2+2+2, 3+3) — rapat tanpa ruang kosong.
+ * Pola ubin Metro mengikuti jumlah item:
+ * - 7 item: HP (4 kolom) 4 / 2+2 / 2+2 / 2+2; desktop (6 kolom) 4+2, 2+2+2, 3+3.
+ * - 8 item: HP 4 / 2+2 / 2+2 / 2+2 / 4; desktop 3+3, 2+2+2, 2+2+2.
+ * Keduanya rapat tanpa ruang kosong.
  */
-const SPANS = [
-  "col-span-4 lg:col-span-4",
-  "col-span-2 lg:col-span-2",
-  "col-span-2 lg:col-span-2",
-  "col-span-2 lg:col-span-2",
-  "col-span-2 lg:col-span-2",
-  "col-span-2 lg:col-span-3",
-  "col-span-2 lg:col-span-3",
-] as const;
+function spanFor(i: number, count: number): { cls: string; wide: boolean } {
+  if (count === 8) {
+    if (i === 0) return { cls: "col-span-4 lg:col-span-3", wide: true };
+    if (i === 1) return { cls: "col-span-2 lg:col-span-3", wide: false };
+    if (i === count - 1) return { cls: "col-span-4 lg:col-span-2", wide: true };
+    return { cls: "col-span-2 lg:col-span-2", wide: false };
+  }
+  const SPANS = [
+    "col-span-4 lg:col-span-4",
+    "col-span-2 lg:col-span-2",
+    "col-span-2 lg:col-span-2",
+    "col-span-2 lg:col-span-2",
+    "col-span-2 lg:col-span-2",
+    "col-span-2 lg:col-span-3",
+    "col-span-2 lg:col-span-3",
+  ];
+  return { cls: SPANS[i % SPANS.length], wide: i === 0 || i >= 5 };
+}
 
-export function EditorialCategoryCards({ items }: { items: EditorialCategoryItem[] }) {
+export function EditorialCategoryCards({ items, kicker = "Program" }: { items: EditorialCategoryItem[]; kicker?: string }) {
   return (
     <div className="grid grid-cols-4 gap-2 [grid-auto-flow:dense] sm:gap-3">
       {items.map((item, i) => {
         const Icon = item.icon;
         const number = String(i + 1).padStart(2, "0");
-        const isWide = i === 0 || i >= 5;
+        const { cls: spanCls, wide: isWide } = spanFor(i, items.length);
         return (
           <Link
             key={item.href}
             href={item.href}
-            className={`group relative flex h-full flex-col overflow-hidden rounded-[1.25rem] text-white shadow-md shadow-navy-deep/15 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-navy-deep/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal focus-visible:ring-offset-2 active:scale-[0.98] sm:rounded-[1.4rem] ${SPANS[i % SPANS.length]} ${isWide ? "min-h-[148px] sm:min-h-[168px]" : "min-h-[186px] sm:min-h-[208px]"}`}
+            className={`group relative flex h-full flex-col overflow-hidden rounded-[1.25rem] text-white shadow-md shadow-navy-deep/15 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-navy-deep/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal focus-visible:ring-offset-2 active:scale-[0.98] sm:rounded-[1.4rem] ${spanCls} ${isWide ? "min-h-[148px] sm:min-h-[168px]" : "min-h-[186px] sm:min-h-[208px]"}`}
             style={{ background: TONES[i % TONES.length], padding: "clamp(0.8rem,3vw,1.25rem)" }}
             aria-label={`${item.label} — ${item.description}`}
           >
@@ -72,7 +83,7 @@ export function EditorialCategoryCards({ items }: { items: EditorialCategoryItem
                 className="pt-1 font-semibold uppercase tracking-[0.18em] text-white/70"
                 style={{ fontSize: "clamp(0.65rem,2.4vw,0.75rem)" }}
               >
-                {number} / Program
+                {number} / {kicker}
               </span>
             </span>
 
