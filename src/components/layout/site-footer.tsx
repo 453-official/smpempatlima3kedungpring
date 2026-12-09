@@ -23,7 +23,7 @@ export function SiteFooter({ nav, contact, socialAccounts = [] }: { nav?: NavIte
     <footer className="mt-16 bg-navy-deep text-slate-300">
       {/* CTA strip */}
       <div className="border-b border-white/10 bg-royal/20">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 sm:px-6 md:flex-row lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 sm:px-6 md:flex-row lg:px-8">
           <div>
             <p className="text-lg font-bold text-white">Tertarik bergabung di {SITE.name}?</p>
             <p className="text-sm text-slate-300">Lihat informasi PPDB tahun ajaran baru dan prosedur pendaftaran.</p>
@@ -35,7 +35,7 @@ export function SiteFooter({ nav, contact, socialAccounts = [] }: { nav?: NavIte
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-9 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
         {/* Brand */}
         <div>
           <Link href="/" className="flex items-center gap-3" aria-label={`${SITE.name} - Beranda`}>

@@ -98,7 +98,7 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
       )}
     >
       <div aria-hidden className="h-0.5 bg-gradient-to-r from-royal via-cyan-soft to-orange-soft" />
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-16 lg:px-8">
         {/* Brand */}
         <Link href="/" className="flex min-w-0 items-center gap-3" aria-label={`${SITE.name} - Beranda`}>
           <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-white p-0.5 shadow-lg shadow-royal/30 ring-1 ring-white/40 transition-transform duration-300 hover:scale-105">
@@ -130,7 +130,7 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
                     data-active={active || undefined}
                     onClick={() => setOpenMenu(openMenu === item.href ? null : item.href)}
                     className={cn(
-                      "nav-link flex items-center gap-1 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-300",
+                      "nav-link flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-300",
                       active ? "bg-white/10 text-cyan-soft" : "text-slate-200 hover:bg-white/5 hover:text-white"
                     )}
                   >
@@ -168,7 +168,7 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
                 aria-current={active ? "page" : undefined}
                 data-active={active || undefined}
                 className={cn(
-                  "nav-link rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-300",
+                  "nav-link rounded-lg px-3 py-2 text-sm font-medium transition-all duration-300",
                   active ? "bg-white/10 text-white" : "text-slate-200 hover:bg-white/5 hover:text-white"
                 )}
               >

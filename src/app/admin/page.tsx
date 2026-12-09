@@ -90,19 +90,19 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card className="border bg-white p-5">
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <Card className="border bg-white p-4">
           <h2 className="mb-4 font-bold text-navy-deep">Status Konten</h2>
           <DonutChart title="Berita berdasarkan status" totalLabel="Artikel" data={[{ label: "Terbit", value: newsStatus.published, color: "#10b981" }, { label: "Draft", value: drafts, color: "#94a3b8" }, { label: "Terjadwal", value: scheduled, color: "#f59e42" }]} />
         </Card>
-        <Card className="border bg-white p-5">
+        <Card className="border bg-white p-4">
           <h2 className="mb-4 font-bold text-navy-deep">Aktivitas Konten</h2>
           <BarChart data={[{ label: "Berita", value: stats[1]?.value ?? 0 }, { label: "Foto", value: stats[2]?.value ?? 0 }, { label: "Album", value: stats[8]?.value ?? 0 }, { label: "Video", value: stats[3]?.value ?? 0 }, { label: "Prestasi", value: stats[4]?.value ?? 0 }, { label: "Pengumuman", value: stats[5]?.value ?? 0 }]} />
         </Card>
       </div>
 
       {/* Quick actions */}
-      <Card className="mt-6 border bg-white p-5">
+      <Card className="mt-4 border bg-white p-4">
         <h2 className="mb-4 font-bold text-navy-deep">Aksi Cepat</h2>
         <div className="flex flex-wrap gap-2">
           <Link href="/admin/berita/baru" className="inline-flex items-center gap-1 rounded-xl border border-royal/15 bg-gradient-to-r from-white to-royal/5 px-3.5 py-2 text-sm font-semibold text-navy-deep shadow-sm transition hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-md">+ Berita baru</Link>
@@ -118,7 +118,7 @@ export default function AdminDashboard() {
       {!restricted && <div className="mt-8"><SyncCenter /></div>}
 
       {/* Manajemen sistem website */}
-      {!restricted && <Card className="mt-6 border bg-white p-5">
+      {!restricted && <Card className="mt-4 border bg-white p-4">
         <h2 className="mb-4 font-bold text-navy-deep">Manajemen Sistem Website</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Link href="/admin/pengaturan" className="rounded-xl border border-royal/15 bg-gradient-to-br from-white to-royal/5 px-4 py-3 text-sm shadow-sm transition hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-md"><p className="font-semibold text-navy-deep">Pengaturan umum</p><p className="text-xs text-muted-foreground">Identitas, kontak, peta</p></Link>
@@ -129,7 +129,7 @@ export default function AdminDashboard() {
       </Card>}
 
       {/* All menus */}
-      <Card className="mt-6 border bg-white p-5">
+      <Card className="mt-4 border bg-white p-4">
         <h2 className="mb-4 font-bold text-navy-deep">{restricted ? "Seluruh Informasi Situs (Pengelola Dasar)" : "Semua Menu Dashboard — Kelola Seluruh Sistem"}</h2>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {menus.map((m) => <Link key={m.href} href={m.href} className="flex items-center gap-2 rounded-xl border border-royal/10 bg-gradient-to-r from-white to-cream px-3 py-2.5 text-sm font-medium shadow-sm transition hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-md"><m.icon className="h-4 w-4 text-royal" aria-hidden />{m.label}</Link>)}

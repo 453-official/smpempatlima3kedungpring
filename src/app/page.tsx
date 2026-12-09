@@ -123,7 +123,7 @@ export default async function HomePage() {
 
       {/* ================= SAMBUTAN KEPALA SEKOLAH ================= */}
       {show("showWelcome") && (<>
-      <section id="sambutan" className="scroll-mt-24 py-16 sm:py-20">
+      <section id="sambutan" className="scroll-mt-24 py-10 sm:py-12">
         <Container className="grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-2xl border bg-muted shadow-xl">
             <Image src="/images/profile.svg" alt={`Foto ${SITE.principal}`} fill sizes="(max-width: 1024px) 80vw, 25vw" className="object-cover" />
@@ -157,7 +157,7 @@ export default async function HomePage() {
       </>)}
       {/* ================= PROFIL SINGKAT ================= */}
       {show("showAbout") && (<>
-      <section className="bg-cream py-16 sm:py-20">
+      <section className="bg-cream py-10 sm:py-12">
         <Container className="grid items-center gap-10 lg:grid-cols-2">
           <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border shadow-lg">
             <Image src="/images/foto-sekolah.jpg" alt="Foto sekolah" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
@@ -192,14 +192,14 @@ export default async function HomePage() {
       </>)}
       {/* ================= STATISTIK & INFOGRAFIS ================= */}
       {show("showStats") && (<>
-      <section className="py-16 sm:py-20">
+      <section className="py-10 sm:py-12">
         <Container>
           <SectionHeading
             kicker="Data Sekolah"
             title="Statistik & Infografis"
             description="Angka peserta didik resmi TP 2026/2027. Data Rapor Pendidikan resmi."
             align="center"
-            className="mb-10"
+            className="mb-6"
           />
           <div className="mb-6 flex justify-center"><SimulatedBadge label={`Data resmi · TP ${STUDENT_STATS.academicYear}`} /></div>
 
@@ -257,7 +257,7 @@ export default async function HomePage() {
       </>)}
       {/* ================= RAPOR PENDIDIKAN 2025 (DATA RESMI KOSP) ================= */}
       {show("showRapor") && (<>
-      <section className="bg-cream py-16 sm:py-20">
+      <section className="bg-cream py-10 sm:py-12">
         <Container className="max-w-4xl">
           <SectionHeading kicker={`Sumber resmi · KOSP TP ${KOSP.academicYear}`} title="Rapor Pendidikan 2025" description="Capaian riil sekolah (bukan data simulasi). Menjadi dasar Perencanaan Berbasis Data (PBD) siklus Identifikasi–Refleksi–Benahi (IRB)." align="center" className="mb-8" />
           <div className="grid gap-4 sm:grid-cols-3">
@@ -391,7 +391,7 @@ export default async function HomePage() {
       </>)}
       {/* ================= PENGUMUMAN ================= */}
       {show("showAnnouncements") && (<>
-      <section className="bg-cream py-16 sm:py-20">
+      <section className="bg-cream py-10 sm:py-12">
         <Container className="grid gap-8 lg:grid-cols-[1.4fr_0.8fr]">
           <div>
             <SectionHeading kicker="Papan Informasi Digital" title="Pengumuman" className="mb-6" />
@@ -448,9 +448,9 @@ export default async function HomePage() {
       </>)}
       {/* ================= PERKEMBANGAN KEGIATAN (TIMELINE) ================= */}
       {show("showTimeline") && (<>
-      <section className="py-16 sm:py-20">
+      <section className="py-10 sm:py-12">
         <Container className="max-w-4xl">
-          <SectionHeading kicker="Perkembangan Kegiatan Sekolah" title="Infographic Timeline" description={hero.timeline.length ? "Garis waktu perkembangan kegiatan sekolah." : "Garis waktu perkembangan kegiatan (contoh)."} align="center" className="mb-10" />
+          <SectionHeading kicker="Perkembangan Kegiatan Sekolah" title="Infographic Timeline" description={hero.timeline.length ? "Garis waktu perkembangan kegiatan sekolah." : "Garis waktu perkembangan kegiatan (contoh)."} align="center" className="mb-6" />
           <Timeline
             title="Dokumentasi Tahunan"
             items={hero.timeline.length ? hero.timeline : [
@@ -466,7 +466,7 @@ export default async function HomePage() {
       </>)}
       {/* ================= MEDIA SOSIAL ================= */}
       {show("showSocial") && (<>
-      <section className="py-16 sm:py-20">
+      <section className="py-10 sm:py-12">
         <Container>
           <SectionHeading kicker="Terhubung" title="Media Sosial" description="Akun dan postingan resmi sekolah." align="center" className="mb-8" />
           {socialPosts.length > 0 ? (
@@ -481,7 +481,7 @@ export default async function HomePage() {
       </>)}
       {/* ================= LOKASI ================= */}
       {show("showMap") && (<>
-      <section className="bg-cream py-16 sm:py-20">
+      <section className="bg-cream py-10 sm:py-12">
         <Container className="grid items-center gap-8 lg:grid-cols-2">
           <div>
             <SectionHeading kicker="Kunjungi Kami" title="Lokasi Sekolah" className="mb-5" />

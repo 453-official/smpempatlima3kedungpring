@@ -60,7 +60,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           onClick={() => setOpen(false)}
           aria-current={isActive(item.href) ? "page" : undefined}
           className={cn(
-            "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+            "flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-200 active:scale-[0.98]",
             isActive(item.href) ? "bg-gradient-to-r from-royal to-cyan-soft/70 font-semibold text-white shadow-lg shadow-royal/40" : "text-slate-300 hover:bg-white/5 hover:text-white"
           )}
         >
@@ -86,7 +86,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b bg-white/90 px-4 shadow-[0_12px_32px_-20px_rgba(10,21,51,0.4)] backdrop-blur lg:px-6">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b bg-white/90 px-4 lg:h-16 shadow-[0_12px_32px_-20px_rgba(10,21,51,0.4)] backdrop-blur lg:px-6">
           <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-royal via-cyan-soft to-orange-soft" />
           <div className="flex items-center gap-2">
             <Sheet open={open} onOpenChange={setOpen}>

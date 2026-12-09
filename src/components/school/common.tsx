@@ -34,8 +34,8 @@ export function SectionHeading({
           {align === "center" && <span aria-hidden className="h-px w-8 bg-gradient-to-l from-royal via-cyan-soft to-orange-soft" />}
         </p>
       )}
-      <h2 className="text-2xl font-bold tracking-tight text-navy-deep sm:text-4xl">{title}</h2>
-      {description && <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">{description}</p>}
+      <h2 className="text-[1.55rem] font-bold leading-tight tracking-tight text-navy-deep sm:text-[2rem]">{title}</h2>
+      {description && <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">{description}</p>}
     </div>
   );
 }
