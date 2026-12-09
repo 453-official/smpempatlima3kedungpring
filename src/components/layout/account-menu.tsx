@@ -15,7 +15,8 @@ import {
 import { cn } from "@/lib/utils";
 
 interface MeData {
-  user: { name?: string; role?: string } | null;
+  user: { name?: string; role?: string; avatarUrl?: string | null } | null;
+  isSuperAdmin?: boolean;
   categories?: { code: string; label: string; dashboard_path?: string; isPrimary?: boolean }[];
   activeCategory?: { code: string; label: string; dashboard_path?: string } | null;
 }
@@ -124,7 +125,12 @@ export function AccountMenu({ loginPath = "/login", fallback = null }: { loginPa
         onClick={() => setOpen((v) => !v)}
         className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-royal text-xs font-bold text-white shadow-sm ring-2 ring-white/30 transition hover:bg-royal/90 focus:outline-none focus-visible:ring-cyan-soft"
       >
-        {initialsOf(user?.name, user?.role)}
+        {user?.avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={user.avatarUrl} alt="" className="h-full w-full rounded-full object-cover" />
+        ) : (
+          initialsOf(user?.name, user?.role)
+        )}
       </button>
       {open && (
         <>

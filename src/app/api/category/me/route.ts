@@ -16,7 +16,7 @@ export async function GET() {
 
   const { data: profile } = await db
     .from("profiles")
-    .select("id,name,email,role,active,verification_status,approval_note,whatsapp,identity_masked,registered_group,master_ref_type,teaching_subjects")
+    .select("id,name,email,role,active,verification_status,approval_note,whatsapp,identity_masked,registered_group,master_ref_type,teaching_subjects,avatar_url")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -34,7 +34,10 @@ export async function GET() {
   const activeCode = cookieStore.get(ACTIVE_CATEGORY_COOKIE)?.value ?? null;
   const active = categories.find((c) => c.code === activeCode) ?? categories.find((c) => c.isPrimary) ?? categories[0] ?? null;
 
+  const isSuperAdmin = profile?.role === "administrator" || categories.some((c) => String((c as { legacy_role?: string }).legacy_role ?? "") === "administrator");
+
   return NextResponse.json({
+    isSuperAdmin,
     user: {
       id: user.id,
       email: user.email,
@@ -48,6 +51,7 @@ export async function GET() {
       teachingSubjects: profile?.teaching_subjects,
       identityMasked: profile?.identity_masked,
       registeredGroup: profile?.registered_group,
+      avatarUrl: profile?.avatar_url ?? null,
     },
     categories,
     activeCategory: active,

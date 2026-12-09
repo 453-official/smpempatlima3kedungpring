@@ -19,10 +19,39 @@ export async function POST(req: Request) {
   const { data: { user } } = await serverSb.auth.getUser();
   if (!user) return NextResponse.json({ error: "Silakan login terlebih dahulu." }, { status: 401 });
 
-  let body: { whatsapp?: unknown; password?: unknown; subjects?: unknown; email?: unknown };
-  try { body = (await req.json()) as { whatsapp?: unknown; password?: unknown; subjects?: unknown; email?: unknown }; }
+  let body: { whatsapp?: unknown; password?: unknown; subjects?: unknown; email?: unknown; avatarUrl?: unknown };
+  try { body = (await req.json()) as { whatsapp?: unknown; password?: unknown; subjects?: unknown; email?: unknown; avatarUrl?: unknown }; }
   catch { return NextResponse.json({ error: "Permintaan tidak valid." }, { status: 400 }); }
 
+  const hasAvatar = body.avatarUrl !== undefined;
+  let avatarNorm: string | null = null;
+  if (hasAvatar && body.avatarUrl !== null) {
+    const raw = String(body.avatarUrl ?? "").trim();
+    let ok = false;
+    try {
+      const u = new URL(raw);
+      ok = u.protocol === "https:" && u.pathname.includes("/storage/v1/object/public/") && raw.length <= 1000;
+    } catch { ok = false; }
+    if (!ok) return NextResponse.json({ error: "URL foto profil tidak valid." }, { status: 400 });
+    avatarNorm = raw;
+  }
+  if (hasAvatar) {
+    // Foto profil Super Administrator dikunci oleh sistem.
+    const { data: profRow } = await serverSb.from("profiles").select("role").eq("id", user.id).maybeSingle();
+    let effectiveSuper = (profRow as { role?: string } | null)?.role === "administrator";
+    if (!effectiveSuper) {
+      const sb2 = createAdminSupabase();
+      if (sb2) {
+        const { data: rels } = await sb2.from("user_categories").select("category_id").eq("user_id", user.id).is("revoked_at", null);
+        const ids = ((rels ?? []) as { category_id?: string }[]).map((r) => r.category_id).filter((x): x is string => Boolean(x));
+        if (ids.length > 0) {
+          const { data: cats } = await sb2.from("access_categories").select("legacy_role,active").in("id", ids);
+          effectiveSuper = ((cats ?? []) as { legacy_role?: string; active?: boolean }[]).some((c) => c.active !== false && String(c.legacy_role ?? "") === "administrator");
+        }
+      }
+    }
+    if (effectiveSuper) return NextResponse.json({ error: "Foto profil Super Administrator dikunci oleh sistem." }, { status: 403 });
+  }
   const hasWhatsapp = body.whatsapp !== undefined;
   const hasSubjects = body.subjects !== undefined;
   const hasPassword = typeof body.password === "string" && body.password.trim() !== "";
@@ -31,7 +60,7 @@ export async function POST(req: Request) {
   if (hasEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
     return NextResponse.json({ error: "Alamat email baru tidak valid." }, { status: 400 });
   }
-  if (!hasWhatsapp && !hasSubjects && !hasPassword && !hasEmail) return NextResponse.json({ error: "Tidak ada perubahan untuk disimpan." }, { status: 400 });
+  if (!hasWhatsapp && !hasSubjects && !hasPassword && !hasEmail && !hasAvatar) return NextResponse.json({ error: "Tidak ada perubahan untuk disimpan." }, { status: 400 });
 
   let whatsappNorm: string | null | undefined;
   if (hasWhatsapp) {
@@ -41,12 +70,13 @@ export async function POST(req: Request) {
     }
   }
 
-  if (hasWhatsapp || hasSubjects) {
+  if (hasWhatsapp || hasSubjects || hasAvatar) {
     const sb = createAdminSupabase();
     if (!sb) return NextResponse.json({ error: "Layanan akun belum dikonfigurasi." }, { status: 503 });
     const patch: Record<string, unknown> = {};
     if (hasWhatsapp) patch.whatsapp = whatsappNorm;
     if (hasSubjects) patch.teaching_subjects = String(body.subjects ?? "").trim().slice(0, 200) || null;
+    if (hasAvatar) patch.avatar_url = avatarNorm;
     const { error } = await sb.from("profiles").update(patch).eq("id", user.id);
     if (error) return NextResponse.json({ error: "Gagal menyimpan pengaturan." }, { status: 500 });
   }
