@@ -16,7 +16,7 @@ export function SessionGuard({ loginPath, idleMs, warnMs, variant = "light" }: {
     <Dialog open={warning} onOpenChange={(o) => { if (!o) stayActive(); }}>
       <DialogContent className="max-w-md" data-variant={variant}>
         <DialogTitle className="flex items-center gap-2">Sesi akan berakhir</DialogTitle>
-        <p className="text-sm text-muted-foreground">Anda tidak aktif. Demi keamanan, Anda akan <strong>keluar otomatis</strong> dan perlu <strong>login kembali</strong>. Waktu tersisa <strong className="text-navy-deep">{secondsLeft}s</strong>.</p>
+        <p className="text-sm text-muted-foreground">Anda tidak aktif atau meninggalkan aplikasi terlalu lama. Demi keamanan, Anda akan <strong>keluar otomatis</strong> dan perlu <strong>login kembali</strong>. Waktu tersisa <strong className="text-navy-deep">{secondsLeft}s</strong>.</p>
         <div className="mt-4 flex justify-end gap-2"><Button variant="outline" onClick={logout}><LogOut className="h-4 w-4" /> Keluar sekarang</Button><Button onClick={stayActive}><RefreshCw className="h-4 w-4" /> Tetap masuk</Button></div>
       </DialogContent>
     </Dialog>

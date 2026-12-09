@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { signOut } from "@/lib/supabase/sign-in";
+import { SessionGuard } from "@/components/layout/session-guard";
 import { DEFAULT_REGISTRATION_MESSAGES, fetchRegistrationMessages } from "@/lib/registration-messages";
 import { uploadMediaFile } from "@/lib/supabase/upload-media";
 
@@ -127,6 +128,7 @@ export default function Page() {
 
   return (
     <>
+      <SessionGuard loginPath="/login" />
       <PageHero kicker="Akun Saya" title="Status Akun" description="Profil, status verifikasi, dan kategori akses yang telah ditetapkan administrator." crumbs={[{ label: "Akun" }]} />
       <Container className="max-w-3xl py-12">
         {loading ? <Card className="border bg-card p-6 text-sm text-muted-foreground">Memuat status akun…</Card>
