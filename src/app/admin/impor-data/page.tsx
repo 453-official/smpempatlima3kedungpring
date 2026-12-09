@@ -5,7 +5,7 @@ import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, History, Loader
 import { AdminPageHeader } from "@/components/admin/admin-kit";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { parsePeopleCsv, TEMPLATE_GURU, TEMPLATE_SISWA } from "@/lib/csv";
+import { parsePeopleCsv, parseXlsxToText, TEMPLATE_GURU, TEMPLATE_SISWA } from "@/lib/csv";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -68,19 +68,21 @@ export default function Page() {
   const readFile = async (file: File | undefined) => {
     if (!file) return;
     setError(null); setSummary(null);
-    if (!/\.csv$/i.test(file.name) && file.type !== "text/csv") {
-      setError("Berkas harus berformat .csv (bisa disimpan dari Excel/Google Sheets).");
+    const isXlsx = /\.xlsx$/i.test(file.name) || file.type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    const isDelimited = /\.(csv|tsv|txt)$/i.test(file.name) || file.type === "text/csv" || file.type === "text/tab-separated-values" || file.type === "text/plain";
+    if (!isXlsx && !isDelimited) {
+      setError("Berkas harus berupa CSV/TSV (simpan dari Excel dengan Save As → CSV) atau tabel Excel .xlsx.");
       return;
     }
     if (file.size > 2 * 1024 * 1024) { setError("Berkas melebihi 2 MB."); return; }
     try {
-      const text = await file.text();
+      const text = isXlsx ? await parseXlsxToText(await file.arrayBuffer()) : await file.text();
       setFileName(file.name);
       setCsv(text);
       // Gulir ke pratinjau agar tombol impor langsung terlihat (sering terlewat di bawah).
       window.setTimeout(() => previewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
     } catch {
-      setError("Berkas tidak dapat dibaca. Coba simpan ulang sebagai berkas CSV (UTF-8) dari Excel/Google Sheets, lalu unggah kembali.");
+      setError("Berkas tidak dapat dibaca. Coba simpan ulang sebagai CSV (Save As → CSV) atau .xlsx dari Excel/Google Sheets, lalu unggah kembali.");
     }
   };
 
@@ -140,8 +142,8 @@ export default function Page() {
           >
             <FileSpreadsheet className="mx-auto h-9 w-9 text-royal" aria-hidden />
             <p className="mt-2 font-semibold text-navy-deep">Seret & letakkan CSV di sini, atau pilih berkas</p>
-            <p className="mt-1 text-xs text-muted-foreground">Maks 2 MB · kolom: {type === "guru" ? "nama, NUPTK" : "nama, NISN, kelas (opsional)"} · pemisah koma atau titik koma</p>
-            <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" aria-label="Pilih berkas CSV" onChange={(e) => { void readFile(e.target.files?.[0]); e.target.value = ""; }} />
+            <p className="mt-1 text-xs text-muted-foreground">Maks 2 MB · kolom: {type === "guru" ? "nama, NUPTK" : "nama, NISN, kelas (opsional)"} · berkas CSV/TSV (pemisah koma, titik koma, atau tab) atau tabel Excel .xlsx</p>
+            <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden" aria-label="Pilih berkas CSV" onChange={(e) => { void readFile(e.target.files?.[0]); e.target.value = ""; }} />
             <Button type="button" variant="outline" className="mt-3" onClick={() => fileRef.current?.click()}><Upload className="h-4 w-4" aria-hidden /> Pilih Berkas CSV</Button>
             {fileName && <p className="mt-2 text-sm font-medium text-royal">{fileName}</p>}
           </div>
