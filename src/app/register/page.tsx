@@ -148,9 +148,9 @@ export default function Page() {
             {step === 2 && (
               <section className="grid gap-4 rounded-2xl border bg-card p-5 sm:p-6" aria-label={`Verifikasi identitas ${selected.label}`}>
                 <h2 className="font-bold text-navy-deep">Verifikasi Identitas — {selected.label}</h2>
-                <p className="text-sm text-muted-foreground">Nama dan {selected.idLabel} harus sama persis dengan data induk sekolah. Kami tidak menampilkan apakah {selected.idLabel} seseorang terdaftar.</p>
+                <p className="text-sm text-muted-foreground">Yang menjadi patokan adalah <strong className="text-navy-deep">{selected.idLabel}</strong> yang sudah terdaftar di database sekolah — nama cukup diisi untuk formulir, nama resmi akun diambil dari data sekolah. Kami tidak menampilkan apakah {selected.idLabel} seseorang terdaftar.</p>
                 <div className="grid gap-1.5">
-                  <Label htmlFor="regName">Nama Lengkap (sesuai database sekolah) *</Label>
+                  <Label htmlFor="regName">Nama Lengkap *</Label>
                   <Input id="regName" value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama lengkap" autoComplete="name" />
                 </div>
                 <div className="grid gap-1.5">

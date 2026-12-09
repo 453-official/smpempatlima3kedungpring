@@ -17,7 +17,6 @@ function rateLimited(ip: string): boolean {
   return cur.count > 5;
 }
 
-const norm = (s: string) => s.trim().toLowerCase();
 const digits = (s: string) => (s ?? "").replace(/\D/g, "");
 
 export async function POST(req: Request) {
@@ -30,6 +29,9 @@ export async function POST(req: Request) {
     const group = String(b.group ?? "");
     const name = String(b.name ?? "").trim();
     const identity = digits(String(b.identity ?? ""));
+    // Nama hanya syarat formulir diisi; yang menjadi patokan LOGIN/registrasi
+    // adalah ID terdaftar (NUPTK guru/tendik atau NISN siswa) — nama akun
+    // resmi diambil dari data induk sekolah, bukan dari ketikan pendaftar.
     if (!name || identity.length < 6) return NextResponse.json({ error: GENERIC }, { status: 400 });
 
     const sb = createAdminSupabase();
@@ -38,14 +40,21 @@ export async function POST(req: Request) {
     let found: { id: string; fullName: string; type: MasterRefType } | null = null;
 
     if (group === "guru") {
-      const { data } = await sb.from("teachers").select("id,name,nuptk").eq("nuptk", identity).maybeSingle();
-      if (data && norm(String(data.name)) === norm(name)) found = { id: String(data.id), fullName: String(data.name), type: "personnel" };
+      const candidates = identity.length === 15 ? [identity, identity.padStart(16, "0")] : [identity];
+      for (const cand of candidates) {
+        const { data } = await sb.from("teachers").select("id,name,nuptk").eq("nuptk", cand).maybeSingle();
+        if (data) { found = { id: String(data.id), fullName: String(data.name), type: "personnel" }; break; }
+      }
     } else if (group === "siswa" || group === "alumni") {
-      const { data } = await sb.from("students").select("id,name,nisn,student_status,active").eq("nisn", identity).maybeSingle();
-      if (data && norm(String(data.name)) === norm(name)) {
-        const isAlumni = String(data.student_status ?? "") === "alumni";
-        if (group === "alumni" && isAlumni) found = { id: String(data.id), fullName: String(data.name), type: "alumni" };
-        if (group === "siswa" && !isAlumni) found = { id: String(data.id), fullName: String(data.name), type: "student" };
+      const candidates = identity.length === 9 ? [identity, identity.padStart(10, "0")] : [identity];
+      for (const cand of candidates) {
+        const { data } = await sb.from("students").select("id,name,nisn,student_status,active").eq("nisn", cand).maybeSingle();
+        if (data) {
+          const isAlumni = String(data.student_status ?? "") === "alumni";
+          if (group === "alumni" && isAlumni) found = { id: String(data.id), fullName: String(data.name), type: "alumni" };
+          if (group === "siswa" && !isAlumni) found = { id: String(data.id), fullName: String(data.name), type: "student" };
+          break;
+        }
       }
     } else {
       return NextResponse.json({ error: GENERIC }, { status: 400 });
