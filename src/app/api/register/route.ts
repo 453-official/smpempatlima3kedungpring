@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { verifyIdentityToken } from "@/lib/supabase/identity-token";
+import { pushToSuperAdmins } from "@/lib/push";
 
 export async function POST(req: Request) {
   try {
@@ -86,6 +87,13 @@ export async function POST(req: Request) {
       status_before: null,
       status_after: "menunggu_verifikasi_email",
       note: `Registrasi mandiri (${payload.group})`,
+    });
+
+    await pushToSuperAdmins(sb, {
+      title: "Pendaftar akun baru",
+      body: `${payload.name} (${payload.group}) mendaftar dan menunggu verifikasi email & persetujuan.`,
+      url: "/admin/verifikasi-akun",
+      tag: "new-registration",
     });
 
     return NextResponse.json({ ok: true });

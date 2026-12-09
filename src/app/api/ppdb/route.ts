@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { uploadAttachments, validateAttachmentFiles, type UploadedDoc } from "@/lib/supabase/upload-attachments";
 import { rateLimited } from "@/lib/rate-limit";
+import { pushToSuperAdmins } from "@/lib/push";
 
 type Payload = Record<string, string>;
 
@@ -48,6 +49,12 @@ export async function POST(req: Request) {
       documents: [...documents, ...uploaded],
     });
     if (error) return NextResponse.json({ error: "Gagal menyimpan." }, { status: 500 });
+    await pushToSuperAdmins(sb, {
+      title: "Pendaftar PPDB baru",
+      body: `${b.fullName} baru saja mengirim formulir PPDB.`,
+      url: "/admin/pendaftar",
+      tag: "new-ppdb",
+    });
     return NextResponse.json({ ok: true, uploaded: uploaded.length });
   } catch { return NextResponse.json({ error: "Permintaan tidak valid." }, { status: 400 }); }
 }

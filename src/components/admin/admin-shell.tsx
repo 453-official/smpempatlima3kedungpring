@@ -18,6 +18,15 @@ import { isMenuHidden, useHiddenAdminMenus } from "@/hooks/use-hidden-admin-menu
 
 interface AdminNotifItem { id: string; kind: string; title: string; detail: string; href: string | null; at: string }
 
+function urlBase64ToUint8Array(base64: string): Uint8Array {
+  const padding = "=".repeat((4 - (base64.length % 4)) % 4);
+  const normalized = (base64 + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(normalized);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+
 /** Lonceng notifikasi Super Administrator: aktivitas pengguna lain (bukan oleh super admin ini sendiri). */
 function AdminNotifications() {
   const [items, setItems] = useState<AdminNotifItem[]>([]);
@@ -25,6 +34,8 @@ function AdminNotifications() {
   const [uid, setUid] = useState<string>("");
   const [unread, setUnread] = useState(0);
   const [forbidden, setForbidden] = useState(false);
+  const [pushOn, setPushOn] = useState<boolean | null>(null);
+  const [pushBusy, setPushBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -51,6 +62,43 @@ function AdminNotifications() {
     const t = setInterval(() => { void load(); }, 60000);
     return () => clearInterval(t);
   }, [load]);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        if (!("serviceWorker" in navigator)) { setPushOn(false); return; }
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        setPushOn(Boolean(sub));
+      } catch { setPushOn(false); }
+    })();
+  }, []);
+
+  const togglePush = async () => {
+    setPushBusy(true);
+    try {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) throw new Error("Browser ini tidak mendukung notifikasi perangkat.");
+      const reg = await navigator.serviceWorker.ready;
+      const existing = await reg.pushManager.getSubscription();
+      if (existing) {
+        await fetch("/api/push/subscribe", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: existing.endpoint }) }).catch(() => {});
+        await existing.unsubscribe();
+        setPushOn(false);
+        return;
+      }
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") throw new Error("Izin notifikasi ditolak browser.");
+      const keyRes = await fetch("/api/push/subscribe", { cache: "no-store" });
+      const keyJson = (await keyRes.json().catch(() => ({}))) as { publicKey?: string | null; configured?: boolean };
+      if (!keyJson.publicKey) throw new Error("Kunci notifikasi server belum dikonfigurasi.");
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(keyJson.publicKey) as BufferSource });
+      const res = await fetch("/api/push/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sub.toJSON()) });
+      if (!res.ok) throw new Error("Gagal menyimpan langganan notifikasi.");
+      setPushOn(true);
+    } catch (e) {
+      window.alert(e instanceof Error ? e.message : "Gagal mengubah notifikasi perangkat.");
+    } finally { setPushBusy(false); }
+  };
 
   const toggle = () => {
     const next = !open;
@@ -107,6 +155,13 @@ function AdminNotifications() {
                 </ul>
               )}
             </div>
+            {!forbidden && (
+              <div className="border-t bg-cream/70 px-4 py-2.5">
+                <button type="button" onClick={() => void togglePush()} disabled={pushBusy || pushOn === null} className="w-full rounded-lg border border-royal/25 bg-white px-3 py-2 text-xs font-bold text-royal transition hover:bg-royal/5 disabled:opacity-60">
+                  {pushBusy ? "Memproses…" : pushOn ? "Notifikasi perangkat: AKTIF (ketuk untuk mematikan)" : "Aktifkan notifikasi ke perangkat ini"}
+                </button>
+              </div>
+            )}
           </div>
         </>
       )}

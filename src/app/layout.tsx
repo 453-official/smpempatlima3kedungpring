@@ -5,6 +5,8 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { GlobalNoticePopup } from "@/components/layout/global-notice-popup";
+import { PwaRegister } from "@/components/layout/pwa-register";
+import { PwaInstallChip } from "@/components/layout/pwa-install-chip";
 import { SITE } from "@/lib/site";
 import { getMaintenanceMode, getNavigation, getSchoolProfile, getSeoSettings, getSocialData } from "@/lib/data/site-server";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -96,6 +98,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {showChrome && <SiteFooter nav={nav} contact={{ whatsapp: profile.whatsapp, email: profile.email, phone: profile.phone }} socialAccounts={socialAccounts} />}
         {showChrome && <BottomNav whatsapp={profile.whatsapp} />}
         <GlobalNoticePopup />
+        <PwaRegister />
+        <PwaInstallChip />
       </body>
     </html>
   );
