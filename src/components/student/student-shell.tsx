@@ -10,6 +10,7 @@ import { SessionGuard, BackToSite } from "@/components/layout/session-guard";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { clearSession } from "@/hooks/use-auto-logout";
 import { accountDisplayName, useSessionProfile } from "@/hooks/use-session-profile";
+import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 
 const NAV = [
   { label: "Ringkasan", href: "/siswa/dashboard", icon: Home, short: "Home" },
@@ -28,6 +29,7 @@ export function StudentShell({ student, children, notifications = 0 }: { student
   const pathname = usePathname();
   const isActive = (href: string) => pathname === href || pathname?.startsWith(href + "/");
   const session = useSessionProfile();
+  const navAutoHidden = useHideOnScroll();
   const displayName = accountDisplayName(session?.name, student?.name, "Siswa");
   // Alumni hanya melihat arsip personalnya (ringkasan, riwayat pelajaran/nilai, pengaturan) —
   // tanpa jadwal, tugas, karya, kehadiran berjalan, dan pengumuman kegiatan sekolah.
@@ -84,15 +86,15 @@ export function StudentShell({ student, children, notifications = 0 }: { student
       </div>
 
       {/* Bottom bar mobile */}
-      <nav aria-label="Navigasi bawah" className="fixed inset-x-0 bottom-0 z-30 border-t bg-white lg:hidden">
+      <nav aria-label="Navigasi bawah" className={`fixed inset-x-0 bottom-0 z-30 border-t bg-white transition-all duration-300 lg:hidden ${navAutoHidden ? "pointer-events-none translate-y-full opacity-0" : "translate-y-0 opacity-100"}`}>
         <div className="grid grid-cols-4">
           {navItems.filter((n) => n.href !== "/siswa/pengaturan").slice(0, 4).map((n) => (
-            <Link key={n.href} href={n.href} className={cn("flex flex-col items-center gap-1 py-2 text-[11px]", isActive(n.href) ? "text-royal" : "text-muted-foreground")}>
-              <n.icon className="h-5 w-5" aria-hidden />{n.short}
+            <Link key={n.href} href={n.href} className={cn("flex flex-col items-center gap-0.5 py-1.5 text-[10px]", isActive(n.href) ? "text-royal" : "text-muted-foreground")}>
+              <n.icon className="h-[18px] w-[18px]" aria-hidden />{n.short}
             </Link>
           ))}
-          <Link href="/siswa/pengaturan" className={cn("flex flex-col items-center gap-1 py-2 text-[11px]", pathname?.startsWith("/siswa") && !["/siswa/dashboard","/siswa/jadwal","/siswa/mata-pelajaran","/siswa/tugas"].some(p=>pathname===p) ? "text-royal" : "text-muted-foreground")}>
-            <Settings className="h-5 w-5" aria-hidden />Lainnya
+          <Link href="/siswa/pengaturan" className={cn("flex flex-col items-center gap-0.5 py-1.5 text-[10px]", pathname?.startsWith("/siswa") && !["/siswa/dashboard","/siswa/jadwal","/siswa/mata-pelajaran","/siswa/tugas"].some(p=>pathname===p) ? "text-royal" : "text-muted-foreground")}>
+            <Settings className="h-[18px] w-[18px]" aria-hidden />Lainnya
           </Link>
         </div>
       </nav>
