@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { LogOut, Menu, Search, Bell, ChevronLeft, Home, UserRound } from "lucide-react";
 import Image from "next/image";
 import { ADMIN_NAV } from "@/lib/admin-nav";
@@ -14,6 +14,105 @@ import { SessionGuard, BackToSite } from "@/components/layout/session-guard";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { isAdminPengelolaPath } from "@/types/roles";
 import { isMenuHidden, useHiddenAdminMenus } from "@/hooks/use-hidden-admin-menus";
+
+
+interface AdminNotifItem { id: string; kind: string; title: string; detail: string; href: string | null; at: string }
+
+/** Lonceng notifikasi Super Administrator: aktivitas pengguna lain (bukan oleh super admin ini sendiri). */
+function AdminNotifications() {
+  const [items, setItems] = useState<AdminNotifItem[]>([]);
+  const [open, setOpen] = useState(false);
+  const [uid, setUid] = useState<string>("");
+  const [unread, setUnread] = useState(0);
+  const [forbidden, setForbidden] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/notifications", { cache: "no-store" });
+      if (res.status === 403) { setForbidden(true); return; }
+      if (!res.ok) return;
+      const data = (await res.json()) as { events?: AdminNotifItem[] };
+      const events = data.events ?? [];
+      setItems(events);
+      setUid((prev) => prev);
+      try {
+        const me = (await (await fetch("/api/auth/session", { cache: "no-store" })).json().catch(() => ({}))) as { user?: { id?: string } | null };
+        const myId = me?.user?.id ?? "";
+        if (myId) setUid(myId);
+        const key = `smp453.admin.notifSeen.${myId || "anon"}`;
+        const seen = Number(window.localStorage.getItem(key) ?? 0);
+        setUnread(events.filter((e) => Date.parse(e.at) > seen).length);
+      } catch { /* abaikan */ }
+    } catch { /* notifikasi bersifat opsional */ }
+  }, []);
+
+  useEffect(() => {
+    void load();
+    const t = setInterval(() => { void load(); }, 60000);
+    return () => clearInterval(t);
+  }, [load]);
+
+  const toggle = () => {
+    const next = !open;
+    setOpen(next);
+    if (next) {
+      void load();
+      try {
+        const key = `smp453.admin.notifSeen.${uid || "anon"}`;
+        window.localStorage.setItem(key, String(Date.now()));
+        setUnread(0);
+      } catch { /* abaikan */ }
+    }
+  };
+
+  return (
+    <div className="relative">
+      <button type="button" onClick={toggle} aria-label="Notifikasi aktivitas pengguna" aria-expanded={open} className="relative grid h-10 w-10 place-items-center rounded-lg border bg-white text-navy-deep shadow-sm transition hover:bg-cream">
+        <Bell className="h-5 w-5" aria-hidden />
+        {unread > 0 && (
+          <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white shadow" aria-label={`${unread} notifikasi baru`}>
+            {unread > 9 ? "9+" : unread}
+          </span>
+        )}
+      </button>
+      {open && (
+        <>
+          <button type="button" aria-label="Tutup notifikasi" onClick={() => setOpen(false)} className="fixed inset-0 z-30 cursor-default" />
+          <div className="absolute right-0 top-[calc(100%+8px)] z-40 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border bg-white shadow-2xl shadow-navy-deep/25" role="dialog" aria-label="Notifikasi aktivitas pengguna">
+            <div className="border-b bg-cream/70 px-4 py-2.5">
+              <p className="text-sm font-bold text-navy-deep">Aktivitas Pengguna Lain</p>
+              <p className="text-[11px] text-muted-foreground">Pendaftar baru, impor data, dan perubahan oleh akun lain — bukan oleh Anda.</p>
+            </div>
+            <div className="max-h-[60vh] overflow-y-auto">
+              {forbidden ? (
+                <p className="px-4 py-5 text-sm text-muted-foreground">Pusat notifikasi ini khusus Super Administrator.</p>
+              ) : items.length === 0 ? (
+                <p className="px-4 py-5 text-sm text-muted-foreground">Tidak ada aktivitas terbaru dari pengguna lain.</p>
+              ) : (
+                <ul className="divide-y">
+                  {items.map((item) => {
+                    const inner = (
+                      <span className="block px-4 py-2.5">
+                        <span className="block text-[13px] font-semibold leading-snug text-navy-deep">{item.title}</span>
+                        {item.detail && <span className="mt-0.5 block truncate text-xs text-muted-foreground">{item.detail}</span>}
+                        <span className="mt-0.5 block text-[11px] text-muted-foreground">{new Date(item.at).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })}</span>
+                      </span>
+                    );
+                    return (
+                      <li key={item.id}>
+                        {item.href ? <Link href={item.href} onClick={() => setOpen(false)} className="block transition hover:bg-cream/70">{inner}</Link> : inner}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -114,7 +213,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="flex items-center gap-2">
             <span className="hidden items-center gap-1.5 rounded-full border bg-cream px-2.5 py-1 text-xs font-medium text-navy-deep sm:inline-flex" title={live ? "Terhubung ke Supabase — peran dari profil server" : "Mode simulasi (belum ada sesi Supabase)"}><span className={`h-2 w-2 rounded-full ${live ? "bg-emerald-500" : "bg-amber-500"}`} aria-hidden /> {live ? "Terhubung Supabase" : "Mode simulasi"}</span>
-            <Button variant="ghost" size="icon" className="border hover:bg-cream" aria-label="Notifikasi log sistem & sinkronisasi"><Bell className="h-5 w-5" /></Button>
+            <AdminNotifications />
             <span className="hidden text-right leading-tight sm:block"><span className="block text-xs font-semibold text-navy-deep">Admin</span><span className="block text-[11px] text-muted-foreground">{isRestricted ? "Admin" : "Super Administrator"}{live ? "" : " (simulasi)"}</span></span>
             <AccountMenu loginPath="/admin/login" />
           </div>
