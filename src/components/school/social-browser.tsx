@@ -72,7 +72,7 @@ export function SocialBrowser({ accounts, posts, stories = [] }: { accounts: Soc
                   aria-label={`Lihat cerita: ${story.caption.trim() || "Cerita sekolah"}`}
                 >
                   {story.kind === "video" ? (
-                    <video src={story.mediaUrl} muted playsInline preload="metadata" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" aria-hidden />
+                    <video src={`${story.mediaUrl}#t=0.1`} muted playsInline preload="metadata" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" aria-hidden />
                   ) : (
                     <Image src={story.mediaUrl} alt={story.caption || "Cerita sekolah"} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
                   )}

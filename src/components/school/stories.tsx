@@ -45,13 +45,13 @@ export function StoriesSection({ stories }: { stories: StoryItem[] }) {
           )}
         </div>
 
-        <div className="relative mt-4">
+        <div className={`relative mt-4 ${stories.length > 1 ? "sm:px-12" : ""}`}>
           {stories.length > 1 && (
             <>
-              <button type="button" onClick={() => scrollBy(-1)} aria-label="Geser cerita ke kiri" className="absolute -left-2 top-10 z-10 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border bg-white text-navy-deep shadow-md sm:grid">
+              <button type="button" onClick={() => scrollBy(-1)} aria-label="Geser cerita ke kiri" className="absolute left-0 top-10 z-10 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border bg-white text-navy-deep shadow-md sm:grid">
                 <ChevronLeft className="h-5 w-5" aria-hidden />
               </button>
-              <button type="button" onClick={() => scrollBy(1)} aria-label="Geser cerita ke kanan" className="absolute -right-2 top-10 z-10 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border bg-white text-navy-deep shadow-md sm:grid">
+              <button type="button" onClick={() => scrollBy(1)} aria-label="Geser cerita ke kanan" className="absolute right-0 top-10 z-10 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border bg-white text-navy-deep shadow-md sm:grid">
                 <ChevronRight className="h-5 w-5" aria-hidden />
               </button>
             </>
@@ -72,7 +72,7 @@ export function StoriesSection({ stories }: { stories: StoryItem[] }) {
                 <span className="relative mx-auto block h-20 w-20 rounded-full bg-[linear-gradient(45deg,#f59e42,#1e4fd6,#5cc8f2)] p-[3px] transition-transform group-hover:scale-[1.03]">
                   <span className="relative block h-full w-full overflow-hidden rounded-full border-2 border-white bg-navy-deep">
                     {story.kind === "video" ? (
-                      <video src={story.mediaUrl} muted playsInline preload="metadata" className="h-full w-full object-cover" aria-hidden />
+                      <video src={`${story.mediaUrl}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover" aria-hidden />
                     ) : (
                       <Image src={story.mediaUrl} alt="" fill sizes="80px" className="object-cover" />
                     )}
@@ -84,7 +84,7 @@ export function StoriesSection({ stories }: { stories: StoryItem[] }) {
                   </span>
                 </span>
                 <span className="mt-1.5 block truncate text-xs text-muted-foreground">
-                  {story.caption.trim() ? story.caption.trim().split("\n")[0] : "Cerita"}
+                  {story.caption.trim() ? story.caption.trim().split("\n")[0] : (Number.isNaN(Date.parse(story.publishedAt)) ? "Cerita" : new Date(story.publishedAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "2-digit", timeZone: "Asia/Jakarta" }))}
                 </span>
               </button>
             ))}
