@@ -176,7 +176,7 @@ export default function Page() {
 
     <Card className="mb-6 border bg-white p-5">
       <h2 className="mb-3 font-bold text-navy-deep">Sinkronisasi Konten</h2>
-      <p className="text-sm text-muted-foreground">Menyinkronkan status akun resmi berdasarkan tautan yang tersimpan. Pengambilan postingan otomatis via API resmi/ embed resmi baru aktif setelah kredensial platform dikonfigurasi (tanpa scraping). Saat ini feed publik membaca postingan dari database.</p>
+      <p className="text-sm text-muted-foreground">Menyinkronkan status akun resmi berdasarkan tautan yang tersimpan. Video YouTube terbaru (≤72 jam) terdeteksi otomatis lewat RSS resmi kanal dan dicatat sebagai postingan baru sehingga badge “Postingan Baru” menyala pada thumbnail akun. Instagram/Facebook/TikTok: badge menyala dari postingan yang Anda catat pada daftar di bawah — deteksi otomatisnya menunggu kredensial API resmi tiap platform (tanpa scraping).</p>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <Button variant="outline" onClick={syncNow} disabled={syncing || loading}>{syncing ? "Menyinkronkan…" : "Sinkronkan sekarang"}</Button>
         {syncMsg && <span className="text-sm text-emerald-700">{syncMsg}</span>}

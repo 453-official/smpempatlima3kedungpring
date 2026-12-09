@@ -31,13 +31,14 @@ export function SocialBrowser({ accounts, posts, stories = [] }: { accounts: Soc
   );
 
   const visibleAccounts = accounts.filter((a) => a.enabled);
+  const newPlatforms = [...new Set(posts.map((p) => p.platform))];
   const hasStories = stories.length > 0;
 
   return (
     <>
       <section className="mb-10" aria-label="Akun media sosial resmi">
         <SectionHeading kicker="Akun Resmi" title="Akun Media Sosial Sekolah" description="Tekan ikon akun untuk melihat pratinjaunya di situs ini." className="mb-5" />
-        <SocialAccountViewer accounts={visibleAccounts} />
+        <SocialAccountViewer accounts={visibleAccounts} newPlatforms={newPlatforms} />
       </section>
 
       <section aria-label="Cerita dan konten terbaru">

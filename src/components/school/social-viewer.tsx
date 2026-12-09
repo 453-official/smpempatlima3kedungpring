@@ -71,7 +71,8 @@ export function ExternalAnchor({
   );
 }
 
-export function SocialAccountViewer({ accounts }: { accounts: SocialPlatformInfo[] }) {
+export function SocialAccountViewer({ accounts, newPlatforms = [] }: { accounts: SocialPlatformInfo[]; newPlatforms?: string[] }) {
+  const hasNew = (platform: string) => newPlatforms.includes(platform);
   const available = useMemo(() => accounts.filter((a) => a.enabled && a.url), [accounts]);
   const [activeId, setActiveId] = useState<string | null>(available[0]?.id ?? null);
   const active = available.find((a) => a.id === activeId) ?? available[0] ?? null;
@@ -104,6 +105,12 @@ export function SocialAccountViewer({ accounts }: { accounts: SocialPlatformInfo
                 <SocialIcon platform={acc.platform} />
               </span>
               {acc.label}
+              {hasNew(acc.platform) && (
+                <span className="relative flex h-2.5 w-2.5 shrink-0" aria-label="Ada postingan baru">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-600" />
+                </span>
+              )}
             </button>
           );
         })}
@@ -140,6 +147,15 @@ export function SocialAccountViewer({ accounts }: { accounts: SocialPlatformInfo
                 >
                   <span className="relative block aspect-video w-full bg-navy-deep">
                     <Image src={SOCIAL_THUMBNAILS[active.platform]!} alt={`Thumbnail ${active.label} resmi SMP Empat Lima 3 Kedungpring`} fill sizes="(max-width: 768px) 100vw, 900px" className="object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
+                    {hasNew(active.platform) && (
+                      <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow-lg">
+                        <span className="relative flex h-2 w-2" aria-hidden>
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-80" />
+                          <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
+                        </span>
+                        Postingan Baru
+                      </span>
+                    )}
                   </span>
                   <span className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                     <span className="text-sm font-semibold text-navy-deep">Thumbnail {active.label} resmi sekolah</span>
@@ -148,6 +164,11 @@ export function SocialAccountViewer({ accounts }: { accounts: SocialPlatformInfo
                     </span>
                   </span>
                 </button>
+              )}
+              {hasNew(active.platform) && (
+                <p role="status" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-800">
+                  Ada postingan baru di {active.label} resmi sekolah. Isinya hanya dapat dibuka di platform resminya (kebijakan platform) — tekan <strong>Lihat tayangan</strong> untuk membukanya.
+                </p>
               )}
               <p className="text-sm text-muted-foreground">
                 Pratinjau akun resmi {active.label} sekolah. Tekan <strong className="text-navy-deep">Lihat tayangan</strong> untuk membukanya — Anda akan diminta persetujuan sebelum keluar dari situs sekolah.
