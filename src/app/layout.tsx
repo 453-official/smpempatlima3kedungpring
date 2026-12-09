@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { BottomNav } from "@/components/layout/bottom-nav";
+import { GlobalNoticePopup } from "@/components/layout/global-notice-popup";
 import { SITE } from "@/lib/site";
 import { getMaintenanceMode, getNavigation, getSchoolProfile, getSeoSettings, getSocialData } from "@/lib/data/site-server";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -94,6 +95,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </main>
         {showChrome && <SiteFooter nav={nav} contact={{ whatsapp: profile.whatsapp, email: profile.email, phone: profile.phone }} socialAccounts={socialAccounts} />}
         {showChrome && <BottomNav whatsapp={profile.whatsapp} />}
+        <GlobalNoticePopup />
       </body>
     </html>
   );

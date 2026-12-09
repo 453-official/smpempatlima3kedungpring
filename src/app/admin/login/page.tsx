@@ -80,7 +80,7 @@ export default function Page() {
 
         <div className="rounded-2xl border border-white/10 bg-white p-7 shadow-xl">
           {configured ? (
-            <div className="mb-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-900"><strong>Terhubung Supabase.</strong> Gunakan email akun administrator resmi. Login dilindungi Supabase Auth (pembatasan percobaan dari Supabase). Super Administrator dengan 2FA aktif akan diminta kode authenticator setelah kata sandi; pengaturannya ada di Pengaturan Website. CAPTCHA produksi (Turnstile) belum aktif.</div>
+            null
           ) : (
             <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900"><strong>Simulasi Fase 1.</strong> Belum terhubung backend; jangan masukkan kredensial sungguhan. Autentikasi + 2FA + RBAC Fase 2.</div>
           )}

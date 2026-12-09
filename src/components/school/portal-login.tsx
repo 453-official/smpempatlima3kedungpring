@@ -191,7 +191,7 @@ export function PortalLogin({ apps, ssoEnabled = true }: { apps?: PortalApp[]; s
             ) : (
               <form onSubmit={onSubmit} noValidate className="mt-5 grid gap-4">
                 {configured ? (
-                  <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-900"><strong>Terhubung Supabase.</strong> Masuk dengan akun portal resmi sekolah.</div>
+                  null
                 ) : (
                   <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900"><strong>Simulasi Fase 1.</strong> Belum terhubung ke backend. Jangan masukkan kata sandi sungguhan.</div>
                 )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AdminPageHeader } from "@/components/admin/admin-kit";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,10 +8,11 @@ import { getJsonSetting, saveJsonSetting } from "@/lib/services/settings-store";
 import { DEFAULT_REGISTRATION_MESSAGES, type RegistrationMessages } from "@/lib/registration-messages";
 import { ADMIN_NAV } from "@/lib/admin-nav";
 import { MfaSettingsCard } from "@/components/admin/mfa-settings";
+import { DEFAULT_GLOBAL_NOTICE, type GlobalNotice } from "@/lib/global-notice";
 
-interface SiteForm { siteName: string; tagline: string; email: string; whatsapp: string; mapEmbedUrl: string; maintenanceMode: boolean; registrationMessages: RegistrationMessages; hiddenAdminMenus: string[] }
+interface SiteForm { siteName: string; tagline: string; email: string; whatsapp: string; mapEmbedUrl: string; maintenanceMode: boolean; registrationMessages: RegistrationMessages; hiddenAdminMenus: string[]; globalNotice: GlobalNotice }
 
-const EMPTY: SiteForm = { siteName: "", tagline: "", email: "", whatsapp: "", mapEmbedUrl: "", maintenanceMode: false, registrationMessages: { ...DEFAULT_REGISTRATION_MESSAGES }, hiddenAdminMenus: [] };
+const EMPTY: SiteForm = { siteName: "", tagline: "", email: "", whatsapp: "", mapEmbedUrl: "", maintenanceMode: false, registrationMessages: { ...DEFAULT_REGISTRATION_MESSAGES }, hiddenAdminMenus: [], globalNotice: { ...DEFAULT_GLOBAL_NOTICE } };
 
 export default function Page() {
   const [f, setF] = useState<SiteForm>(EMPTY);
@@ -20,6 +21,7 @@ export default function Page() {
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const noticeSnapshotRef = useRef<string>("");
 
   useEffect(() => {
     getJsonSetting<SiteForm>("site_settings").then(({ id, data, maintenanceMode }) => {
@@ -27,13 +29,16 @@ export default function Page() {
         ...EMPTY, ...data, maintenanceMode: maintenanceMode ?? false,
         registrationMessages: { ...DEFAULT_REGISTRATION_MESSAGES, ...(data.registrationMessages ?? {}) },
         hiddenAdminMenus: Array.isArray(data.hiddenAdminMenus) ? data.hiddenAdminMenus : [],
+        globalNotice: { ...DEFAULT_GLOBAL_NOTICE, ...(data.globalNotice ?? {}) },
       });
+      noticeSnapshotRef.current = JSON.stringify({ ...(data.globalNotice ?? DEFAULT_GLOBAL_NOTICE) });
       setId(id);
     }).finally(() => setLoading(false));
   }, []);
 
   const set = (k: keyof SiteForm, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
   const setReg = (k: keyof RegistrationMessages, v: string) => setF((x) => ({ ...x, registrationMessages: { ...x.registrationMessages, [k]: v } }));
+  const setNotice = (k: keyof GlobalNotice, v: string | boolean) => setF((x) => ({ ...x, globalNotice: { ...x.globalNotice, [k]: v } }));
   const toggleHidden = (href: string) =>
     setF((x) => ({ ...x, hiddenAdminMenus: x.hiddenAdminMenus.includes(href) ? x.hiddenAdminMenus.filter((h) => h !== href) : [...x.hiddenAdminMenus, href] }));
 
@@ -41,8 +46,15 @@ export default function Page() {
     e.preventDefault();
     setBusy(true); setSaved(false); setError(null);
     try {
-      const { maintenanceMode, ...data } = f;
+      const { maintenanceMode, ...rest } = f;
+      const noticeCore = { enabled: f.globalNotice.enabled, title: f.globalNotice.title, body: f.globalNotice.body };
+      const noticeChanged = JSON.stringify(noticeCore) !== JSON.stringify({ enabled: (() => { try { return JSON.parse(noticeSnapshotRef.current || "{}").enabled ?? false; } catch { return false; } })(), title: (() => { try { return JSON.parse(noticeSnapshotRef.current || "{}").title ?? ""; } catch { return ""; } })(), body: (() => { try { return JSON.parse(noticeSnapshotRef.current || "{}").body ?? ""; } catch { return ""; } })() });
+      const data = { ...rest, globalNotice: noticeChanged ? { ...noticeCore, updatedAt: new Date().toISOString() } : f.globalNotice };
       await saveJsonSetting("site_settings", data, { id, maintenanceMode });
+      if (noticeChanged) {
+        setF((x) => ({ ...x, globalNotice: { ...noticeCore, updatedAt: data.globalNotice.updatedAt } }));
+        noticeSnapshotRef.current = JSON.stringify(data.globalNotice);
+      }
       setSaved(true);
     } catch (err) { setError(err instanceof Error ? err.message : "Gagal menyimpan."); }
     finally { setBusy(false); }
@@ -77,6 +89,13 @@ export default function Page() {
               </label>
             ))}
           </div>
+        </fieldset>
+        <fieldset className="grid gap-3 rounded-xl border border-royal/15 bg-royal/5 p-4">
+          <legend className="px-1 text-sm font-bold text-navy-deep">Notifikasi Popup Semua Akun</legend>
+          <p className="text-xs text-muted-foreground">Popup pemberitahuan sementara untuk <strong>semua pengguna yang login</strong> (semua peran & kategori) di seluruh halaman. Pengunjung yang belum login tidak melihatnya. Mengubah isi notifikasi membuatnya tampil kembali untuk semua orang.</p>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.globalNotice.enabled} onChange={(e) => setNotice("enabled", e.target.checked)} className="h-4 w-4 accent-royal" disabled={loading} />Tampilkan popup notifikasi</label>
+          <label className="grid gap-1 text-sm"><span className="font-medium">Judul popup</span><input value={f.globalNotice.title} onChange={(e) => setNotice("title", e.target.value)} className="rounded-lg border px-3 py-2" placeholder="cth. Pemberitahuan Sekolah" disabled={loading} /></label>
+          <label className="grid gap-1 text-sm"><span className="font-medium">Isi popup</span><textarea value={f.globalNotice.body} onChange={(e) => setNotice("body", e.target.value)} rows={3} className="rounded-lg border px-3 py-2" placeholder="Tulis pemberitahuan untuk seluruh akun login…" disabled={loading} /></label>
         </fieldset>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.maintenanceMode} onChange={(e) => set("maintenanceMode", e.target.checked)} className="h-4 w-4 accent-royal" disabled={loading} />Mode pemeliharaan</label>
         <div className="flex items-center gap-3"><Button type="submit" disabled={busy || loading}>{busy ? "Menyimpan…" : "Simpan"}</Button>{saved && <span className="text-sm text-emerald-700">Tersimpan ke Supabase.</span>}</div>

@@ -37,7 +37,7 @@ export function SimpleRoleLogin({ roleLabel, roleIcon: RoleIcon, redirectTo, sto
         <div className="mb-6 text-center"><span className="mx-auto grid h-14 w-14 place-items-center overflow-hidden rounded-2xl border bg-white p-1 shadow"><Image src="/images/logo-sekolah.png" alt="Logo sekolah" width={56} height={56} className="h-full w-full object-contain" /></span><h1 className="mt-4 text-xl font-bold text-navy-deep">SMP Empat Lima 3 Kedungpring</h1><p className="mt-1 text-sm text-muted-foreground">Login {roleLabel}</p><p className={`mt-2 inline-flex items-center gap-1.5 rounded-full border bg-white px-3 py-1 text-xs font-semibold ${accent ?? "text-royal"}`}><RoleIcon className="h-3.5 w-3.5" aria-hidden /> Peran: {roleLabel}</p></div>
         <div className="rounded-2xl border bg-white p-7 shadow-sm">
           {configured ? (
-            <div className="mb-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-900"><strong>Terhubung Supabase.</strong> Masuk dengan email akun {roleLabel.toLowerCase()} resmi.</div>
+            null
           ) : (
             <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900"><strong>Simulasi Fase 1.</strong> Belum terhubung backend; jangan masukkan kredensial sungguhan.</div>
           )}
