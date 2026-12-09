@@ -7,6 +7,7 @@ import Image from "next/image";
 import { Eye, EyeOff, Lock, User, ShieldCheck, Loader2, CheckCircle2, HelpCircle, ArrowLeft, Globe } from "lucide-react";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { signInWithPassword, fetchSession, landingForRole } from "@/lib/supabase/sign-in";
+import { TurnstileWidget, turnstileEnabled } from "@/components/school/turnstile-widget";
 
 export default function Page() {
   const router = useRouter();
@@ -20,6 +21,8 @@ export default function Page() {
   const [state, setState] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const [canSimulate, setCanSimulate] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaReset, setCaptchaReset] = useState(0);
   const [loginMode, setLoginMode] = useState<"real" | "simulated">("simulated");
   const configured = isSupabaseConfigured();
 
@@ -30,12 +33,14 @@ export default function Page() {
     if (password.length < 4) { setState("error"); setError("Kata sandi salah atau tidak valid."); return; }
     setState("submitting");
     if (configured) {
+      if (turnstileEnabled() && !captchaToken) { setState("error"); setError("Selesaikan verifikasi keamanan (CAPTCHA) terlebih dahulu."); return; }
       // Fase 2: Supabase Auth nyata; peran ditentukan profil server + RLS/middleware.
-      const res = await signInWithPassword(account, password);
+      const res = await signInWithPassword(account, password, captchaToken);
       if (res?.error) {
         setState("error");
         setError(res.error);
         setCanSimulate(true);
+        setCaptchaToken(null); setCaptchaReset((r) => r + 1);
         return;
       }
       const session = await fetchSession();
@@ -101,6 +106,7 @@ export default function Page() {
               {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
               
 
+              {configured && <TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />}
               <button type="submit" disabled={state === "submitting"} className="inline-flex items-center justify-center gap-2 rounded-lg bg-royal px-4 py-2.5 text-sm font-bold text-white hover:bg-royal/90 disabled:opacity-60">
                 {state === "submitting" ? <><Loader2 className="h-4 w-4 animate-spin" /> Memproses…</> : <>Masuk</>}
               </button>

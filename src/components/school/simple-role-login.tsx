@@ -6,9 +6,10 @@ import Image from "next/image";
 import { Eye, EyeOff, Lock, User, Loader2, CheckCircle2, HelpCircle, ArrowLeft, type LucideIcon } from "lucide-react";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { signInWithPassword, fetchSession, landingForRole } from "@/lib/supabase/sign-in";
+import { TurnstileWidget, turnstileEnabled } from "@/components/school/turnstile-widget";
 
 export function SimpleRoleLogin({ roleLabel, roleIcon: RoleIcon, redirectTo, storageKey, session, helpHref, accent }: { roleLabel: string; roleIcon: LucideIcon; redirectTo: string; storageKey?: string; session?: Record<string, unknown>; helpHref?: string; accent?: string }) {
-  const router = useRouter(); const [username, setUsername] = useState(""); const [password, setPassword] = useState(""); const [show, setShow] = useState(false); const [state, setState] = useState<"idle" | "submitting" | "success" | "error">("idle"); const [error, setError] = useState<string | null>(null); const [canSimulate, setCanSimulate] = useState(false); const configured = isSupabaseConfigured();
+  const router = useRouter(); const [username, setUsername] = useState(""); const [password, setPassword] = useState(""); const [show, setShow] = useState(false); const [state, setState] = useState<"idle" | "submitting" | "success" | "error">("idle"); const [error, setError] = useState<string | null>(null); const [canSimulate, setCanSimulate] = useState(false); const [captchaToken, setCaptchaToken] = useState<string | null>(null); const [captchaReset, setCaptchaReset] = useState(0); const configured = isSupabaseConfigured();
   const expectedRole = roleLabel.toLowerCase().includes("siswa") ? "siswa" : roleLabel.toLowerCase().includes("wali") ? "wali_kelas" : roleLabel.toLowerCase().includes("kepala") ? "kepala_sekolah" : roleLabel.toLowerCase().includes("guru") ? "guru" : undefined;
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); setError(null);
@@ -16,8 +17,9 @@ export function SimpleRoleLogin({ roleLabel, roleIcon: RoleIcon, redirectTo, sto
     if (password.length < 4) { setState("error"); setError("Email/password tidak sesuai."); return; }
     setState("submitting");
     if (configured) {
-      const res = await signInWithPassword(username, password);
-      if (res?.error) { setState("error"); setError(res.error); setCanSimulate(true); return; }
+      if (turnstileEnabled() && !captchaToken) { setState("error"); setError("Selesaikan verifikasi keamanan (CAPTCHA) terlebih dahulu."); return; }
+      const res = await signInWithPassword(username, password, captchaToken);
+      if (res?.error) { setState("error"); setError(res.error); setCanSimulate(true); setCaptchaToken(null); setCaptchaReset((r) => r + 1); return; }
       const active = await fetchSession();
       if (!active?.user) { setState("error"); setError("Login berhasil, tetapi profil peran belum tersedia. Pastikan skema & profil Supabase sudah diterapkan."); setCanSimulate(true); return; }
       if (expectedRole && active.user.role !== expectedRole) { setState("error"); setError(`Akun ini bukan peran ${roleLabel}. Gunakan portal yang sesuai.`); return; }
@@ -49,6 +51,7 @@ export function SimpleRoleLogin({ roleLabel, roleIcon: RoleIcon, redirectTo, sto
                   Lanjutkan mode simulasi UI (tanpa backend)
                 </button>
               )}
+              {configured && <TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />}
               <button type="submit" disabled={state === "submitting"} className="inline-flex items-center justify-center gap-2 rounded-lg bg-royal px-4 py-2.5 text-sm font-bold text-white hover:bg-royal/90 disabled:opacity-60">{state === "submitting" ? <><Loader2 className="h-4 w-4 animate-spin" /> Memproses…</> : <>Masuk</>}</button>
               <div className="flex items-center justify-between text-xs"><Link href={helpHref ?? "/login"} className="text-royal hover:underline">Lupa password?</Link><span className="inline-flex items-center gap-1 text-muted-foreground"><HelpCircle className="h-3.5 w-3.5" /> Bantuan admin</span></div>
             </form>)}

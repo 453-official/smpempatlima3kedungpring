@@ -5,10 +5,14 @@ import { createClient } from "./client";
 /** Hasil login Supabase; null = Supabase belum dikonfigurasi (mode simulasi). */
 export type SignInResult = { error: string | null } | null;
 
-export async function signInWithPassword(email: string, password: string): Promise<SignInResult> {
+export async function signInWithPassword(email: string, password: string, captchaToken?: string | null): Promise<SignInResult> {
   const sb = createClient();
   if (!sb) return null;
-  const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
+  const { error } = await sb.auth.signInWithPassword({
+    email: email.trim(),
+    password,
+    options: captchaToken ? { captchaToken } : undefined,
+  });
   return { error: error ? translateAuthError(error.message) : null };
 }
 
@@ -30,6 +34,7 @@ export async function signOut(): Promise<void> {
 
 function translateAuthError(message: string): string {
   const m = message.toLowerCase();
+  if (m.includes("captcha")) return "Verifikasi CAPTCHA gagal atau kedaluwarsa. Selesaikan kembali verifikasi keamanan lalu coba lagi.";
   if (m.includes("invalid login credentials")) return "Email atau kata sandi salah, atau akun belum dibuat di Supabase.";
   if (m.includes("email not confirmed")) return "Email belum dikonfirmasi. Cek kotak masuk atau hubungi pihak sekolah.";
   if (m.includes("too many")) return "Terlalu banyak percobaan. Coba lagi beberapa saat.";
