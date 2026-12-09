@@ -32,6 +32,7 @@ export default function Page() {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [historyBusy, setHistoryBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const previewRef = useRef<HTMLDivElement | null>(null);
 
   // Riwayat impor: baris audit_logs import_master_* + tautan signed URL untuk berkas CSV asli.
   const loadHistory = useCallback(async () => {
@@ -72,8 +73,15 @@ export default function Page() {
       return;
     }
     if (file.size > 2 * 1024 * 1024) { setError("Berkas melebihi 2 MB."); return; }
-    setFileName(file.name);
-    setCsv(await file.text());
+    try {
+      const text = await file.text();
+      setFileName(file.name);
+      setCsv(text);
+      // Gulir ke pratinjau agar tombol impor langsung terlihat (sering terlewat di bawah).
+      window.setTimeout(() => previewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    } catch {
+      setError("Berkas tidak dapat dibaca. Coba simpan ulang sebagai berkas CSV (UTF-8) dari Excel/Google Sheets, lalu unggah kembali.");
+    }
   };
 
   const runImport = async () => {
@@ -137,11 +145,21 @@ export default function Page() {
             <Button type="button" variant="outline" className="mt-3" onClick={() => fileRef.current?.click()}><Upload className="h-4 w-4" aria-hidden /> Pilih Berkas CSV</Button>
             {fileName && <p className="mt-2 text-sm font-medium text-royal">{fileName}</p>}
           </div>
+          {csv && preview.rows.length === 0 && (
+            <div role="alert" className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+              <p className="font-semibold">Berkas “{fileName ?? "CSV"}” terbaca, tetapi tidak ada baris data yang siap diimpor.</p>
+              <ul className="mt-1 grid gap-0.5 text-xs">
+                {preview.errors.slice(0, 5).map((e, i) => <li key={i}>Baris {e.line}: {e.message}</li>)}
+              </ul>
+              <p className="mt-1.5 text-xs">Pastikan berkas berisi baris judul kolom (<strong>nama</strong> dan <strong>{type === "guru" ? "NUPTK/NIK" : "NISN"}</strong>) diikuti baris data. Unduh templat pada langkah 1 bila perlu, isi datanya, lalu unggah kembali.</p>
+            </div>
+          )}
           {error && <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         </Card>
 
         {preview.rows.length > 0 && (
-          <Card className="border bg-white p-5">
+          <div ref={previewRef} className="scroll-mt-24">
+          <Card className="border-2 border-royal/30 bg-white p-5 shadow-lg shadow-royal/10">
             <h2 className="font-bold text-navy-deep">3. Pratinjau & impor</h2>
             <p className="mt-1 text-sm text-muted-foreground">{preview.rows.length} baris siap diimpor{preview.errors.length ? ` · ${preview.errors.length} baris bermasalah` : ""}.</p>
             <div className="mt-3 max-h-64 overflow-auto rounded-xl border">
@@ -158,7 +176,9 @@ export default function Page() {
               <ul className="mt-3 grid gap-1 text-xs text-amber-800">{preview.errors.slice(0, 8).map((e, i) => <li key={i}>Baris {e.line}: {e.message}</li>)}</ul>
             )}
             <Button className="mt-4" disabled={busy} onClick={runImport}>{busy ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Mengimpor…</> : <><Upload className="h-4 w-4" aria-hidden /> Impor ke Database</>}</Button>
+            <p className="mt-2 text-xs text-muted-foreground">Tekan tombol ini untuk benar-benar menyimpan {preview.rows.length} baris ke database. Memilih berkas saja belum menyimpan apa pun.</p>
           </Card>
+          </div>
         )}
 
         {summary && (
