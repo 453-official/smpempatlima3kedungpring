@@ -67,6 +67,7 @@ export default function Page() {
         file_name: fileName,
       });
       if (err) throw new Error(err.message);
+      void fetch("/api/push/notify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "assignment_submitted", assignmentId }) }).catch(() => {});
       setAnswers({ ...answers, [assignmentId]: "" });
       setChosenFiles({ ...chosenFiles, [assignmentId]: null });
       const input = fileRefs.current[assignmentId];

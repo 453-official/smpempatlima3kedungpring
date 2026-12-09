@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeftRight, Check, Home, LayoutDashboard, Loader2, LogOut, Settings, UserRound } from "lucide-react";
+import { ArrowLeftRight, Bell, BellRing, Check, Home, LayoutDashboard, Loader2, LogOut, Settings, UserRound } from "lucide-react";
+import { getExistingSubscription, subscribeToPush, unsubscribeFromPush } from "@/lib/push-client";
 import { clearSession } from "@/hooks/use-auto-logout";
 import { landingForRole, signOut } from "@/lib/supabase/sign-in";
 import { USER_ROLES } from "@/types/roles";
@@ -40,6 +41,8 @@ export function AccountMenu({ loginPath = "/login", fallback = null }: { loginPa
   const [switchTarget, setSwitchTarget] = useState<{ code: string; label: string; dashboard_path?: string } | null>(null);
   const [switchBusy, setSwitchBusy] = useState(false);
   const [switchError, setSwitchError] = useState<string | null>(null);
+  const [pushOn, setPushOn] = useState<boolean | null>(null);
+  const [pushBusy, setPushBusy] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -49,6 +52,22 @@ export function AccountMenu({ loginPath = "/login", fallback = null }: { loginPa
       .catch(() => { if (!cancelled) setMe({ user: null }); });
     return () => { cancelled = true; };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void getExistingSubscription().then((sub) => { if (!cancelled) setPushOn(Boolean(sub)); }).catch(() => { if (!cancelled) setPushOn(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const togglePush = async () => {
+    setPushBusy(true);
+    try {
+      if (pushOn) { await unsubscribeFromPush(); setPushOn(false); }
+      else { await subscribeToPush(); setPushOn(true); }
+    } catch (e) {
+      window.alert(e instanceof Error ? e.message : "Gagal mengubah notifikasi perangkat.");
+    } finally { setPushBusy(false); }
+  };
 
   const logout = async () => {
     try { clearSession(); } catch {}
@@ -151,6 +170,10 @@ export function AccountMenu({ loginPath = "/login", fallback = null }: { loginPa
               <Link href="/akun#pengaturan" role="menuitem" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-navy-deep hover:bg-cream">
                 <Settings className="h-4 w-4 text-royal" aria-hidden /> Pengaturan Dasar
               </Link>
+              <button type="button" role="menuitem" disabled={pushBusy || pushOn === null} onClick={() => void togglePush()} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-navy-deep hover:bg-cream disabled:opacity-60">
+                {pushOn ? <BellRing className="h-4 w-4 text-royal" aria-hidden /> : <Bell className="h-4 w-4 text-royal" aria-hidden />}
+                Notifikasi Perangkat{pushOn === null ? "…" : pushOn ? " (Aktif)" : " (Nonaktif)"}
+              </button>
               {landing !== pathname && (
                 <Link href={landing} role="menuitem" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-navy-deep hover:bg-cream">
                   <LayoutDashboard className="h-4 w-4 text-royal" aria-hidden /> Dashboard Saya

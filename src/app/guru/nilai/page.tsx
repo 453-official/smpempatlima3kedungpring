@@ -72,6 +72,7 @@ function Inner() {
       });
       if (err) throw new Error(err.message);
       await sb.from("submissions").update({ status: "dinilai" }).eq("id", sub.id);
+      void fetch("/api/push/notify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "grade", studentId: sub.student_id, subject: m?.subject ?? "-", title: m?.title ?? "Tugas", score }) }).catch(() => {});
       await load(profile);
     } catch (e) { setError(e instanceof Error ? e.message : "Gagal menyimpan nilai."); }
     finally { setBusyId(null); }

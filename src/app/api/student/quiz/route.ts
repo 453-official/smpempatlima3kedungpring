@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { pushToUsers } from "@/lib/push";
 
 /**
  * Kuis siswa Fase 2: daftar soal disajikan TANPA kunci jawaban, dan penilaian
@@ -104,6 +105,16 @@ export async function POST(req: Request) {
     recorded_by: qRow.created_by ?? null,
   });
   if (gradeErr) return NextResponse.json({ error: gradeErr.message }, { status: 500 });
+
+  if (qRow.created_by) {
+    const { data: stuRow } = await sb.from("students").select("name").eq("id", studentId).maybeSingle();
+    await pushToUsers(sb, [qRow.created_by], {
+      title: "Kuis selesai dikerjakan",
+      body: `${String((stuRow as { name?: string } | null)?.name ?? "Siswa")} menyelesaikan "${qRow.title}" — nilai ${score}.`,
+      url: "/guru/kuis",
+      tag: `quiz-${quizId}`,
+    });
+  }
 
   return NextResponse.json({ ok: true, score, correctCount: correct, totalCount: questions.length });
 }
