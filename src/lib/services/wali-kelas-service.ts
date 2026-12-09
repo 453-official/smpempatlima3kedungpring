@@ -146,9 +146,25 @@ async function fetchRealWaliData(classId: string, waliName: string, waliId: stri
 export async function fetchWaliKelasData(waliId?: string): Promise<WaliKelasData> {
   if (isSupabaseConfigured()) {
     const profile = await getPortalProfile();
-    if (profile?.classId) {
-      const real = await fetchRealWaliData(profile.classId, profile.name, profile.userId, profile.email);
-      if (real) return real;
+    if (profile) {
+      let classId = profile.classId;
+      if (!classId) {
+        // Kelas binaan dari penugasan wali: guru ini adalah homeroom_teacher_id kelas tersebut.
+        try {
+          const sb = createClient();
+          if (sb) {
+            const { data: tRow } = await sb.from("teachers").select("id").eq("user_id", profile.userId).maybeSingle();
+            if (tRow?.id) {
+              const { data: clsRows } = await sb.from("classes").select("id").eq("homeroom_teacher_id", tRow.id).limit(1);
+              classId = ((clsRows ?? [])[0] as { id?: string } | undefined)?.id ?? null;
+            }
+          }
+        } catch { /* jatuh ke simulasi bila penugasan belum ada */ }
+      }
+      if (classId) {
+        const real = await fetchRealWaliData(classId, profile.name, profile.userId, profile.email);
+        if (real) return real;
+      }
     }
   }
   const wali = getCurrentWaliKelas();

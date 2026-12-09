@@ -66,6 +66,10 @@ export async function POST(req: Request) {
       patch.class_id = (stu as { class_id?: string } | null)?.class_id ?? null;
     } else if (refType === "personnel" && refId) {
       await db.from("teachers").update({ user_id: targetId }).eq("id", refId).is("user_id", null).then(() => {}, () => {});
+      // Bila guru ini wali kelas suatu rombel, tetapkan kelas binaannya pada profil.
+      const { data: homeroomCls } = await db.from("classes").select("id").eq("homeroom_teacher_id", refId).limit(1);
+      const homeroomClassId = ((homeroomCls ?? [])[0] as { id?: string } | undefined)?.id;
+      if (homeroomClassId) patch.class_id = homeroomClassId;
     }
     const { error } = await db.from("profiles").update(patch).eq("id", targetId);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });

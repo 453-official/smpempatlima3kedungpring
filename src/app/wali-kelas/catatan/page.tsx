@@ -35,10 +35,19 @@ function Inner() {
     try {
       const profile = await getPortalProfile();
       const sb = createClient();
-      if (!profile?.classId || !sb) throw new Error("Sesi wali kelas tidak ditemukan. Silakan login ulang.");
+      if (!profile || !sb) throw new Error("Sesi wali kelas tidak ditemukan. Silakan login ulang.");
+      let classId = profile.classId;
+      if (!classId) {
+        const { data: tRow } = await sb.from("teachers").select("id").eq("user_id", profile.userId).maybeSingle();
+        if (tRow?.id) {
+          const { data: clsRows } = await sb.from("classes").select("id").eq("homeroom_teacher_id", tRow.id).limit(1);
+          classId = ((clsRows ?? [])[0] as { id?: string } | undefined)?.id ?? null;
+        }
+      }
+      if (!classId) throw new Error("Kelas binaan Anda belum ditetapkan administrator. Hubungi tata usaha.");
       const { error: err } = await sb.from("homeroom_notes").insert({
         author_id: profile.userId,
-        class_id: profile.classId,
+        class_id: classId,
         student_id: target === "siswa" ? studentId : null,
         target_type: target,
         text: text.trim(),
@@ -65,7 +74,7 @@ function Inner() {
       </div>
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder="Tulis catatan wali kelas…" className="rounded-lg border px-3 py-2 text-sm" />
       <div><Button type="submit" size="sm" className="w-fit" disabled={busy}>{busy ? "Menyimpan…" : isReal ? "Simpan catatan" : "Simpan catatan (simulasi)"}</Button></div>
-      {!isReal && <p className="text-xs text-muted-foreground">Simulasi frontend; penyimpanan backend Fase 2.</p>}
+      {!isReal && <p className="text-xs text-muted-foreground">Mode simulasi: catatan hanya tampil di perangkat ini. Login dengan akun wali kelas sungguhan untuk menyimpan ke database sekolah.</p>}
     </form></Card>
     {notes.length === 0 ? <WaliEmpty title="Belum ada catatan" /> : <Card className="border bg-white p-4"><ul className="grid gap-2">{notes.map((n, i) => <li key={i} className="flex gap-2 text-sm"><StickyNote className="mt-0.5 h-4 w-4 shrink-0 text-royal" />{n}</li>)}</ul></Card>}
   </div>);
