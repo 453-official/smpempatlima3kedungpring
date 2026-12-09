@@ -64,6 +64,21 @@ export default function Page() {
     finally { setBusyId(null); }
   };
 
+  const removeUser = async (row: ProfileRow) => {
+    if (row.active) { setError("Akun masih aktif. Nonaktifkan dulu (dan pastikan sudah tidak aktif/pindah sekolah) sebelum menghapus."); return; }
+    const ok = window.confirm(`Hapus akun "${row.name}" (${row.email ?? "tanpa email"}) secara permanen?\n\nTindakan ini tidak bisa dibatalkan. Akun hanya boleh dihapus bila sudah tidak aktif/pindah sekolah dan tidak lagi terhubung ke data induk aktif.`);
+    if (!ok) return;
+    setBusyId(row.id); setSavedId(null); setError(null);
+    try {
+      const res = await fetch("/api/admin/users", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: row.id }) });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(data.error ?? "Gagal menghapus akun.");
+      setRows((arr) => arr.filter((r) => r.id !== row.id));
+      setSavedId(null);
+    } catch (e) { setError(e instanceof Error ? e.message : "Gagal menghapus akun."); }
+    finally { setBusyId(null); }
+  };
+
   const createUser = async (e: React.FormEvent) => {
     e.preventDefault();
     setCreating(true); setCreatedMsg(null); setError(null);
@@ -97,7 +112,7 @@ export default function Page() {
           {createdMsg && <span className="text-sm text-emerald-700">{createdMsg}</span>}
         </div>
       </form>
-      <p className="mt-2 text-xs text-muted-foreground">Akun langsung aktif (email terkonfirmasi). Sampaikan email + kata sandi sementara secara aman; pengguna dapat menggantinya setelah login.</p>
+      <p className="mt-2 text-xs text-muted-foreground">Akun langsung aktif (email terkonfirmasi). Sampaikan email + kata sandi sementara secara aman; pengguna dapat menggantinya setelah login. Hapus akun hanya untuk guru/tendik/siswa yang <strong>sudah tidak aktif atau pindah sekolah</strong> — akun aktif atau yang masih terhubung ke data induk aktif tidak dapat dihapus.</p>
     </Card>
     <Card className="border bg-white p-5">
       {loading ? <p className="text-sm text-muted-foreground">Memuat…</p> : rows.length === 0 ? <p className="text-sm text-muted-foreground">Belum ada profil pengguna.</p> : (
@@ -127,6 +142,7 @@ export default function Page() {
               </label>
               <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={r.active} onChange={(e) => patchRow(r.id, { active: e.target.checked })} className="h-3.5 w-3.5 accent-royal" />Aktif</label>
               <Button size="sm" onClick={() => save(r)} disabled={busyId === r.id}>{busyId === r.id ? "Menyimpan…" : "Simpan"}</Button>
+              <Button size="sm" variant="outline" className="border-red-200 text-red-700 hover:bg-red-50" onClick={() => removeUser(r)} disabled={busyId === r.id || r.active} title={r.active ? "Nonaktifkan akun terlebih dahulu sebelum menghapus." : "Hapus akun permanen (hanya untuk yang sudah tidak aktif/pindah)."}>Hapus</Button>
               {savedId === r.id && <span className="text-xs text-emerald-700">Tersimpan</span>}
             </div>
           ))}
