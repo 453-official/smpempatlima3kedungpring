@@ -258,7 +258,7 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
                 {loggedIn ? (
                   <>
                     <Link href="/akun" className="rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">Profil Akun</Link>
-                    <Link href="/akun#pengaturan" className="rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">Pengaturan Dasar</Link>
+                    <Link href="/akun#pengaturan" className="rounded-lg px-3 py-2.5 font-semibold hover:bg-white/10">Pengaturan Akun</Link>
                     <button type="button" onClick={logout} className="mt-3 rounded-lg border border-red-300/40 px-3 py-3 text-center font-semibold text-red-200 hover:bg-white/10">Keluar</button>
                   </>
                 ) : (

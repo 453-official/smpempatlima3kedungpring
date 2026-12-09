@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, CheckCircle2, Clock3, Layers, Loader2, LogOut, MailWarning, Settings, ShieldAlert } from "lucide-react";
+import { BadgeCheck, CheckCircle2, Clock3, Layers, Loader2, Lock, LogOut, MailWarning, Settings, ShieldAlert } from "lucide-react";
+import { USER_ROLES } from "@/types/roles";
 import { Container, PageHero } from "@/components/school/common";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -33,6 +34,7 @@ export default function Page() {
   const [data, setData] = useState<MeData | null>(null);
   const [loading, setLoading] = useState(true);
   const [whatsapp, setWhatsapp] = useState("");
+  const [email, setEmail] = useState("");
   const [subjects, setSubjects] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -50,6 +52,7 @@ export default function Page() {
         if (!d?.user) { router.replace("/login?next=/akun"); return; }
         setData(d);
         setWhatsapp(d.user.whatsapp ?? "");
+        setEmail(d.user.email ?? "");
         setSubjects(d.user.teachingSubjects ?? "");
       })
       .catch(() => { if (!cancelled) router.replace("/login?next=/akun"); })
@@ -74,15 +77,19 @@ export default function Page() {
     if (wantsPassword && newPassword !== confirmPassword) { setSaveError("Konfirmasi kata sandi baru tidak sama."); return; }
     setSaving(true);
     try {
+      const emailChanged = email.trim().toLowerCase() !== (data?.user?.email ?? "").toLowerCase() && email.trim() !== "";
+      if (emailChanged && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setSaveError("Alamat email baru tidak valid."); setSaving(false); return; }
       const res = await fetch("/api/akun/settings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ whatsapp, ...(showSubjects ? { subjects } : {}), ...(wantsPassword ? { password: newPassword } : {}) }),
+        body: JSON.stringify({ whatsapp, ...(showSubjects ? { subjects } : {}), ...(wantsPassword ? { password: newPassword } : {}), ...(emailChanged ? { email: email.trim().toLowerCase() } : {}) }),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) { setSaveError(d?.error || "Gagal menyimpan pengaturan."); return; }
       setNewPassword(""); setConfirmPassword("");
-      setSavedMsg(wantsPassword ? "Pengaturan tersimpan. Kata sandi baru berlaku pada login berikutnya." : "Pengaturan tersimpan.");
+      const parts: string[] = [wantsPassword ? "Pengaturan tersimpan. Kata sandi baru berlaku pada login berikutnya." : "Pengaturan tersimpan."];
+      if (emailChanged) parts.push(d?.emailPending ? "Tautan konfirmasi perubahan email telah dikirim — buka email baru Anda untuk menyelesaikannya; setelah itu gunakan email baru untuk masuk." : "Email login berhasil diperbarui.");
+      setSavedMsg(parts.join(" "));
     } catch { setSaveError("Gagal menyimpan pengaturan. Periksa koneksi lalu coba lagi."); }
     finally { setSaving(false); }
   };
@@ -125,15 +132,32 @@ export default function Page() {
                   </p>
                 )}
                 <p className="mt-4 text-sm text-muted-foreground">
-                  Peran profil: <strong className="text-navy-deep">{data.user.role ?? "viewer"}</strong>
+                  Peran profil: <strong className="text-navy-deep">{USER_ROLES.find((r) => r.id === data?.user?.role)?.label ?? data?.user?.role ?? "Viewer"}</strong>
                   {data.user.verificationStatus !== "disetujui" && " — Anda dapat membuka halaman publik dan halaman status ini. Dashboard khusus akan terbuka setelah disetujui administrator."}
                 </p>
               </Card>
 
               <Card id="pengaturan" className="scroll-mt-24 border bg-card p-6">
-                <h3 className="flex items-center gap-2 font-bold text-navy-deep"><Settings className="h-5 w-5 text-royal" aria-hidden /> Pengaturan Dasar Akun</h3>
-                <p className="mt-1 text-sm text-muted-foreground">Nama dan identitas berasal dari database induk sekolah dan tidak dapat diubah di sini. Bila ada kekeliruan data, hubungi pihak sekolah.</p>
+                <h3 className="flex items-center gap-2 font-bold text-navy-deep"><Settings className="h-5 w-5 text-royal" aria-hidden /> Pengaturan Akun</h3>
+                <p className="mt-1 text-sm text-muted-foreground">Nama asli dan ID pengguna berasal dari database induk sekolah — tetap terlihat di sini, tetapi terkunci dan tidak dapat diubah. Nomor WhatsApp, email, kata sandi, dan bidang (guru) dapat diubah kapan saja dan berlaku setelah disimpan.</p>
                 <form onSubmit={saveSettings} className="mt-4 grid gap-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="accName">Nama Asli</Label>
+                      <Input id="accName" value={data?.user?.name ?? "—"} readOnly disabled className="bg-cream text-navy-deep" aria-readonly="true" />
+                      <p className="flex items-center gap-1 text-xs text-muted-foreground"><Lock className="h-3 w-3 shrink-0" aria-hidden /> Terkunci dari database induk sekolah.</p>
+                    </div>
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="accIdentity">ID Pengguna</Label>
+                      <Input id="accIdentity" value={data?.user?.identityMasked ?? data?.user?.email ?? "—"} readOnly disabled className="bg-cream font-mono text-navy-deep" aria-readonly="true" />
+                      <p className="flex items-center gap-1 text-xs text-muted-foreground"><Lock className="h-3 w-3 shrink-0" aria-hidden /> {data?.user?.identityMasked ? "NUPTK/NISN terdaftar (tersamar demi privasi). Terkunci." : "Identitas login akun ini. Terkunci."}</p>
+                    </div>
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="accEmail">Email</Label>
+                    <Input id="accEmail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" autoComplete="email" />
+                    <p className="text-xs text-muted-foreground">Mengubah email memerlukan konfirmasi melalui tautan yang dikirim ke email baru (bila diminta sistem).</p>
+                  </div>
                   <div className="grid gap-1.5">
                     <Label htmlFor="accWa">Nomor WhatsApp</Label>
                     <Input id="accWa" type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="08xxxxxxxxxx" autoComplete="tel" />

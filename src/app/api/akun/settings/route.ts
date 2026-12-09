@@ -4,9 +4,11 @@ import { createAdminSupabase } from "@/lib/supabase/admin";
 import { rateLimited } from "@/lib/rate-limit";
 
 /**
- * Pengaturan dasar akun milik sendiri (semua peran):
- * nomor WhatsApp dan kata sandi baru. Nama dan email tidak diubah di sini
- * (nama terkunci dari database induk; email adalah identitas login).
+ * Pengaturan akun milik sendiri (semua peran):
+ * nomor WhatsApp, email login, bidang guru, dan kata sandi baru dapat diubah.
+ * Nama asli & ID pengguna (NUPTK/NISN) terkunci dari database induk sekolah.
+ * Perubahan email mengikuti konfirmasi Supabase (email login berganti
+ * setelah tautan konfirmasi pada email baru dibuka, bila mode aman aktif).
  */
 export async function POST(req: Request) {
   if (rateLimited(req, "akun-settings", 10)) {
@@ -17,14 +19,19 @@ export async function POST(req: Request) {
   const { data: { user } } = await serverSb.auth.getUser();
   if (!user) return NextResponse.json({ error: "Silakan login terlebih dahulu." }, { status: 401 });
 
-  let body: { whatsapp?: unknown; password?: unknown; subjects?: unknown };
-  try { body = (await req.json()) as { whatsapp?: unknown; password?: unknown; subjects?: unknown }; }
+  let body: { whatsapp?: unknown; password?: unknown; subjects?: unknown; email?: unknown };
+  try { body = (await req.json()) as { whatsapp?: unknown; password?: unknown; subjects?: unknown; email?: unknown }; }
   catch { return NextResponse.json({ error: "Permintaan tidak valid." }, { status: 400 }); }
 
   const hasWhatsapp = body.whatsapp !== undefined;
   const hasSubjects = body.subjects !== undefined;
   const hasPassword = typeof body.password === "string" && body.password.trim() !== "";
-  if (!hasWhatsapp && !hasSubjects && !hasPassword) return NextResponse.json({ error: "Tidak ada perubahan untuk disimpan." }, { status: 400 });
+  const newEmail = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const hasEmail = newEmail !== "" && newEmail !== (user.email ?? "").toLowerCase();
+  if (hasEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+    return NextResponse.json({ error: "Alamat email baru tidak valid." }, { status: 400 });
+  }
+  if (!hasWhatsapp && !hasSubjects && !hasPassword && !hasEmail) return NextResponse.json({ error: "Tidak ada perubahan untuk disimpan." }, { status: 400 });
 
   let whatsappNorm: string | null | undefined;
   if (hasWhatsapp) {
@@ -51,5 +58,20 @@ export async function POST(req: Request) {
     if (error) return NextResponse.json({ error: "Gagal mengganti kata sandi. Coba lagi beberapa saat." }, { status: 400 });
   }
 
-  return NextResponse.json({ ok: true });
+  let emailPending = false;
+  if (hasEmail) {
+    const sb = createAdminSupabase();
+    if (sb) {
+      const { data: taken } = await sb.from("profiles").select("id").eq("email", newEmail).neq("id", user.id).maybeSingle();
+      if (taken) return NextResponse.json({ error: "Email tersebut sudah digunakan akun lain." }, { status: 409 });
+    }
+    const { data: updated, error: emailErr } = await serverSb.auth.updateUser({ email: newEmail });
+    if (emailErr) return NextResponse.json({ error: "Gagal mengajukan perubahan email. Coba lagi beberapa saat." }, { status: 400 });
+    emailPending = String((updated.user as { email?: string } | undefined)?.email ?? "") !== newEmail;
+    if (!emailPending && sb) {
+      await sb.from("profiles").update({ email: newEmail }).eq("id", user.id).then(() => {}, () => {});
+    }
+  }
+
+  return NextResponse.json({ ok: true, emailPending });
 }

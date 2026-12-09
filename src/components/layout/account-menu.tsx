@@ -29,7 +29,7 @@ const initialsOf = (name?: string, role?: string) => {
 };
 
 /**
- * Menu akun untuk pengguna yang sudah login: Profil Akun, Pengaturan Dasar,
+ * Menu akun untuk pengguna yang sudah login: Profil Akun, Pengaturan Akun,
  * Dashboard Saya, dan Keluar. Dipakai di dashboard administrator, portal
  * guru/wali kelas/kepala sekolah/siswa, dan header situs publik.
  * Alamat email sesi tidak pernah ditampilkan.
@@ -171,7 +171,7 @@ export function AccountMenu({ loginPath = "/login", fallback = null }: { loginPa
                 <UserRound className="h-4 w-4 text-royal" aria-hidden /> Profil Akun
               </Link>
               <Link href="/akun#pengaturan" role="menuitem" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-navy-deep hover:bg-cream">
-                <Settings className="h-4 w-4 text-royal" aria-hidden /> Pengaturan Dasar
+                <Settings className="h-4 w-4 text-royal" aria-hidden /> Pengaturan Akun
               </Link>
               {pushSupportedState === false ? (
                 <span className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-muted-foreground" role="menuitem" aria-disabled="true">
