@@ -114,14 +114,14 @@ export async function fetchGuruSummary(): Promise<GuruSummary> {
   return { totalClasses: 0, totalStudents: 0, totalSubjects: 0, attendance: { hadir: 0, sakit: 0, izin: 0, alpa: 0 }, assignmentsToGrade: 0, scheduleToday: [], syncConnected: false, lastSyncedAt: null };
 }
 
-export async function changeGuruPasswordSimulated(current: string, next: string): Promise<{ ok: boolean; message: string }> {
+export async function changeGuruPasswordSimulated(current: string, next: string, captchaToken?: string | null): Promise<{ ok: boolean; message: string }> {
   if (next.length < 8) return { ok: false, message: "Kata sandi baru minimal 8 karakter." };
   if (isSupabaseConfigured()) {
     const sb = createClient();
     if (sb) {
       const { data: { user } } = await sb.auth.getUser();
       if (user?.email) {
-        const re = await sb.auth.signInWithPassword({ email: user.email, password: current });
+        const re = await sb.auth.signInWithPassword({ email: user.email, password: current, options: captchaToken ? { captchaToken } : undefined });
         if (re.error) return { ok: false, message: "Kata sandi saat ini salah." };
         const up = await sb.auth.updateUser({ password: next });
         if (up.error) return { ok: false, message: up.error.message };

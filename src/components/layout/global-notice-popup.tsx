@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Megaphone, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { getJsonSetting } from "@/lib/services/settings-store";
 import { DEFAULT_GLOBAL_NOTICE, noticeStorageKey, type GlobalNotice } from "@/lib/global-notice";
 
@@ -11,10 +12,13 @@ import { DEFAULT_GLOBAL_NOTICE, noticeStorageKey, type GlobalNotice } from "@/li
  * Pengunjung yang belum login tidak melihat popup ini.
  */
 export function GlobalNoticePopup() {
+  const pathname = usePathname();
+  const suppressed = Boolean(pathname?.startsWith("/admin/mfa-challenge") || pathname?.includes("/login") || pathname?.startsWith("/reset-password"));
   const [notice, setNotice] = useState<GlobalNotice | null>(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    if (suppressed) return;
     let cancelled = false;
     (async () => {
       try {
@@ -34,7 +38,7 @@ export function GlobalNoticePopup() {
     return () => { cancelled = true; };
   }, []);
 
-  if (!visible || !notice) return null;
+  if (suppressed || !visible || !notice) return null;
 
   const dismiss = () => {
     try { window.localStorage.setItem(noticeStorageKey(notice), "1"); } catch { /* abaikan */ }

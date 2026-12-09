@@ -6,6 +6,7 @@ import { StudentLoading, SectionTitle } from "@/components/student/student-state
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { changePasswordSimulated } from "@/lib/services/student-service";
+import { TurnstileWidget, turnstileEnabled } from "@/components/school/turnstile-widget";
 
 export default function Page() {
   const { data, loading } = useStudent();
@@ -15,6 +16,8 @@ export default function Page() {
   const [pwState, setPwState] = useState<"idle" | "submitting" | "done">("idle");
   const [pwMsg, setPwMsg] = useState<string | null>(null);
   const [profileSaved, setProfileSaved] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   if (loading) return <StudentLoading />;
 
@@ -24,7 +27,9 @@ export default function Page() {
 
   const submitPassword = async (e: React.FormEvent) => {
     e.preventDefault(); setPwState("submitting"); setPwMsg(null);
-    const res = await changePasswordSimulated(pw.current, pw.next);
+    if (turnstileEnabled() && !captchaToken) { setPwMsg("Selesaikan verifikasi keamanan (CAPTCHA) terlebih dahulu."); setPwState("idle"); return; }
+    const res = await changePasswordSimulated(pw.current, pw.next, captchaToken);
+    setCaptchaToken(null); setCaptchaReset((r) => r + 1);
     setPwState("done"); setPwMsg(res.message); setPw({ current: "", next: "", confirm: "" });
   };
 
@@ -57,6 +62,7 @@ export default function Page() {
         <label className="grid gap-1.5 text-sm"><span className="font-medium">Kata sandi baru</span><input type="password" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} className="rounded-lg border px-3 py-2" /></label>
         <label className="grid gap-1.5 text-sm"><span className="font-medium">Konfirmasi kata sandi baru</span><input type="password" autoComplete="new-password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} className="rounded-lg border px-3 py-2" /></label>
         {pwError && <p className="text-xs text-red-600" role="alert">{pwError}</p>}
+        <TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />
         <Button type="submit" size="sm" disabled={pwState === "submitting" || !pw.current || !pw.next || !pw.confirm || !!pwError}>{pwState === "submitting" ? <><Loader2 className="h-4 w-4 animate-spin" /> Memproses…</> : "Ganti kata sandi"}</Button>
         {pwMsg && <p role="status" className="flex items-center gap-2 text-sm text-emerald-700"><CheckCircle2 className="h-4 w-4" /> {pwMsg}</p>}
       </form>

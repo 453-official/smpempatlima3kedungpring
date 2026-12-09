@@ -36,9 +36,10 @@ export async function POST(req: Request) {
 
   await db.from("audit_logs").insert({
     actor_id: user.id,
-    target_user_id: user.id,
     action: "category_switch",
-    metadata: { code: cat.code, label: cat.label },
+    entity: "profile",
+    entity_id: user.id,
+    meta: { code: cat.code, label: cat.label },
   }).then(() => {}, () => {});
 
   return res;

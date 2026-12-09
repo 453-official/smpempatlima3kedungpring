@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { cache } from "react";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from "@/lib/supabase/env";
 import { NAV_ITEMS, SITE } from "@/lib/site";
 import { MOCK_PROGRAMS, MOCK_SOCIAL_ACCOUNTS, MOCK_SOCIAL_POSTS } from "@/lib/data/content";
@@ -66,7 +67,7 @@ const DEFAULT_PROFILE: SchoolProfileData = {
   sambutan: "",
 };
 
-export async function getSchoolProfile(): Promise<{ profile: SchoolProfileData; source: "supabase" | "mock" }> {
+const getSchoolProfileImpl = async function getSchoolProfile(): Promise<{ profile: SchoolProfileData; source: "supabase" | "mock" }> {
   const sb = anonClient();
   if (!sb) return { profile: DEFAULT_PROFILE, source: "mock" };
   const { data, error } = await sb.from("school_profile").select("*").limit(1);
@@ -108,6 +109,9 @@ export async function getSchoolProfile(): Promise<{ profile: SchoolProfileData; 
   };
 }
 
+export const getSchoolProfile = cache(getSchoolProfileImpl);
+
+
 export interface TimelineItem { year: string; title: string; description: string }
 
 export interface HomepageSettings {
@@ -134,7 +138,7 @@ export const DEFAULT_HOMEPAGE: HomepageSettings = {
   timeline: [],
 };
 
-export async function getHomepageSettings(): Promise<{ settings: HomepageSettings; source: "supabase" | "mock" }> {
+const getHomepageSettingsImpl = async function getHomepageSettings(): Promise<{ settings: HomepageSettings; source: "supabase" | "mock" }> {
   const sb = anonClient();
   if (!sb) return { settings: DEFAULT_HOMEPAGE, source: "mock" };
   const { data, error } = await sb.from("homepage_settings").select("data").limit(1);
@@ -160,6 +164,9 @@ export async function getHomepageSettings(): Promise<{ settings: HomepageSetting
   };
 }
 
+export const getHomepageSettings = cache(getHomepageSettingsImpl);
+
+
 export interface SiteSeo {
   title: string;
   description: string;
@@ -168,7 +175,7 @@ export interface SiteSeo {
   canonical: string;
 }
 
-export async function getSeoSettings(): Promise<SiteSeo | null> {
+const getSeoSettingsImpl = async function getSeoSettings(): Promise<SiteSeo | null> {
   const sb = anonClient();
   if (!sb) return null;
   const { data, error } = await sb.from("seo_settings").select("data").eq("scope", "global").limit(1);
@@ -178,7 +185,10 @@ export async function getSeoSettings(): Promise<SiteSeo | null> {
   return { title: str(d.title), description: str(d.description), keywords: str(d.keywords), ogImage: str(d.ogImage), canonical: str(d.canonical) };
 }
 
-export async function getNavigation(): Promise<{ items: NavItem[]; source: "supabase" | "mock" }> {
+export const getSeoSettings = cache(getSeoSettingsImpl);
+
+
+const getNavigationImpl = async function getNavigation(): Promise<{ items: NavItem[]; source: "supabase" | "mock" }> {
   const sb = anonClient();
   if (!sb) return { items: NAV_ITEMS as NavItem[], source: "mock" };
   const { data, error } = await sb.from("navigation_items").select("*").eq("enabled", true).order("order_idx", { ascending: true });
@@ -217,6 +227,9 @@ export async function getNavigation(): Promise<{ items: NavItem[]; source: "supa
   const items = mergedRoots.filter((r) => !consumedHrefs.has(r.href));
   return { items, source: "supabase" };
 }
+
+export const getNavigation = cache(getNavigationImpl);
+
 
 export interface PpdbSettingsData {
   academicYear: string;
@@ -287,7 +300,7 @@ export async function getPublishedPrograms(): Promise<{ items: SchoolProgram[]; 
   return { items, source: "supabase" };
 }
 
-export async function getSocialData(): Promise<{ accounts: SocialPlatformInfo[]; posts: SocialPost[]; source: "supabase" | "mock" }> {
+const getSocialDataImpl = async function getSocialData(): Promise<{ accounts: SocialPlatformInfo[]; posts: SocialPost[]; source: "supabase" | "mock" }> {
   const sb = anonClient();
   if (!sb) return { accounts: [], posts: [], source: "mock" };
   // Feed media sosial hanya menampilkan postingan terbaru 3×24 jam terakhir.
@@ -330,8 +343,11 @@ export async function getSocialData(): Promise<{ accounts: SocialPlatformInfo[];
   return { accounts, posts, source: "supabase" };
 }
 
+export const getSocialData = cache(getSocialDataImpl);
+
+
 /** Mode pemeliharaan situs (site_settings.maintenance_mode). */
-export async function getMaintenanceMode(): Promise<boolean> {
+const getMaintenanceModeImpl = async function getMaintenanceMode(): Promise<boolean> {
   const sb = anonClient();
   if (!sb) return false;
   try {
@@ -343,8 +359,11 @@ export async function getMaintenanceMode(): Promise<boolean> {
   }
 }
 
+export const getMaintenanceMode = cache(getMaintenanceModeImpl);
+
+
 /** Cerita beranda aktif: type="story" yang terbit dalam 1×24 jam terakhir. */
-export async function getActiveStories(): Promise<StoryItem[]> {
+const getActiveStoriesImpl = async function getActiveStories(): Promise<StoryItem[]> {
   const sb = anonClient();
   if (!sb) return [];
   const cutoff = new Date(Date.now() - STORY_TTL_MS).toISOString();
@@ -373,3 +392,6 @@ export async function getActiveStories(): Promise<StoryItem[]> {
     })
     .filter((s) => s.mediaUrl && !Number.isNaN(Date.parse(s.publishedAt)) && Date.parse(s.expiresAt) > now);
 }
+
+export const getActiveStories = cache(getActiveStoriesImpl);
+
