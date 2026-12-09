@@ -1,6 +1,6 @@
 # Portal Akun Terpadu & Single Sign-On (SSO) — Fase 2
 
-UI login (`/login`, `/login/lupa-password`) siap; **autentikasi nyata belum diaktifkan** (Fase 1 = simulasi, tanpa kredensial).
+UI login (`/login`, `/login/lupa-password`) siap dan terhubung ke Supabase Auth nyata; Portal SSO terimplementasi (lihat Status di bawah).
 
 ## Tujuan
 Satu akun → satu portal → mengakses **SMP Empat Lima 3 Kedungpring** + aplikasi lain sekolah. **Single portal** dengan **SSO**.
@@ -45,3 +45,13 @@ SSO_* (per aplikasi) · SESSION_SECRET · NEXT_PUBLIC_PORTAL_URL
 - **Kembali ke website utama** (`BackToSite`, `/`) tersedia di **semua halaman login** + **semua dashboard/shell akun** (Administrator, Admin Pengelola, Kepala Sekolah, Wali Kelas, Guru, Siswa).
 - **Auto-logout saat tidak aktif** (`useAutoLogout` + `SessionGuard`): idle **5 menit**, **peringatan 60s** "Sesi akan berakhir" + countdown + **Tetap masuk** / **Keluar sekarang**; saat timeout **sesi dibersihkan** + redirect ke **login peran** + **perlu login kembali**. Aktivitas (mouse/keyboard/scroll/touch) mereset timer.
 - **Keluar manual** membersihkan session + ke login. **Fase 1 simulasi**; **sesi nyata + server-side revocation + RBAC Fase 2**.
+
+## Status Implementasi (Portal SSO aktif)
+
+- IdP: Supabase Auth (email + kata sandi, CAPTCHA Turnstile, 2FA Super Administrator).
+- Hub: halaman `/sso` — daftar aplikasi terhubung + aplikasi internal, tombol masuk PKCE per aplikasi.
+- Authorize: `GET /api/sso/authorize?client_id&redirect_uri&state&code_challenge(S256)` — wajib sesi portal; redirect_uri harus terdaftar persis.
+- Token: `POST /api/sso/token` (grant_type=authorization_code + code_verifier) → access token JWT HS256 (1 jam, klaim openid standar + role/categories).
+- UserInfo: `GET /api/sso/userinfo` dengan Bearer access token.
+- Aplikasi dikelola Super Administrator di Admin → Aplikasi Terhubung (Portal SSO); client_id publik, tidak ada kata sandi yang dibagikan. Rahasia penandatanganan token server: env `SSO_TOKEN_SECRET` (fallback kunci service-role).
+- Daftar aplikasi pada halaman `/login` dibaca dari tabel `connected_apps`.

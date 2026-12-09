@@ -1,0 +1,47 @@
+import { NextResponse } from "next/server";
+import { createServerSupabase } from "@/lib/supabase/server";
+import { signSsoToken } from "@/lib/sso";
+import { appRedirectUris, loadSsoApp } from "@/lib/sso-app";
+
+/**
+ * Portal SSO — langkah authorize (OIDC Authorization Code + PKCE).
+ * Pengguna harus sudah login di portal; aplikasi meminta code_challenge
+ * (S256) dan redirect_uri yang terdaftar, lalu diarahkan kembali membawa code.
+ */
+export async function GET(req: Request) {
+  const url = new URL(req.url);
+  const clientId = url.searchParams.get("client_id") ?? "";
+  const redirectUri = url.searchParams.get("redirect_uri") ?? "";
+  const state = url.searchParams.get("state") ?? "";
+  const challenge = url.searchParams.get("code_challenge") ?? "";
+  const method = url.searchParams.get("code_challenge_method") ?? "S256";
+  const scope = url.searchParams.get("scope") ?? "openid profile";
+
+  const fail = (msg: string, status = 400) => NextResponse.json({ error: msg }, { status });
+
+  if (!clientId || !redirectUri || !challenge) return fail("Parameter client_id, redirect_uri, dan code_challenge wajib diisi.");
+  if (method !== "S256") return fail("code_challenge_method harus S256.");
+  if (challenge.length < 43 || challenge.length > 128) return fail("code_challenge tidak valid.");
+
+  const app = await loadSsoApp(clientId);
+  if (!app) return fail("Aplikasi tidak terdaftar di portal.", 404);
+  if (String(app.status ?? "") !== "terhubung") return fail("Aplikasi belum aktif/terhubung.", 403);
+  if (!appRedirectUris(app).includes(redirectUri)) return fail("redirect_uri tidak cocok dengan yang terdaftar.", 403);
+
+  const userSb = await createServerSupabase();
+  const { data: { user } } = userSb ? await userSb.auth.getUser() : { data: { user: null } };
+  if (!user) {
+    const loginUrl = new URL("/login", url);
+    loginUrl.searchParams.set("next", "/sso");
+    return NextResponse.redirect(loginUrl);
+  }
+
+  const code = signSsoToken(
+    { sub: user.id, client_id: clientId, redirect_uri: redirectUri, code_challenge: challenge, scope, purpose: "sso-code" },
+    300,
+  );
+  const back = new URL(redirectUri);
+  back.searchParams.set("code", code);
+  if (state) back.searchParams.set("state", state);
+  return NextResponse.redirect(back);
+}

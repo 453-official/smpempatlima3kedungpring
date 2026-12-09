@@ -24,7 +24,8 @@ const PORTAL_APPS: PortalApp[] = [
   { name: "Aplikasi lainnya", description: "Aplikasi sekolah lainnya akan segera hadir.", status: "segera" },
 ];
 
-export function PortalLogin() {
+export function PortalLogin({ apps }: { apps?: PortalApp[] } = {}) {
+  const portalApps: PortalApp[] = apps && apps.length ? apps : PORTAL_APPS;
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -134,7 +135,7 @@ export function PortalLogin() {
           <ul className="mt-8 grid gap-3">
             <li className="flex items-center gap-2.5 text-sm text-slate-200"><ShieldCheck className="h-4 w-4 text-cyan-soft" aria-hidden /> Autentikasi aman & terpusat</li>
             <li className="flex items-center gap-2.5 text-sm text-slate-200"><LayoutGrid className="h-4 w-4 text-cyan-soft" aria-hidden /> Akses banyak aplikasi sekolah</li>
-            <li className="flex items-center gap-2.5 text-sm text-slate-200"><Globe className="h-4 w-4 text-cyan-soft" aria-hidden /> Single sign-on (SSO) — disiapkan</li>
+            <li className="flex items-center gap-2.5 text-sm text-slate-200"><Globe className="h-4 w-4 text-cyan-soft" aria-hidden /> Single sign-on (SSO) — satu login untuk semua aplikasi</li>
           </ul>
         </div>
 
@@ -142,7 +143,7 @@ export function PortalLogin() {
         <div className="relative mt-10">
           <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-cyan-soft">Aplikasi di portal</p>
           <div className="grid gap-2">
-            {PORTAL_APPS.map((app) => (
+            {portalApps.map((app) => (
               <div key={app.name} className="glass-dark flex items-center gap-3 rounded-xl p-3">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/10"><LayoutGrid className="h-4 w-4" aria-hidden /></span>
                 <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{app.name}</span><span className="block truncate text-xs text-slate-300">{app.description}</span></span>
@@ -151,7 +152,7 @@ export function PortalLogin() {
             ))}
           </div>
         </div>
-        <p className="relative mt-6 text-xs text-slate-500">Simulasi Fase 1. Koneksi ke aplikasi lain & SSO dikerjakan Fase 2.</p>
+        <p className="relative mt-6 text-xs text-slate-500">Satu akun portal untuk website, dashboard, dan aplikasi sekolah yang terhubung.</p>
       </aside>
 
       {/* ===== Login panel ===== */}
@@ -169,9 +170,9 @@ export function PortalLogin() {
 
             {/* SSO */}
             <div className="mt-5 grid gap-2">
-              <button type="button" disabled title="Single sign-on akan aktif pada Fase 2" className="flex items-center justify-center gap-2 rounded-lg border bg-white px-4 py-2.5 text-sm font-semibold text-navy-deep transition hover:bg-cream disabled:cursor-not-allowed disabled:opacity-60">
-                <Globe className="h-4 w-4 text-royal" aria-hidden /> Lanjutkan dengan Portal SSO <span className="text-xs font-normal text-muted-foreground">(Fase 2)</span>
-              </button>
+              <Link href="/sso" className="flex items-center justify-center gap-2 rounded-lg border bg-white px-4 py-2.5 text-sm font-semibold text-navy-deep transition hover:bg-cream hover:text-royal">
+                <Globe className="h-4 w-4 text-royal" aria-hidden /> Lanjutkan dengan Portal SSO
+              </Link>
               <p className="text-center text-xs text-muted-foreground">atau masuk dengan email & kata sandi</p>
             </div>
 
