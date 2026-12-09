@@ -78,7 +78,7 @@ function AdminNotifications() {
       {open && (
         <>
           <button type="button" aria-label="Tutup notifikasi" onClick={() => setOpen(false)} className="fixed inset-0 z-30 cursor-default" />
-          <div className="absolute right-0 top-[calc(100%+8px)] z-40 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border bg-white shadow-2xl shadow-navy-deep/25" role="dialog" aria-label="Notifikasi aktivitas pengguna">
+          <div className="fixed inset-x-3 top-[4.25rem] z-40 overflow-hidden rounded-2xl border bg-white shadow-2xl shadow-navy-deep/25 sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+8px)] sm:w-[22rem]" role="dialog" aria-label="Notifikasi aktivitas pengguna">
             <div className="border-b bg-cream/70 px-4 py-2.5">
               <p className="text-sm font-bold text-navy-deep">Aktivitas Pengguna Lain</p>
               <p className="text-[11px] text-muted-foreground">Pendaftar baru, impor data, dan perubahan oleh akun lain — bukan oleh Anda.</p>

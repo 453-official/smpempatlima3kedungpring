@@ -43,17 +43,17 @@ export function StatCard({
     <>
       <span aria-hidden className={cn("absolute inset-x-0 top-0 h-1 bg-gradient-to-r", TONE_BAR[tone])} />
       <div className="flex items-center justify-between gap-2">
-        <span className={cn("grid h-11 w-11 place-items-center rounded-xl text-white shadow-lg", TONE_TILE[tone])}>
-          <Icon className="h-5 w-5" aria-hidden />
+        <span className={cn("grid h-9 w-9 place-items-center rounded-lg text-white shadow-md", TONE_TILE[tone])}>
+          <Icon className="h-4 w-4" aria-hidden />
         </span>
         {href && <ArrowRight className="h-4 w-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-royal" aria-hidden />}
       </div>
-      <p className="mt-3 text-3xl font-extrabold leading-none text-navy-deep">{value}</p>
-      <p className="mt-1.5 text-sm font-medium text-muted-foreground">{label}</p>
+      <p className="mt-2 text-2xl font-extrabold leading-none text-navy-deep">{value}</p>
+      <p className="mt-1 text-[13px] font-medium text-muted-foreground">{label}</p>
       {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
     </>
   );
-  const cls = "group relative h-full overflow-hidden border bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-navy-deep/15";
+  const cls = "group relative h-full overflow-hidden rounded-2xl border bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-navy-deep/15";
   const card = <Card className={cls}>{inner}</Card>;
   return href ? (
     <Link href={href} className="block h-full rounded-2xl" aria-label={`${label}: ${value}`}>{card}</Link>
