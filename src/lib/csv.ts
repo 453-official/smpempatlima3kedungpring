@@ -87,7 +87,9 @@ export function parsePeopleCsv(text: string): CsvParseResult {
     const r = table[i];
     const line = i + 1;
     const name = (r[nameIdx] ?? "").trim();
-    const identity = (r[identityIdx] ?? "").replace(/\D/g, "");
+    let identity = (r[identityIdx] ?? "").replace(/\D/g, "");
+    // NISN tersimpan sebagai angka di Excel kehilangan nol di depannya (9 digit) — pulihkan menjadi 10 digit.
+    if (identity.length === 9) identity = identity.padStart(10, "0");
     if (!name || name.length < 3) { errors.push({ line, message: "Nama kosong atau terlalu pendek." }); continue; }
     if (!identity || identity.length < 6) { errors.push({ line, message: "NUPTK/NIK/NISN harus berupa angka minimal 6 digit." }); continue; }
     if (seen.has(identity)) { errors.push({ line, message: `Identitas ganda di berkas (sama dengan baris ${seen.get(identity)}); baris ini dilewati.` }); continue; }

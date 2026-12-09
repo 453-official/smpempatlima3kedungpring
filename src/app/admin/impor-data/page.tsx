@@ -74,7 +74,7 @@ export default function Page() {
       setError("Berkas harus berupa CSV/TSV (simpan dari Excel dengan Save As → CSV) atau tabel Excel .xlsx.");
       return;
     }
-    if (file.size > 2 * 1024 * 1024) { setError("Berkas melebihi 2 MB."); return; }
+    if (file.size > 10 * 1024 * 1024) { setError("Berkas melebihi 10 MB."); return; }
     try {
       const text = isXlsx ? await parseXlsxToText(await file.arrayBuffer()) : await file.text();
       setFileName(file.name);
@@ -86,21 +86,47 @@ export default function Page() {
     }
   };
 
+  const [importProgress, setImportProgress] = useState<string | null>(null);
+
   const runImport = async () => {
-    setBusy(true); setError(null); setSummary(null);
+    const allRows = preview.rows;
+    if (allRows.length === 0) return;
+    setBusy(true); setError(null); setSummary(null); setImportProgress(null);
+    const BATCH = 20;
+    const batches: (typeof allRows)[] = [];
+    for (let i = 0; i < allRows.length; i += BATCH) batches.push(allRows.slice(i, i + BATCH));
+    const accumulated: ImportSummary = {
+      ok: true, type, total: allRows.length, added: 0, updated: 0, skipped: preview.errors.length,
+      errors: preview.errors.map((e) => ({ line: e.line, message: e.message })), savedFile: null,
+    };
     try {
-      const res = await fetch("/api/admin/master-import", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, csv, fileName }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data?.error || "Gagal mengimpor data.");
-      setSummary(data as ImportSummary);
+      for (let b = 0; b < batches.length; b++) {
+        setImportProgress(`Mengimpor batch ${b + 1} dari ${batches.length}…`);
+        const res = await fetch("/api/admin/master-import", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type,
+            rows: batches[b],
+            archive: b === 0,
+            csv: b === 0 ? csv : "",
+            fileName,
+          }),
+        });
+        const data = (await res.json().catch(() => ({}))) as ImportSummary & { error?: string };
+        if (!res.ok) throw new Error(data?.error || "Gagal mengimpor data.");
+        accumulated.added += Number(data.added ?? 0);
+        accumulated.updated += Number(data.updated ?? 0);
+        accumulated.skipped += Number(data.skipped ?? 0);
+        if (Array.isArray(data.errors)) accumulated.errors.push(...data.errors);
+        if (b === 0 && data.savedFile) accumulated.savedFile = data.savedFile;
+      }
+      setSummary(accumulated);
       await loadHistory();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal mengimpor data.");
-    } finally { setBusy(false); }
+      if (accumulated.added + accumulated.updated > 0) setSummary(accumulated);
+    } finally { setBusy(false); setImportProgress(null); }
   };
 
   const downloadTemplate = () => {
@@ -142,7 +168,8 @@ export default function Page() {
           >
             <FileSpreadsheet className="mx-auto h-9 w-9 text-royal" aria-hidden />
             <p className="mt-2 font-semibold text-navy-deep">Seret & letakkan CSV di sini, atau pilih berkas</p>
-            <p className="mt-1 text-xs text-muted-foreground">Maks 2 MB · kolom: {type === "guru" ? "nama, NUPTK" : "nama, NISN, kelas (opsional)"} · berkas CSV/TSV (pemisah koma, titik koma, atau tab) atau tabel Excel .xlsx</p>
+            <p className="mt-1 text-xs text-muted-foreground">Maks 10 MB · kolom: {type === "guru" ? "nama, NUPTK" : "nama, NISN, kelas (opsional)"} · berkas CSV/TSV (pemisah koma, titik koma, atau tab) atau tabel Excel .xlsx</p>
+            <p className="mt-1 text-xs font-medium text-amber-800">Penting di Excel: format kolom NISN/NUPTK sebagai <strong>Teks</strong> sebelum mengetiknya, agar angka nol di depan (mis. 0123…) tidak hilang. NISN 9 digit tanpa nol di depan akan dipulihkan otomatis menjadi 10 digit.</p>
             <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden" aria-label="Pilih berkas CSV" onChange={(e) => { void readFile(e.target.files?.[0]); e.target.value = ""; }} />
             <Button type="button" variant="outline" className="mt-3" onClick={() => fileRef.current?.click()}><Upload className="h-4 w-4" aria-hidden /> Pilih Berkas CSV</Button>
             {fileName && <p className="mt-2 text-sm font-medium text-royal">{fileName}</p>}
@@ -177,7 +204,7 @@ export default function Page() {
             {preview.errors.length > 0 && (
               <ul className="mt-3 grid gap-1 text-xs text-amber-800">{preview.errors.slice(0, 8).map((e, i) => <li key={i}>Baris {e.line}: {e.message}</li>)}</ul>
             )}
-            <Button className="mt-4" disabled={busy} onClick={runImport}>{busy ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Mengimpor…</> : <><Upload className="h-4 w-4" aria-hidden /> Impor ke Database</>}</Button>
+            <Button className="mt-4" disabled={busy} onClick={runImport}>{busy ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {importProgress ?? "Mengimpor…"}</> : <><Upload className="h-4 w-4" aria-hidden /> Impor ke Database</>}</Button>
             <p className="mt-2 text-xs text-muted-foreground">Tekan tombol ini untuk benar-benar menyimpan {preview.rows.length} baris ke database. Memilih berkas saja belum menyimpan apa pun.</p>
           </Card>
           </div>
