@@ -469,10 +469,8 @@ export default async function HomePage() {
       <section className="py-10 sm:py-12">
         <Container>
           <SectionHeading kicker="Terhubung" title="Media Sosial" description="Akun dan postingan resmi sekolah." align="center" className="mb-8" />
-          {socialPosts.length > 0 ? (
+          {socialPosts.length > 0 && (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{socialPosts.map((p) => <SocialPostCard key={p.id} post={p} />)}</div>
-          ) : (
-            <p className="mx-auto max-w-2xl text-center text-sm text-muted-foreground">Postingan media sosial belum tersedia. Ikuti akun resmi sekolah melalui halaman Media Sosial.</p>
           )}
           <div className="mt-8 text-center"><Button asChild variant="outline"><Link href="/media-sosial">Social Media Gallery <ArrowRight className="h-4 w-4" /></Link></Button></div>
         </Container>
