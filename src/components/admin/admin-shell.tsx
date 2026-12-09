@@ -48,8 +48,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname?.startsWith(href));
 
-  // Halaman login admin berdiri sendiri (tanpa shell dashboard)
-  if (pathname?.startsWith("/admin/login")) return <>{children}</>;
+  // Halaman login admin & tantangan 2FA berdiri sendiri (tanpa shell dashboard)
+  if (pathname?.startsWith("/admin/login") || pathname?.startsWith("/admin/mfa-challenge")) return <>{children}</>;
 
   const NavList = (
     <nav aria-label="Menu dashboard" className="flex flex-col gap-0.5 px-2">

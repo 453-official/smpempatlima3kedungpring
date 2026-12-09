@@ -146,6 +146,18 @@ export async function middleware(req: NextRequest) {
     if (!effectiveSuper && effectiveRestricted && !isAdminPengelolaPath(pathname)) {
       return NextResponse.redirect(new URL("/admin", req.url));
     }
+    // Keamanan tingkat lanjut: Super Administrator dengan 2FA terdaftar wajib
+    // lolos tantangan kode (AAL2) sebelum membuka area admin mana pun.
+    if (effectiveSuper && pathname !== "/admin/mfa-challenge") {
+      try {
+        const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+          const url = new URL("/admin/mfa-challenge", req.url);
+          url.searchParams.set("next", pathname);
+          return NextResponse.redirect(url);
+        }
+      } catch { /* bila pemeriksaan AAL gagal, jangan blokir seluruh admin */ }
+    }
   }
   return res;
 }

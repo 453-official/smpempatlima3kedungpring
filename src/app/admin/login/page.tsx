@@ -75,7 +75,7 @@ export default function Page() {
 
         <div className="rounded-2xl border border-white/10 bg-white p-7 shadow-xl">
           {configured ? (
-            <div className="mb-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-900"><strong>Terhubung Supabase.</strong> Gunakan email akun administrator resmi. Login dilindungi Supabase Auth (pembatasan percobaan dari Supabase); CAPTCHA produksi dan 2FA belum aktif.</div>
+            <div className="mb-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-900"><strong>Terhubung Supabase.</strong> Gunakan email akun administrator resmi. Login dilindungi Supabase Auth (pembatasan percobaan dari Supabase). Super Administrator dengan 2FA aktif akan diminta kode authenticator setelah kata sandi; pengaturannya ada di Pengaturan Website. CAPTCHA produksi (Turnstile) belum aktif.</div>
           ) : (
             <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900"><strong>Simulasi Fase 1.</strong> Belum terhubung backend; jangan masukkan kredensial sungguhan. Autentikasi + 2FA + RBAC Fase 2.</div>
           )}
@@ -94,7 +94,7 @@ export default function Page() {
               </label>
 
               {/* Tanpa kontrol 2FA/captcha palsu: status keamanan yang sebenarnya dicantumkan apa adanya. */}
-              <p className="rounded-lg bg-cream p-2.5 text-xs text-muted-foreground">CAPTCHA produksi (Cloudflare Turnstile) dan verifikasi dua faktor (2FA) belum aktif pada deployment ini. Percobaan login dibatasi oleh Supabase Auth.</p>
+              <p className="rounded-lg bg-cream p-2.5 text-xs text-muted-foreground">Verifikasi dua langkah (2FA) Super Administrator diatur di Pengaturan Website dan berlaku otomatis setelah diaktifkan. CAPTCHA produksi (Cloudflare Turnstile) belum aktif pada deployment ini.</p>
 
               <label className="grid gap-1.5 text-sm"><span className="font-medium text-navy-deep">Peran</span><select value={role} onChange={(e) => setRole(e.target.value as typeof role)} className="rounded-lg border px-3 py-2"><option value="administrator">Super Administrator</option><option value="admin_pengelola">Admin</option><option value="kepala_sekolah">Kepala Sekolah</option></select></label>
 

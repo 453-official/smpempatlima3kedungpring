@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { getJsonSetting, saveJsonSetting } from "@/lib/services/settings-store";
 import { DEFAULT_REGISTRATION_MESSAGES, type RegistrationMessages } from "@/lib/registration-messages";
 import { ADMIN_NAV } from "@/lib/admin-nav";
+import { MfaSettingsCard } from "@/components/admin/mfa-settings";
 
 interface SiteForm { siteName: string; tagline: string; email: string; whatsapp: string; mapEmbedUrl: string; maintenanceMode: boolean; registrationMessages: RegistrationMessages; hiddenAdminMenus: string[] }
 
@@ -49,6 +50,7 @@ export default function Page() {
 
   return (<><AdminPageHeader title="Pengaturan website" description="Pengaturan umum situs. Tersimpan ke Supabase." />
     {error && <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+    <div className="max-w-3xl"><MfaSettingsCard /></div>
     <Card className="max-w-3xl border bg-white p-5">
       <form className="grid gap-3" onSubmit={save}>
         <label className="grid gap-1 text-sm"><span className="font-medium">Nama situs</span><input value={f.siteName} onChange={(e) => set("siteName", e.target.value)} className="rounded-lg border px-3 py-2" disabled={loading} /></label>
