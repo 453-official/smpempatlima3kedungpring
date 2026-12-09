@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeftRight, Bell, BellRing, Check, Home, LayoutDashboard, Loader2, LogOut, Settings, UserRound } from "lucide-react";
-import { getExistingSubscription, subscribeToPush, unsubscribeFromPush } from "@/lib/push-client";
+import { getExistingSubscription, pushSupported, subscribeToPush, unsubscribeFromPush } from "@/lib/push-client";
 import { clearSession } from "@/hooks/use-auto-logout";
 import { landingForRole, signOut } from "@/lib/supabase/sign-in";
 import { USER_ROLES } from "@/types/roles";
@@ -43,6 +43,8 @@ export function AccountMenu({ loginPath = "/login", fallback = null }: { loginPa
   const [switchError, setSwitchError] = useState<string | null>(null);
   const [pushOn, setPushOn] = useState<boolean | null>(null);
   const [pushBusy, setPushBusy] = useState(false);
+  const [pushSupportedState, setPushSupportedState] = useState<boolean | null>(null);
+  const [pushError, setPushError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -55,17 +57,18 @@ export function AccountMenu({ loginPath = "/login", fallback = null }: { loginPa
 
   useEffect(() => {
     let cancelled = false;
+    setPushSupportedState(pushSupported());
     void getExistingSubscription().then((sub) => { if (!cancelled) setPushOn(Boolean(sub)); }).catch(() => { if (!cancelled) setPushOn(false); });
     return () => { cancelled = true; };
   }, []);
 
   const togglePush = async () => {
-    setPushBusy(true);
+    setPushBusy(true); setPushError(null);
     try {
       if (pushOn) { await unsubscribeFromPush(); setPushOn(false); }
       else { await subscribeToPush(); setPushOn(true); }
     } catch (e) {
-      window.alert(e instanceof Error ? e.message : "Gagal mengubah notifikasi perangkat.");
+      setPushError(e instanceof Error ? e.message : "Gagal mengubah notifikasi perangkat.");
     } finally { setPushBusy(false); }
   };
 
@@ -170,10 +173,20 @@ export function AccountMenu({ loginPath = "/login", fallback = null }: { loginPa
               <Link href="/akun#pengaturan" role="menuitem" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-navy-deep hover:bg-cream">
                 <Settings className="h-4 w-4 text-royal" aria-hidden /> Pengaturan Dasar
               </Link>
-              <button type="button" role="menuitem" disabled={pushBusy || pushOn === null} onClick={() => void togglePush()} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-navy-deep hover:bg-cream disabled:opacity-60">
-                {pushOn ? <BellRing className="h-4 w-4 text-royal" aria-hidden /> : <Bell className="h-4 w-4 text-royal" aria-hidden />}
-                Notifikasi Perangkat{pushOn === null ? "…" : pushOn ? " (Aktif)" : " (Nonaktif)"}
-              </button>
+              {pushSupportedState === false ? (
+                <span className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-muted-foreground" role="menuitem" aria-disabled="true">
+                  <Bell className="h-4 w-4 shrink-0" aria-hidden />
+                  <span className="text-left leading-snug">Notifikasi Perangkat<br /><span className="text-xs font-normal">tidak didukung browser ini — gunakan Chrome terbaru / aplikasi terpasang</span></span>
+                </span>
+              ) : (
+                <>
+                <button type="button" role="menuitem" disabled={pushBusy || pushOn === null} onClick={() => void togglePush()} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-navy-deep hover:bg-cream disabled:opacity-60">
+                  {pushOn ? <BellRing className="h-4 w-4 shrink-0 text-royal" aria-hidden /> : <Bell className="h-4 w-4 shrink-0 text-royal" aria-hidden />}
+                  <span className="text-left">Notifikasi Perangkat{pushOn === null ? "…" : pushOn ? " (Aktif)" : " (Nonaktif)"}</span>
+                </button>
+                {pushError && <p role="alert" className="px-3 pb-1.5 text-xs leading-relaxed text-red-600">{pushError}</p>}
+                </>
+              )}
               {landing !== pathname && (
                 <Link href={landing} role="menuitem" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-navy-deep hover:bg-cream">
                   <LayoutDashboard className="h-4 w-4 text-royal" aria-hidden /> Dashboard Saya

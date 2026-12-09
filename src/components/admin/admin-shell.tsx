@@ -36,6 +36,7 @@ function AdminNotifications() {
   const [forbidden, setForbidden] = useState(false);
   const [pushOn, setPushOn] = useState<boolean | null>(null);
   const [pushBusy, setPushBusy] = useState(false);
+  const [pushError, setPushError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -75,7 +76,7 @@ function AdminNotifications() {
   }, []);
 
   const togglePush = async () => {
-    setPushBusy(true);
+    setPushBusy(true); setPushError(null);
     try {
       if (!("serviceWorker" in navigator) || !("PushManager" in window)) throw new Error("Browser ini tidak mendukung notifikasi perangkat.");
       const reg = await navigator.serviceWorker.ready;
@@ -96,7 +97,7 @@ function AdminNotifications() {
       if (!res.ok) throw new Error("Gagal menyimpan langganan notifikasi.");
       setPushOn(true);
     } catch (e) {
-      window.alert(e instanceof Error ? e.message : "Gagal mengubah notifikasi perangkat.");
+      setPushError(e instanceof Error ? e.message : "Gagal mengubah notifikasi perangkat.");
     } finally { setPushBusy(false); }
   };
 
@@ -160,6 +161,7 @@ function AdminNotifications() {
                 <button type="button" onClick={() => void togglePush()} disabled={pushBusy || pushOn === null} className="w-full rounded-lg border border-royal/25 bg-white px-3 py-2 text-xs font-bold text-royal transition hover:bg-royal/5 disabled:opacity-60">
                   {pushBusy ? "Memproses…" : pushOn ? "Notifikasi perangkat: AKTIF (ketuk untuk mematikan)" : "Aktifkan notifikasi ke perangkat ini"}
                 </button>
+                {pushError && <p role="alert" className="mt-1.5 text-xs leading-relaxed text-red-600">{pushError}</p>}
               </div>
             )}
           </div>

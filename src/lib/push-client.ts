@@ -27,7 +27,7 @@ export async function getExistingSubscription(): Promise<PushSubscription | null
 
 /** Aktifkan langganan push perangkat ini untuk pengguna yang sedang login. */
 export async function subscribeToPush(): Promise<void> {
-  if (!pushSupported()) throw new Error("Browser ini tidak mendukung notifikasi perangkat.");
+  if (!pushSupported()) throw new Error("Browser ini tidak mendukung notifikasi perangkat. Gunakan Chrome terbaru, atau pasang aplikasi ini (menu browser → Tambahkan ke Layar Utama) lalu aktifkan dari dalam aplikasi.");
   const permission = await Notification.requestPermission();
   if (permission !== "granted") throw new Error("Izin notifikasi ditolak browser.");
   const keyRes = await fetch("/api/push/subscribe", { cache: "no-store" });
