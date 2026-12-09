@@ -25,7 +25,7 @@ export default function Page() {
   return (
     <>
       <PageHero kicker="Akademik" title="Kurikulum" description="Kurikulum Merdeka (Fase D) — struktur & alokasi waktu resmi." crumbs={[{ label: "Akademik", href: "/akademik" }, { label: "Kurikulum" }]} />
-      <Container className="max-w-4xl py-12">
+      <Container className="max-w-4xl py-8">
         <Card className="border bg-card p-6">
           <p className="leading-relaxed text-muted-foreground">Pada TP <strong className="text-navy-deep">{KOSP.academicYear}</strong>, Kelas VII–IX menggunakan <strong className="text-navy-deep">Kurikulum Merdeka (Fase D)</strong> sesuai regulasi terbaru Kemendikbudristek. Pembelajaran dilaksanakan <strong className="text-navy-deep">{KOSP.hariMasuk}</strong>. Muatan nasional + muatan keagamaan/ciri khas yayasan; <strong className="text-navy-deep">{MUATAN_LOKAL}</strong> muatan lokal wajib.</p>
           <p className="mt-3 text-sm text-muted-foreground">Sumber resmi: {KOSP.title} TP {KOSP.academicYear} (dokumen KOSP).</p>

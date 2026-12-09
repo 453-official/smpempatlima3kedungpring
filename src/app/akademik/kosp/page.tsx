@@ -21,7 +21,7 @@ export default async function Page() {
   return (
     <>
       <PageHero kicker="Akademik" title={`${KOSP.title}`} description={`Kurikulum Operasional Satuan Pendidikan SMP Empat Lima 3 Kedungpring TP ${KOSP.academicYear}.`} crumbs={[{ label: "Akademik", href: "/akademik" }, { label: "KOSP" }]} />
-      <Container className="max-w-4xl py-12">
+      <Container className="max-w-4xl py-8">
         <Card className="mb-6 border bg-cream p-5">
           <div className="flex flex-wrap items-center gap-3">
             <FileText className="h-5 w-5 text-royal" aria-hidden />

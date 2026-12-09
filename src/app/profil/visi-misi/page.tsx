@@ -14,7 +14,7 @@ export default async function Page() {
   return (
     <>
       <PageHero kicker="Profil Sekolah" title="Visi dan Misi" crumbs={[{ label: "Profil", href: "/profil" }, { label: "Visi dan Misi" }]} />
-      <Container className="max-w-3xl py-12">
+      <Container className="max-w-3xl py-8">
         <Card className="border-l-4 border-l-royal bg-card p-6">
           <SectionHeading kicker="Visi" title="Visi Sekolah" className="mb-3" />
           <p className="text-lg font-medium leading-relaxed text-navy-deep">“{visi}”</p>

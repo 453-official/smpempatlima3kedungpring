@@ -31,7 +31,7 @@ export default async function Page() {
   return (
     <>
       <PageHero kicker="Profil Sekolah" title="Identitas Sekolah" crumbs={[{ label: "Profil", href: "/profil" }, { label: "Identitas Sekolah" }]} />
-      <Container className="max-w-3xl py-12">
+      <Container className="max-w-3xl py-8">
         <Card className="overflow-hidden border bg-card p-0">
           <table className="w-full text-sm">
             <tbody>{IDENTITAS.map(([label, value]) => <tr key={label} className="border-b last:border-0"><th scope="row" className="w-1/3 bg-cream px-4 py-3 text-left font-semibold text-navy-deep">{label}</th><td className="px-4 py-3">{value}</td></tr>)}</tbody>

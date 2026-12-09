@@ -8,7 +8,7 @@ export default function Page() {
   return (
     <>
       <PageHero kicker="Profil Sekolah" title="Fasilitas Sekolah" description="Sarana dan prasarana pembelajaran." crumbs={[{ label: "Profil", href: "/profil" }, { label: "Fasilitas Sekolah" }]} />
-      <Container className="py-12">
+      <Container className="py-8">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {MOCK_FACILITIES.map((f) => (
             <Card key={f.id} className="overflow-hidden border bg-card p-0">

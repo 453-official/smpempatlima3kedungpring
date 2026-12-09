@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <>
       <PageHero kicker="Akademik" title="Program Literasi dan Numerasi" description="Membangun kemampuan membaca, menulis, berhitung, dan berpikir kritis." crumbs={[{ label: "Akademik", href: "/akademik" }, { label: "Literasi & Numerasi" }]} />
-      <Container className="max-w-4xl py-12">
+      <Container className="max-w-4xl py-8">
         <div className="grid gap-5 md:grid-cols-2">
           <Card className="border bg-card p-6">
             <span className="grid h-11 w-11 place-items-center rounded-xl bg-royal/10 text-royal"><BookOpen className="h-5 w-5" aria-hidden /></span>

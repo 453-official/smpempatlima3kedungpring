@@ -21,7 +21,7 @@ export default function ProfilPage() {
   return (
     <>
       <PageHero kicker="Profil Sekolah" title={SITE.name} description="Mengenal identitas, sejarah, visi misi, dan susunan sekolah." crumbs={[{ label: "Profil" }]} image="/images/foto-sekolah.jpg" />
-      <Container className="py-12">
+      <Container className="py-8">
         <EditorialCategoryCards kicker="Profil" items={SUBPAGES.map((s) => ({ href: s.href, label: s.label, description: s.desc, icon: s.icon }))} />
       </Container>
     </>

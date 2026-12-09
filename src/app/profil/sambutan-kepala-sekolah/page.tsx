@@ -17,7 +17,7 @@ export default async function Page() {
   return (
     <>
       <PageHero kicker="Profil Sekolah" title="Sambutan Kepala Sekolah" crumbs={[{ label: "Profil", href: "/profil" }, { label: "Sambutan Kepala Sekolah" }]} />
-      <Container className="max-w-4xl py-12">
+      <Container className="max-w-4xl py-8">
         <div className="grid items-start gap-8 sm:grid-cols-[200px_1fr]">
           <div className="relative mx-auto aspect-[4/5] w-48 overflow-hidden rounded-2xl border bg-muted sm:w-full">
             <Image src="/images/profile.svg" alt={principal} fill sizes="200px" className="object-cover" />

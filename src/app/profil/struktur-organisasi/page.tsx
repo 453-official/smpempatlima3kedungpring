@@ -17,7 +17,7 @@ export default async function Page() {
   return (
     <>
       <PageHero kicker="Profil Sekolah" title="Struktur Organisasi" description="Susunan kepemimpinan dan unit kerja sekolah." crumbs={[{ label: "Profil", href: "/profil" }, { label: "Struktur Organisasi" }]} />
-      <Container className="max-w-4xl py-12">
+      <Container className="max-w-4xl py-8">
         <div className="flex flex-col items-center">
           <Card className="w-64 border-2 border-royal bg-royal p-4 text-center text-white">
             <p className="text-xs uppercase tracking-wider text-cyan-soft">Pimpinan</p>

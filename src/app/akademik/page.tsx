@@ -16,7 +16,7 @@ export default function Page() {
   return (
     <>
       <PageHero kicker="Akademik" title="Akademik" description="Kurikulum, pembelajaran, literasi numerasi, kalender akademik, dan informasi ujian." crumbs={[{ label: "Akademik" }]} image="/images/classroom.svg" />
-      <Container className="py-12">
+      <Container className="py-8">
         <EditorialCategoryCards kicker="Akademik" items={SUBPAGES.map((s) => ({ href: s.href, label: s.label, description: s.desc, icon: s.icon }))} />
       </Container>
     </>

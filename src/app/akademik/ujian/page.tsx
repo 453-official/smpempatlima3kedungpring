@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <>
       <PageHero kicker="Akademik" title="Informasi Ujian" description="Jadwal, jenis, dan panduan ujian." crumbs={[{ label: "Akademik", href: "/akademik" }, { label: "Informasi Ujian" }]} />
-      <Container className="max-w-4xl py-12">
+      <Container className="max-w-4xl py-8">
         <Card className="border bg-card p-6">
           <h3 className="font-bold text-navy-deep">Jenis Ujian</h3>
           <ul className="mt-3 grid list-disc gap-1.5 pl-5 text-sm text-muted-foreground">{JENIS.map((j) => <li key={j}>{j}</li>)}</ul>

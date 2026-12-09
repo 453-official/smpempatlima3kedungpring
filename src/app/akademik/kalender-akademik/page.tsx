@@ -11,7 +11,7 @@ export default async function Page() {
   return (
     <>
       <PageHero kicker="Akademik" title="Kalender Akademik" description="Jadwal kegiatan tahun ajaran SMP Empat Lima 3 Kedungpring." crumbs={[{ label: "Akademik", href: "/akademik" }, { label: "Kalender Akademik" }]} />
-      <Container className="py-12">
+      <Container className="py-8">
         {source === "mock" ? (
           <div className="mb-5"><SimulatedBadge label="Konten contoh — jadwal resmi sekolah" /></div>
         ) : items.length === 0 ? (

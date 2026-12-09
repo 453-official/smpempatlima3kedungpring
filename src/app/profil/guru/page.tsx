@@ -22,7 +22,7 @@ export default async function Page() {
         description={`Daftar guru dan tenaga kependidikan. Roster resmi Guru Tetap Yayasan (GTY): ${GTY_COUNT} orang.`}
         crumbs={[{ label: "Profil", href: "/profil" }, { label: "Guru & Tenaga Kependidikan" }]}
       />
-      <Container className="py-12">
+      <Container className="py-8">
         {source === "mock" && <div className="mb-5"><SimulatedBadge label="Menampilkan roster GTY resmi (data contoh bila Supabase belum aktif)" /></div>}
         {showGtyNote && <p className="mb-5 text-sm text-muted-foreground">Jumlah Guru Tetap Yayasan (GTY): <strong>{teachers.length}</strong>.</p>}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

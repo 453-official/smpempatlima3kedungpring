@@ -8,7 +8,7 @@ export default function Page() {
   return (
     <>
       <PageHero kicker="Profil Sekolah" title="Tujuan Pendidikan" description={`Tujuan SMP Empat Lima 3 Kedungpring sebagai bentuk dampak nyata bagi murid. Sumber KOSP TP ${KOSP.academicYear}.`} crumbs={[{ label: "Profil", href: "/profil" }, { label: "Tujuan Pendidikan" }]} />
-      <Container className="max-w-3xl py-12">
+      <Container className="max-w-3xl py-8">
         <Card className="border bg-card p-6">
           <ul className="grid gap-3">
             {TUJUAN_KOSP.map((t) => (

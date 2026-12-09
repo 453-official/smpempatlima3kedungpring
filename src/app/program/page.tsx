@@ -16,7 +16,7 @@ export default function Page() {
   return (
     <>
       <PageHero kicker="Program" title="Program Sekolah" description="Intrakurikuler, kokurikuler, ekstrakurikuler, keagamaan, karakter, sosial, dan kesehatan." crumbs={[{ label: "Program" }]} image="/images/students.svg" />
-      <Container className="py-12">
+      <Container className="py-8">
         <EditorialCategoryCards items={SUBPAGES.map((s) => ({ href: s.href, label: s.label, description: s.desc, icon: s.icon }))} />
         <div className="mt-8 flex items-center gap-2 text-sm text-muted-foreground"><Flame className="h-4 w-4 text-orange-soft" aria-hidden /> Seluruh program merupakan kegiatan resmi sekolah.</div>
       </Container>
