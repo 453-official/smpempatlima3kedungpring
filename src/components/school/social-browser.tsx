@@ -45,7 +45,6 @@ export function SocialBrowser({ accounts, posts, stories = [] }: { accounts: Soc
           <SectionHeading
             kicker="Social Media Feed"
             title="Konten Terbaru"
-            description={hasStories ? "Cerita terbaru sekolah (hilang dalam 1×24 jam) dan postingan 3 hari terakhir." : "Hanya postingan terbaru 3×24 jam terakhir yang ditampilkan di feed ini."}
           />
           {posts.length > 0 && (
             <div className="flex flex-wrap gap-2">
@@ -105,13 +104,11 @@ export function SocialBrowser({ accounts, posts, stories = [] }: { accounts: Soc
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{filtered.map((p) => <SocialPostCard key={p.id} post={p} />)}</div>
           )
-        ) : hasStories ? (
-          <p className="text-sm text-muted-foreground">Belum ada postingan dalam 3 hari terakhir (3×24 jam).</p>
-        ) : (
+        ) : hasStories ? null : (
           <div className="rounded-2xl border border-dashed bg-cream/60 px-4 py-10 text-center">
             <p className="font-bold text-navy-deep">Belum ada cerita atau postingan terbaru</p>
             <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-              Cerita aktif (1×24 jam) dan postingan 3 hari terakhir akan tampil di sini setelah diterbitkan admin.
+              Cerita dan postingan terbaru akan tampil di sini setelah diterbitkan admin.
             </p>
           </div>
         )}
