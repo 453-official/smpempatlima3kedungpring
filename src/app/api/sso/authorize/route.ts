@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { signSsoToken } from "@/lib/sso";
-import { appRedirectUris, loadSsoApp } from "@/lib/sso-app";
+import { appRedirectUris, isSsoEnabled, loadSsoApp } from "@/lib/sso-app";
 
 /**
  * Portal SSO — langkah authorize (OIDC Authorization Code + PKCE).
@@ -18,6 +18,8 @@ export async function GET(req: Request) {
   const scope = url.searchParams.get("scope") ?? "openid profile";
 
   const fail = (msg: string, status = 400) => NextResponse.json({ error: msg }, { status });
+
+  if (!(await isSsoEnabled())) return fail("Login SSO saat ini dinonaktifkan oleh administrator.", 403);
 
   if (!clientId || !redirectUri || !challenge) return fail("Parameter client_id, redirect_uri, dan code_challenge wajib diisi.");
   if (method !== "S256") return fail("code_challenge_method harus S256.");

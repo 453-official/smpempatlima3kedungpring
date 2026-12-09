@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { signSsoToken, verifySsoToken } from "@/lib/sso";
-import { appClientId, loadSsoApp } from "@/lib/sso-app";
+import { appClientId, isSsoEnabled, loadSsoApp } from "@/lib/sso-app";
 
 /**
  * Portal SSO — langkah token: menukar authorization code (+ PKCE verifier)
@@ -12,6 +12,8 @@ export async function POST(req: Request) {
   let body: { grant_type?: string; code?: string; client_id?: string; redirect_uri?: string; code_verifier?: string };
   try { body = (await req.json()) as typeof body; }
   catch { return NextResponse.json({ error: "Permintaan tidak valid." }, { status: 400 }); }
+
+  if (!(await isSsoEnabled())) return NextResponse.json({ error: "Login SSO saat ini dinonaktifkan oleh administrator." }, { status: 403 });
 
   if (body.grant_type !== "authorization_code") return NextResponse.json({ error: "grant_type harus authorization_code." }, { status: 400 });
   const code = String(body.code ?? "");

@@ -30,6 +30,22 @@ export async function loadSsoApp(clientId: string): Promise<SsoAppRow | null> {
   return null;
 }
 
+/**
+ * Sakelar Login SSO (site_settings.data.ssoEnabled).
+ * Default AKTIF bila belum pernah diatur administrator.
+ */
+export async function isSsoEnabled(): Promise<boolean> {
+  const sb = createAdminSupabase();
+  if (!sb) return true;
+  try {
+    const { data } = await sb.from("site_settings").select("data").limit(1);
+    const row = ((data ?? [])[0] ?? null) as { data?: Record<string, unknown> } | null;
+    return row?.data?.ssoEnabled !== false;
+  } catch {
+    return true;
+  }
+}
+
 export async function loadAllSsoApps(): Promise<SsoAppRow[]> {
   const sb = createAdminSupabase();
   if (!sb) return [];

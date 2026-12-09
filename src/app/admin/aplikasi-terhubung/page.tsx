@@ -6,6 +6,8 @@ import { AdminPageHeader } from "@/components/admin/admin-kit";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/client";
+import { getJsonSetting, saveJsonSetting } from "@/lib/services/settings-store";
+import { Power } from "lucide-react";
 
 interface AppRow { id: string; name: string | null; kind: string | null; status: string | null; config: { client_id?: string; url?: string; description?: string; redirect_uris?: string[] } | null }
 interface FormState { name: string; kind: string; status: string; url: string; description: string; redirectUris: string }
@@ -20,6 +22,8 @@ export default function Page() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [ssoEnabled, setSsoEnabled] = useState<boolean | null>(null);
+  const [ssoBusy, setSsoBusy] = useState(false);
 
   const load = useCallback(async () => {
     const sb = createClient();
@@ -31,6 +35,26 @@ export default function Page() {
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+
+  useEffect(() => {
+    getJsonSetting<{ ssoEnabled?: boolean }>("site_settings")
+      .then(({ data }) => setSsoEnabled(data.ssoEnabled !== false))
+      .catch(() => setSsoEnabled(true));
+  }, []);
+
+  const toggleSso = async () => {
+    if (ssoEnabled === null) return;
+    const next = !ssoEnabled;
+    if (!next && !window.confirm("Nonaktifkan Login SSO? Pengguna tidak dapat lagi masuk ke aplikasi eksternal melalui Portal SSO sampai diaktifkan kembali.")) return;
+    setSsoBusy(true); setError(null); setMessage(null);
+    try {
+      const { id, data } = await getJsonSetting<Record<string, unknown>>("site_settings");
+      await saveJsonSetting("site_settings", { ...data, ssoEnabled: next }, { id });
+      setSsoEnabled(next);
+      setMessage(next ? "Login SSO diaktifkan. Pengguna dapat masuk ke aplikasi terhubung melalui Portal SSO." : "Login SSO dinonaktifkan. Endpoint authorize/token menolak permintaan baru; tombol SSO di halaman login dinonaktifkan.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Gagal mengubah sakelar SSO."); }
+    finally { setSsoBusy(false); }
+  };
 
   const set = (k: keyof FormState, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -93,6 +117,26 @@ export default function Page() {
       <AdminPageHeader title="Aplikasi Terhubung (Portal SSO)" description="Daftarkan aplikasi sekolah lain agar dapat dimasuki dengan satu akun portal (Authorization Code + PKCE). Khusus Super Administrator." />
       {error && <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {message && <p role="status" className="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
+
+      <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 border bg-white p-5">
+        <span className="min-w-0">
+          <span className="flex items-center gap-2 font-bold text-navy-deep"><Power className="h-5 w-5 text-royal" aria-hidden /> Login SSO</span>
+          <span className="mt-0.5 block text-sm text-muted-foreground">
+            {ssoEnabled === null ? "Memuat status…" : ssoEnabled ? "Aktif — pengguna dapat masuk ke aplikasi terhubung melalui Portal SSO." : "Nonaktif — tombol SSO dimatikan dan endpoint authorize/token menolak permintaan baru."}
+          </span>
+        </span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={ssoEnabled === true}
+          disabled={ssoBusy || ssoEnabled === null}
+          onClick={() => void toggleSso()}
+          className={`relative h-8 w-14 shrink-0 rounded-full transition-colors disabled:opacity-50 ${ssoEnabled ? "bg-emerald-500" : "bg-slate-300"}`}
+          aria-label="Sakelar Login SSO"
+        >
+          <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${ssoEnabled ? "left-7" : "left-1"}`} />
+        </button>
+      </Card>
 
       <Card className="mb-6 border bg-white p-5">
         <h2 className="flex items-center gap-2 font-bold text-navy-deep">{editingId ? <KeyRound className="h-5 w-5 text-royal" aria-hidden /> : <Plus className="h-5 w-5 text-royal" aria-hidden />} {editingId ? "Ubah aplikasi" : "Tambahkan aplikasi"}</h2>

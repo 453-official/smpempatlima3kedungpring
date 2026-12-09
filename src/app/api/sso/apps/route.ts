@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
-import { appClientId, appRedirectUris, loadAllSsoApps } from "@/lib/sso-app";
+import { appClientId, appRedirectUris, isSsoEnabled, loadAllSsoApps } from "@/lib/sso-app";
 
 /** Daftar aplikasi Portal SSO untuk hub /sso (tanpa kredensial apa pun). */
 export async function GET() {
-  const apps = await loadAllSsoApps();
+  const enabled = await isSsoEnabled();
+  const apps = enabled ? await loadAllSsoApps() : [];
   return NextResponse.json({
+    enabled,
     apps: apps.map((a) => ({
       id: a.id,
       client_id: appClientId(a),

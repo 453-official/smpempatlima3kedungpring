@@ -43,6 +43,7 @@ async function startSsoLogin(app: SsoApp) {
 /** Portal SSO: satu login untuk aplikasi sekolah yang terhubung. */
 export default function Page() {
   const [apps, setApps] = useState<SsoApp[]>([]);
+  const [ssoEnabled, setSsoEnabled] = useState(true);
   const [user, setUser] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +55,8 @@ export default function Page() {
         fetch("/api/sso/apps", { cache: "no-store" }),
         fetch("/api/auth/session", { cache: "no-store" }),
       ]);
-      const appsJson = (await appsRes.json().catch(() => ({}))) as { apps?: SsoApp[] };
+      const appsJson = (await appsRes.json().catch(() => ({}))) as { apps?: SsoApp[]; enabled?: boolean };
+      setSsoEnabled(appsJson.enabled !== false);
       const sessionJson = (await sessionRes.json().catch(() => ({}))) as { user?: SessionUser | null };
       setApps(appsJson.apps ?? []);
       setUser(sessionJson.user ?? null);
@@ -81,11 +83,18 @@ export default function Page() {
           <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-center text-sm text-red-700">{error}</p>
         ) : (
           <div className="grid gap-4">
+            {!ssoEnabled && (
+              <p role="status" className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-center text-sm font-semibold text-amber-900">
+                Login SSO saat ini <strong>dinonaktifkan oleh administrator</strong>. Aplikasi internal di bawah tetap dapat diakses dengan sesi portal Anda.
+              </p>
+            )}
             <section aria-label="Aplikasi sekolah terhubung" className="rounded-2xl border bg-white p-5 shadow-sm">
               <h2 className="flex items-center gap-2 font-bold text-navy-deep"><Globe className="h-5 w-5 text-royal" aria-hidden /> Aplikasi Sekolah</h2>
               <p className="mt-1 text-sm text-muted-foreground">Aplikasi pihak ketiga yang terdaftar di portal. Mengklik “Masuk dengan SSO” akan meminta persetujuan masuk satu kali melalui akun portal ini, lalu Anda dikembalikan ke aplikasi dengan kode sekali pakai yang aman (PKCE).</p>
 
-              {apps.length === 0 ? (
+              {!ssoEnabled ? (
+                <p className="mt-3 rounded-xl bg-cream p-4 text-sm text-muted-foreground">Masuk SSO ke aplikasi eksternal tidak tersedia selama sakelar SSO nonaktif.</p>
+              ) : apps.length === 0 ? (
                 <p className="mt-3 rounded-xl bg-cream p-4 text-sm text-muted-foreground">Belum ada aplikasi eksternal yang terhubung. Administrator mendaftarkannya dari Admin → Aplikasi Terhubung (Portal SSO).</p>
               ) : (
                 <ul className="mt-3 grid gap-2">

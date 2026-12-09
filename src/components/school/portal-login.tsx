@@ -24,7 +24,7 @@ const PORTAL_APPS: PortalApp[] = [
   { name: "Aplikasi lainnya", description: "Aplikasi sekolah lainnya akan segera hadir.", status: "segera" },
 ];
 
-export function PortalLogin({ apps }: { apps?: PortalApp[] } = {}) {
+export function PortalLogin({ apps, ssoEnabled = true }: { apps?: PortalApp[]; ssoEnabled?: boolean } = {}) {
   const portalApps: PortalApp[] = apps && apps.length ? apps : PORTAL_APPS;
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -170,9 +170,15 @@ export function PortalLogin({ apps }: { apps?: PortalApp[] } = {}) {
 
             {/* SSO */}
             <div className="mt-5 grid gap-2">
-              <Link href="/sso" className="flex items-center justify-center gap-2 rounded-lg border bg-white px-4 py-2.5 text-sm font-semibold text-navy-deep transition hover:bg-cream hover:text-royal">
-                <Globe className="h-4 w-4 text-royal" aria-hidden /> Lanjutkan dengan Portal SSO
-              </Link>
+              {ssoEnabled ? (
+                <Link href="/sso" className="flex items-center justify-center gap-2 rounded-lg border bg-white px-4 py-2.5 text-sm font-semibold text-navy-deep transition hover:bg-cream hover:text-royal">
+                  <Globe className="h-4 w-4 text-royal" aria-hidden /> Lanjutkan dengan Portal SSO
+                </Link>
+              ) : (
+                <span aria-disabled="true" title="Login SSO dinonaktifkan oleh administrator" className="flex cursor-not-allowed items-center justify-center gap-2 rounded-lg border bg-cream px-4 py-2.5 text-sm font-semibold text-muted-foreground">
+                  <Globe className="h-4 w-4" aria-hidden /> Portal SSO (dinonaktifkan administrator)
+                </span>
+              )}
               <p className="text-center text-xs text-muted-foreground">atau masuk dengan email & kata sandi</p>
             </div>
 
