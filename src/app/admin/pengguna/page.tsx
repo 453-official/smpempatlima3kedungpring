@@ -118,7 +118,7 @@ export default function Page() {
       {loading ? <p className="text-sm text-muted-foreground">Memuat…</p> : rows.length === 0 ? <p className="text-sm text-muted-foreground">Belum ada profil pengguna.</p> : (
         <div className="grid gap-3">
           {rows.map((r) => (
-            <div key={r.id} className="grid gap-2 rounded-xl border p-3 md:grid-cols-[1fr_180px_180px_180px_auto_auto_auto] md:items-center">
+            <div key={r.id} className="grid gap-2 rounded-xl border p-3 md:grid-cols-[1fr_180px_180px_180px_auto_auto_auto_auto] md:items-center">
               <div>
                 <input value={r.name} onChange={(e) => patchRow(r.id, { name: e.target.value })} aria-label="Nama pengguna" className="w-full rounded border px-2 py-1.5 text-sm" />
                 <p className="mt-1 text-xs text-muted-foreground">{r.email ?? "Email tidak tercatat"}</p>
@@ -142,7 +142,7 @@ export default function Page() {
               </label>
               <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={r.active} onChange={(e) => patchRow(r.id, { active: e.target.checked })} className="h-3.5 w-3.5 accent-royal" />Aktif</label>
               <Button size="sm" onClick={() => save(r)} disabled={busyId === r.id}>{busyId === r.id ? "Menyimpan…" : "Simpan"}</Button>
-              <Button size="sm" variant="outline" className="border-red-200 text-red-700 hover:bg-red-50" onClick={() => removeUser(r)} disabled={busyId === r.id || r.active} title={r.active ? "Nonaktifkan akun terlebih dahulu sebelum menghapus." : "Hapus akun permanen (hanya untuk yang sudah tidak aktif/pindah)."}>Hapus</Button>
+              <Button size="sm" variant="outline" className="border-red-200 text-red-700 hover:bg-red-50" onClick={() => removeUser(r)} disabled={busyId === r.id || r.active || r.role === "administrator"} title={r.role === "administrator" ? "Akun Super Administrator tidak dapat dihapus dari sini." : r.active ? "Nonaktifkan akun terlebih dahulu sebelum menghapus." : "Hapus akun permanen (hanya untuk yang sudah tidak aktif/pindah)."}>Hapus</Button>
               {savedId === r.id && <span className="text-xs text-emerald-700">Tersimpan</span>}
             </div>
           ))}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { Clock, Play } from "lucide-react";
 import { SectionHeading } from "@/components/school/common";
@@ -24,6 +24,15 @@ export function SocialBrowser({ accounts, posts, stories = [] }: { accounts: Soc
   const [platform, setPlatform] = useState("Semua");
   const [type, setType] = useState<"Semua" | "image" | "video">("Semua");
   const [openStoryIndex, setOpenStoryIndex] = useState<number | null>(null);
+
+  // Buka cerita dari tautan berbagi (?story=<id>) agar pembaruan bisa dibagikan.
+  useEffect(() => {
+    if (stories.length === 0) return;
+    const id = new URLSearchParams(window.location.search).get("story");
+    if (!id) return;
+    const idx = stories.findIndex((s) => s.id === id);
+    if (idx >= 0) setOpenStoryIndex(idx);
+  }, [stories]);
 
   const filtered = useMemo(
     () => posts.filter((p) => (platform === "Semua" || p.platform === platform) && (type === "Semua" || p.type === type)),

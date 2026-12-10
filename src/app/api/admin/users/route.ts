@@ -75,16 +75,44 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ error: "Tidak dapat dihapus: akun ini masih terhubung ke data guru/tendik aktif. Nonaktifkan/pindahkan data guru terlebih dahulu." }, { status: 409 });
   }
 
-  // Lepas relasi yang aman agar penghapusan profil tidak terblokir FK.
-  await admin.from("user_categories").delete().eq("user_id", targetId).then(() => {}, () => {});
-  await admin.from("push_subscriptions").delete().eq("user_id", targetId).then(() => {}, () => {});
-  await admin.from("teachers").update({ user_id: null }).eq("user_id", targetId).then(() => {}, () => {});
+  // Catat audit sebelum relasi target dinetralkan (skema 0001: actor/action/entity/entity_id/meta).
+  const nil = () => {};
+  await admin.from("audit_logs").insert({
+    actor_id: user.id,
+    action: "delete_user_account",
+    entity: "profile",
+    entity_id: targetId,
+    meta: { deleted_name: (target as { name?: string }).name ?? null, deleted_email: (target as { email?: string | null }).email ?? null, deleted_role: (target as { role?: string }).role ?? null, target_user_id: targetId },
+  } as never).then(nil, nil);
 
-  // Hapus profil lalu akun auth.
-  await admin.from("profiles").delete().eq("id", targetId);
+  // Lepas / netralkan relasi agar penghapusan akun tidak terblokir FK profil.
+  // (best-effort; tabel/kolom yang tidak ada diabaikan)
+  const detach: Promise<unknown>[] = [];
+  detach.push(Promise.resolve(admin.from("user_categories").delete().eq("user_id", targetId).then(nil, nil)));
+  detach.push(Promise.resolve(admin.from("user_categories").update({ granted_by: null }).eq("granted_by", targetId).then(nil, nil)));
+  detach.push(Promise.resolve(admin.from("push_subscriptions").delete().eq("user_id", targetId).then(nil, nil)));
+  detach.push(Promise.resolve(admin.from("user_verifications").delete().eq("user_id", targetId).then(nil, nil)));
+  detach.push(Promise.resolve(admin.from("user_verifications").update({ actor_id: null }).eq("actor_id", targetId).then(nil, nil)));
+  detach.push(Promise.resolve(admin.from("teachers").update({ user_id: null }).eq("user_id", targetId).then(nil, nil)));
+  detach.push(Promise.resolve(admin.from("news").update({ author_id: null }).eq("author_id", targetId).then(nil, nil)));
+  detach.push(Promise.resolve(admin.from("news").update({ reviewer_id: null }).eq("reviewer_id", targetId).then(nil, nil)));
+  detach.push(Promise.resolve(admin.from("news").update({ scored_by: null }).eq("scored_by", targetId).then(nil, nil)));
+  detach.push(Promise.resolve(admin.from("attendance").update({ recorded_by: null }).eq("recorded_by", targetId).then(nil, nil)));
+  detach.push(Promise.resolve(admin.from("assignments").update({ created_by: null }).eq("created_by", targetId).then(nil, nil)));
+  detach.push(Promise.resolve(admin.from("grades").update({ recorded_by: null }).eq("recorded_by", targetId).then(nil, nil)));
+  detach.push(Promise.resolve(admin.from("homeroom_notes").update({ author_id: null }).eq("author_id", targetId).then(nil, nil)));
+  detach.push(Promise.resolve(admin.from("media").update({ uploaded_by: null }).eq("uploaded_by", targetId).then(nil, nil)));
+  detach.push(Promise.resolve(admin.from("materials").update({ created_by: null }).eq("created_by", targetId).then(nil, nil)));
+  detach.push(Promise.resolve(admin.from("quizzes").update({ created_by: null }).eq("created_by", targetId).then(nil, nil)));
+  detach.push(Promise.resolve(admin.from("audit_logs").update({ actor_id: null }).eq("actor_id", targetId).then(nil, nil)));
+  await Promise.all(detach);
+
+  // Hapus akun auth terlebih dulu (profiles.id cascade ke auth.users). Profil sudah dilepas FK-nya.
   const { error: delErr } = await admin.auth.admin.deleteUser(targetId);
   if (delErr) {
-    return NextResponse.json({ error: `Profil dilepas, tetapi akun login gagal dihapus: ${delErr.message}` }, { status: 500 });
+    // Fallback: coba hapus profil bila akun auth gagal dihapus.
+    await admin.from("profiles").delete().eq("id", targetId).then(nil, nil);
+    return NextResponse.json({ error: `Gagal menghapus akun login: ${delErr.message}` }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true, deleted: { id: targetId, name: (target as { name?: string }).name ?? null, email: (target as { email?: string | null }).email ?? null } });

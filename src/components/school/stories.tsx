@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, ExternalLink, Play, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, Play, Share2, X } from "lucide-react";
 import { Container } from "@/components/school/common";
 import { confirmLeave } from "@/components/school/social-viewer";
 import { storyRemainingLabel, type StoryItem } from "@/lib/stories";
@@ -19,6 +19,14 @@ export function StoriesSection({ stories }: { stories: StoryItem[] }) {
   const scrollBy = (dir: 1 | -1) => {
     scrollRef.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
   };
+
+  useEffect(() => {
+    if (typeof window === "undefined" || stories.length === 0) return;
+    const id = new URLSearchParams(window.location.search).get("story");
+    if (!id) return;
+    const idx = stories.findIndex((s) => s.id === id);
+    if (idx >= 0) setOpenIndex(idx);
+  }, [stories]);
 
   if (stories.length === 0) return null;
 
@@ -118,6 +126,7 @@ export function StoryViewer({
   const story = stories[index];
   const [progress, setProgress] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [copied, setCopied] = useState(false);
   const duration = story?.kind === "video" ? 8000 : 5000;
 
   const goNext = useCallback(() => {
@@ -130,6 +139,28 @@ export function StoryViewer({
     else if (index > 0) onNavigate(index - 1);
     else setProgress(0);
   }, [progress, index, onNavigate]);
+
+  const shareStory = useCallback(async () => {
+    if (!story) return;
+    const shareUrl = `${window.location.origin}/media-sosial?story=${encodeURIComponent(story.id)}`;
+    const title = "Cerita SMP Empat Lima 3 Kedungpring";
+    const text = story.caption?.trim() || "Lihat pembaruan cerita dari SMP Empat Lima 3 Kedungpring.";
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, text, url: shareUrl });
+        return;
+      }
+    } catch {
+      // pengguna batal / share tidak tersedia -> fallback salin
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt("Salin tautan cerita ini:", shareUrl);
+    }
+  }, [story]);
 
   useEffect(() => { setProgress(0); setPaused(false); }, [index, story?.id]);
 
@@ -182,9 +213,15 @@ export function StoryViewer({
               <p className="text-xs text-white/70">{storyRemainingLabel(story.expiresAt)}</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Tutup cerita" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 transition hover:bg-white/20">
-            <X className="h-5 w-5" aria-hidden />
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button type="button" onClick={() => void shareStory()} aria-label="Bagikan tautan cerita" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white/10 px-3 text-xs font-semibold text-white transition hover:bg-white/20">
+              <Share2 className="h-4 w-4" aria-hidden />
+              <span className="hidden sm:inline">{copied ? "Tautan disalin" : "Bagikan"}</span>
+            </button>
+            <button type="button" onClick={onClose} aria-label="Tutup cerita" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 transition hover:bg-white/20">
+              <X className="h-5 w-5" aria-hidden />
+            </button>
+          </div>
         </div>
       </div>
 
