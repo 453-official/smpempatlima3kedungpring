@@ -179,8 +179,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   // bukan hanya peran profil — dan tidak pernah memercayai localStorage lama.
   const [isRestricted, setIsRestricted] = useState(true);
   const [live, setLive] = useState(false);
-  // Navigasi hybrid HANYA aktif bila sesi server membuktikan Super Administrator
-  // (fail-closed: selama memuat / simulasi / role lain tetap navigasi lama).
+  // Navigasi hybrid panel Admin aktif bila sesi server membuktikan Super
+  // Administrator atau Admin Pengelola (fail-closed saat memuat/simulasi).
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [superAdminName, setSuperAdminName] = useState("");
   const [navCollapsed, setNavCollapsed] = useState<boolean>(() => {
@@ -246,12 +246,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     </nav>
   );
 
-  // ── Navigasi hybrid: KHUSUS Super Administrator terkonfirmasi sesi server ──
-  // Role lain (termasuk admin pengelola & mode simulasi) memakai JSX lama di bawah,
-  // persis seperti sebelumnya. Tidak ada perubahan routing, izin, atau middleware.
-  const isHybridSuperAdmin = isSuperAdmin && !isRestricted && live;
+  // ── Navigasi hybrid panel Admin: hanya bila sesi server mengonfirmasi
+  // Super Administrator atau Admin Pengelola (live). Selama memuat / mode
+  // simulasi / role lain tetap memakai JSX lama di bawah. Menu Admin tetap
+  // disaring whitelist konten (isRestricted) seperti sebelumnya.
+  const hybridRoleLabel = isSuperAdmin ? "Super Administrator" : "Admin";
+  const isHybridAdmin = live && (isSuperAdmin || isRestricted);
   const renderGroupedNav = (iconOnly: boolean) => (
-    <nav aria-label="Menu dashboard Super Administrator" className="flex flex-col gap-0.5 px-2">
+    <nav aria-label="Menu dashboard Admin" className="flex flex-col gap-0.5 px-2">
       {SUPER_ADMIN_NAV_GROUPS.map((group) => {
         const items = group.hrefs
           .map((href) => navItems.find((n) => n.href === href))
@@ -290,13 +292,21 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     </nav>
   );
 
-  if (isHybridSuperAdmin) {
+  if (isHybridAdmin) {
     const currentNavItem =
       [...navItems]
         .filter((i) => i.href !== "/admin" && pathname?.startsWith(i.href))
         .sort((a, b) => b.href.length - a.href.length)[0] ?? navItems.find((i) => i.href === "/admin");
     const currentLabel = currentNavItem?.label ?? "Dashboard utama";
-    const quickItems = SUPER_ADMIN_QUICK_NAV
+    const quickSource = isSuperAdmin
+      ? SUPER_ADMIN_QUICK_NAV
+      : [
+          { href: "/admin", label: "Dasbor" },
+          { href: "/admin/berita", label: "Berita" },
+          { href: "/admin/galeri", label: "Galeri" },
+          { href: "/admin/pengumuman", label: "Info" },
+        ];
+    const quickItems = quickSource
       .map((q) => ({ ...q, item: navItems.find((n) => n.href === q.href) }))
       .filter((q): q is typeof q & { item: (typeof navItems)[number] } => Boolean(q.item));
     const dockClass = (active: boolean) =>
@@ -327,13 +337,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
     return (
       <div className="portal-theme min-h-screen bg-cream">
-        <aside aria-label="Navigasi Super Administrator" className={cn("fixed inset-y-0 left-0 z-30 hidden flex-col theme-sidebar transition-[width] duration-300 md:flex", navCollapsed ? "w-20" : "w-64")}>
+        <aside aria-label="Navigasi Admin (hybrid)" className={cn("fixed inset-y-0 left-0 z-30 hidden flex-col theme-sidebar transition-[width] duration-300 md:flex", navCollapsed ? "w-20" : "w-64")}>
           <div className={cn("flex h-16 items-center border-b border-sidebar-border", navCollapsed ? "justify-center px-2" : "gap-3 px-4")}>
             <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-white p-0.5"><Image src="/images/logo-sekolah.png" alt="Logo sekolah" width={36} height={36} className="h-full w-full object-contain" /></span>
             {!navCollapsed && (
               <div className="min-w-0 leading-tight">
                 <p className="text-sm font-bold text-white">Dashboard Admin</p>
-                <p className="truncate text-[11px] uppercase tracking-wider text-cyan-soft">SMP Empat Lima 3 · Super Admin</p>
+                <p className="truncate text-[11px] uppercase tracking-wider text-cyan-soft">SMP Empat Lima 3 · {isSuperAdmin ? "Super Admin" : "Admin"}</p>
               </div>
             )}
           </div>
@@ -343,8 +353,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <div className="mb-2 flex items-center gap-2.5 px-1">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-white" aria-hidden><UserRound className="h-4 w-4" /></span>
                 <span className="min-w-0 leading-tight">
-                  <span className="block truncate text-sm font-semibold text-white">{superAdminName || "Super Administrator"}</span>
-                  <span className="block text-[11px] text-cyan-soft">Super Administrator</span>
+                  <span className="block truncate text-sm font-semibold text-white">{superAdminName || hybridRoleLabel}</span>
+                  <span className="block text-[11px] text-cyan-soft">{hybridRoleLabel}</span>
                 </span>
               </div>
             )}
@@ -373,13 +383,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   <Button variant="ghost" size="icon" aria-label="Buka semua menu dashboard" className="lg:hidden"><Menu className="h-5 w-5" /></Button>
                 </SheetTrigger>
                 <SheetContent side="left" className="w-72 overflow-y-auto theme-sidebar p-0 text-white">
-                  <SheetTitle className="sr-only">Menu dashboard Super Administrator</SheetTitle>
+                  <SheetTitle className="sr-only">Menu dashboard Admin</SheetTitle>
                   <div className="flex h-16 items-center gap-3 border-b border-sidebar-border px-4">
                     <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-white p-0.5"><Image src="/images/logo-sekolah.png" alt="Logo sekolah" width={36} height={36} className="h-full w-full object-contain" /></span>
                     <span className="min-w-0 leading-tight">
                       <span className="block text-sm font-bold">Dashboard Admin</span>
                       <span className="block truncate text-[11px] text-cyan-soft">SMP Empat Lima 3 Kedungpring</span>
-                      <span className="block truncate text-[11px] font-semibold text-white">{superAdminName || "Super Administrator"}</span>
+                      <span className="block truncate text-[11px] font-semibold text-white">{superAdminName || hybridRoleLabel}</span>
                     </span>
                   </div>
                   <div className="py-3">{renderGroupedNav(false)}</div>
@@ -416,8 +426,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <span className="hidden items-center gap-1.5 rounded-full border bg-cream px-2.5 py-1 text-xs font-medium text-navy-deep sm:inline-flex" title="Terhubung ke Supabase — peran dari profil server"><span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden /> Terhubung Supabase</span>
               <AdminNotifications />
               <span className="hidden text-right leading-tight sm:block">
-                <span className="block max-w-[10rem] truncate text-xs font-semibold text-navy-deep">{superAdminName || "Super Administrator"}</span>
-                <span className="block text-[11px] text-muted-foreground">Super Administrator</span>
+                <span className="block max-w-[10rem] truncate text-xs font-semibold text-navy-deep">{superAdminName || hybridRoleLabel}</span>
+                <span className="block text-[11px] text-muted-foreground">{hybridRoleLabel}</span>
               </span>
               <AccountMenu loginPath="/admin/login" />
             </div>
@@ -425,7 +435,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <div className="p-4 pb-28 md:pb-6 lg:p-6">{children}</div>
         </div>
 
-        <nav aria-label="Navigasi cepat Super Administrator" className="fixed inset-x-2.5 bottom-2 z-40 md:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+        <nav aria-label="Navigasi cepat Admin" className="fixed inset-x-2.5 bottom-2 z-40 md:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
           <div className="relative rounded-[1.35rem] bg-navy-deep/95 shadow-2xl shadow-navy-deep/50 ring-1 ring-white/15 backdrop-blur-xl">
             <div aria-hidden className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-cyan-soft to-transparent" />
             <div className="flex items-stretch justify-around px-1.5 pb-1.5 pt-2">

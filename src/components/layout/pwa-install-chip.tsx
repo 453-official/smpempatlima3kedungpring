@@ -64,7 +64,7 @@ export function PwaInstallChip() {
   };
 
   return (
-    <div className="fixed bottom-24 right-3 z-[60] w-64 sm:bottom-5 sm:right-5 sm:w-72" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+    <div className="fixed bottom-24 right-3 z-[60] w-64 sm:bottom-24 sm:right-5 sm:w-72 lg:bottom-5" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
       <div className="overflow-hidden rounded-2xl bg-navy-deep text-white shadow-2xl shadow-navy-deep/40 ring-1 ring-white/15">
         <div className="flex items-start gap-3 p-3.5">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-royal to-cyan-soft text-white">

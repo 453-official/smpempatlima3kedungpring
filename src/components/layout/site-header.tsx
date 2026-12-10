@@ -50,6 +50,13 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
     return () => { cancelled = true; };
   }, []);
 
+  // Tombol Menu pada bottom-nav (mobile/tablet) membuka drawer yang sama.
+  useEffect(() => {
+    const openMenu = () => setMobileOpen(true);
+    window.addEventListener("smp453:open-site-menu", openMenu);
+    return () => window.removeEventListener("smp453:open-site-menu", openMenu);
+  }, []);
+
   const logout = async () => {
     try { clearSession(); } catch {}
     await signOut();

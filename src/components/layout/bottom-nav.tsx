@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, GraduationCap, Home, MessageCircle, Newspaper } from "lucide-react";
+import { BookOpen, GraduationCap, Home, Menu, MessageCircle, Newspaper } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 
@@ -39,10 +39,10 @@ export function BottomNav({ whatsapp }: { whatsapp?: string | null }) {
 
   return (
     <>
-      <div aria-hidden className="h-[4.2rem] md:hidden" />
+      <div aria-hidden className="h-[4.2rem] lg:hidden" />
       <nav
-        aria-label="Navigasi bawah mobile"
-        className={`fixed inset-x-2.5 bottom-2 z-40 transition-all duration-300 md:hidden ${autoHidden ? "pointer-events-none translate-y-[140%] opacity-0" : "translate-y-0 opacity-100"}`}
+        aria-label="Navigasi bawah"
+        className={`fixed inset-x-2.5 bottom-2 z-40 transition-all duration-300 lg:hidden ${autoHidden ? "pointer-events-none translate-y-[140%] opacity-0" : "translate-y-0 opacity-100"}`}
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="relative rounded-[1.35rem] bg-navy-deep/92 shadow-2xl shadow-navy-deep/50 ring-1 ring-white/15 backdrop-blur-xl">
@@ -78,6 +78,16 @@ export function BottomNav({ whatsapp }: { whatsapp?: string | null }) {
               <Newspaper className="h-[18px] w-[18px]" aria-hidden />
               <span>Berita</span>
             </Link>
+
+            <button
+              type="button"
+              aria-label="Buka semua menu situs"
+              onClick={() => window.dispatchEvent(new CustomEvent("smp453:open-site-menu"))}
+              className={dockItem(false)}
+            >
+              <Menu className="h-[18px] w-[18px]" aria-hidden />
+              <span>Menu</span>
+            </button>
 
             {waExternal ? (
               <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp sekolah" className={dockItem(false)}>
