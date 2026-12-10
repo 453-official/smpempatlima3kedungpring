@@ -34,7 +34,8 @@ export async function GET(req: Request) {
   const { data: { user } } = userSb ? await userSb.auth.getUser() : { data: { user: null } };
   if (!user) {
     const loginUrl = new URL("/login", url);
-    loginUrl.searchParams.set("next", "/sso");
+    // Kembalikan ke authorize (bukan /sso) agar alur PKCE tidak hilang setelah login.
+    loginUrl.searchParams.set("next", url.pathname + url.search);
     return NextResponse.redirect(loginUrl);
   }
 

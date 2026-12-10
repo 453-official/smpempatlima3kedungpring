@@ -111,8 +111,8 @@ export default function Page() {
                         <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${connected ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"}`}>{connected ? "Terhubung" : "Segera"}</span>
                         {(() => {
                           const appUrl = (app as { url?: string }).url || app.redirect_uris[0] || "";
-                          const hasCallback = app.redirect_uris.some((u) => /callback|\/auth\/|code=|sso/i.test(u));
-                          const ssoReady = canStart && hasCallback;
+                          // Siap SSO bila aplikasi terhubung dan punya redirect URI terdaftar (PKCE).
+                          const ssoReady = canStart;
                           if (ssoReady) {
                             return user ? (
                               <button type="button" onClick={() => void startSsoLogin(app)} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-royal px-3.5 py-2 text-sm font-bold text-white hover:bg-royal/90 active:scale-[0.98]">

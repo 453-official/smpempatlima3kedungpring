@@ -1,4 +1,16 @@
 import { NextResponse } from "next/server";
+
+const CORS: Record<string,string> = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+};
+
+export async function OPTIONS() {
+  return new NextResponse(null, { status: 204, headers: CORS });
+}
+function json(body: unknown, status = 200) { return NextResponse.json(body, { status, headers: CORS }); }
+
 import { createHash } from "node:crypto";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { signSsoToken, verifySsoToken } from "@/lib/sso";
@@ -11,34 +23,34 @@ import { appClientId, isSsoEnabled, loadSsoApp } from "@/lib/sso-app";
 export async function POST(req: Request) {
   let body: { grant_type?: string; code?: string; client_id?: string; redirect_uri?: string; code_verifier?: string };
   try { body = (await req.json()) as typeof body; }
-  catch { return NextResponse.json({ error: "Permintaan tidak valid." }, { status: 400 }); }
+  catch { return json({ error: "Permintaan tidak valid." }, 400); }
 
-  if (!(await isSsoEnabled())) return NextResponse.json({ error: "Login SSO saat ini dinonaktifkan oleh administrator." }, { status: 403 });
+  if (!(await isSsoEnabled())) return json({ error: "Login SSO saat ini dinonaktifkan oleh administrator." }, 403);
 
-  if (body.grant_type !== "authorization_code") return NextResponse.json({ error: "grant_type harus authorization_code." }, { status: 400 });
+  if (body.grant_type !== "authorization_code") return json({ error: "grant_type harus authorization_code." }, 400);
   const code = String(body.code ?? "");
   const clientId = String(body.client_id ?? "");
   const redirectUri = String(body.redirect_uri ?? "");
   const verifier = String(body.code_verifier ?? "");
   if (!code || !clientId || !redirectUri || !verifier) {
-    return NextResponse.json({ error: "code, client_id, redirect_uri, dan code_verifier wajib diisi." }, { status: 400 });
+    return json({ error: "code, client_id, redirect_uri, dan code_verifier wajib diisi." }, 400);
   }
 
   const payload = verifySsoToken<{ sub?: string; client_id?: string; redirect_uri?: string; code_challenge?: string; scope?: string; purpose?: string }>(code);
   if (!payload || payload.purpose !== "sso-code" || !payload.sub) {
-    return NextResponse.json({ error: "Kode tidak valid atau kedaluwarsa." }, { status: 400 });
+    return json({ error: "Kode tidak valid atau kedaluwarsa." }, 400);
   }
-  if (payload.client_id !== clientId) return NextResponse.json({ error: "client_id tidak cocok dengan kode." }, { status: 400 });
-  if (payload.redirect_uri !== redirectUri) return NextResponse.json({ error: "redirect_uri tidak cocok dengan kode." }, { status: 400 });
+  if (payload.client_id !== clientId) return json({ error: "client_id tidak cocok dengan kode." }, 400);
+  if (payload.redirect_uri !== redirectUri) return json({ error: "redirect_uri tidak cocok dengan kode." }, 400);
 
   const computed = createHash("sha256").update(verifier).digest("base64url");
   if (!payload.code_challenge || computed !== payload.code_challenge) {
-    return NextResponse.json({ error: "Verifikasi PKCE gagal." }, { status: 400 });
+    return json({ error: "Verifikasi PKCE gagal." }, 400);
   }
 
   const app = await loadSsoApp(clientId);
   if (!app || String(app.status ?? "") !== "terhubung") {
-    return NextResponse.json({ error: "Aplikasi tidak ditemukan atau tidak aktif." }, { status: 403 });
+    return json({ error: "Aplikasi tidak ditemukan atau tidak aktif." }, 403);
   }
 
   const sb = createAdminSupabase();
@@ -70,5 +82,5 @@ export async function POST(req: Request) {
     3600,
   );
 
-  return NextResponse.json({ access_token: accessToken, token_type: "Bearer", expires_in: 3600, scope: payload.scope ?? "openid profile" });
+  return json({ access_token: accessToken, token_type: "Bearer", expires_in: 3600, scope: payload.scope ?? "openid profile" });
 }
