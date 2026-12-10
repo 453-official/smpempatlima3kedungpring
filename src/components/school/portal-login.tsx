@@ -11,7 +11,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { signInWithPassword, fetchSession, landingForRole } from "@/lib/supabase/sign-in";
 import { TurnstileWidget, turnstileEnabled } from "@/components/school/turnstile-widget";
 
-type PortalApp = { name: string; description: string; status: "terhubung" | "segera" };
+type PortalApp = { name: string; description: string; status: "terhubung" | "segera"; url?: string };
 
 // Halaman login utama hanya menawarkan peran pintu masuk portal.
 // Kepala Sekolah, Wali Kelas, dan Admin dimasuki setelah login sebagai guru/tenaga
@@ -21,7 +21,7 @@ const LOGIN_ROLE_IDS: UserRole[] = ["administrator", "guru", "siswa"];
 // Aplikasi yang terhubung pada satu portal. Nama aplikasi resmi diisi administrator (Fase 2).
 const PORTAL_APPS: PortalApp[] = [
   { name: `${SITE.shortName} — Website & CMS`, description: "Situs resmi & dashboard sekolah", status: "terhubung" },
-  { name: "Aplikasi lainnya", description: "Aplikasi sekolah lainnya akan segera hadir.", status: "segera" },
+  { name: "E-PRESENSI", description: "Presensi elektronik sekolah", status: "terhubung", url: "https://lordboymobile-design.github.io/E-PRESENSI/" },
 ];
 
 export function PortalLogin({ apps, ssoEnabled = true }: { apps?: PortalApp[]; ssoEnabled?: boolean } = {}) {
@@ -143,13 +143,23 @@ export function PortalLogin({ apps, ssoEnabled = true }: { apps?: PortalApp[]; s
         <div className="relative mt-10">
           <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-cyan-soft">Aplikasi di portal</p>
           <div className="grid gap-2">
-            {portalApps.map((app) => (
-              <div key={app.name} className="glass-dark flex items-center gap-3 rounded-xl p-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/10"><LayoutGrid className="h-4 w-4" aria-hidden /></span>
-                <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{app.name}</span><span className="block truncate text-xs text-slate-300">{app.description}</span></span>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${app.status === "terhubung" ? "bg-emerald-400/20 text-emerald-200" : "bg-white/10 text-slate-300"}`}>{app.status === "terhubung" ? "Terhubung" : "Segera"}</span>
-              </div>
-            ))}
+            {portalApps.map((app) => {
+              const inner = (
+                <>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/10"><LayoutGrid className="h-4 w-4" aria-hidden /></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{app.name}</span><span className="block truncate text-xs text-slate-300">{app.description}</span></span>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${app.status === "terhubung" ? "bg-emerald-400/20 text-emerald-200" : "bg-white/10 text-slate-300"}`}>{app.status === "terhubung" ? "Terhubung" : "Segera"}</span>
+                </>
+              );
+              return app.url ? (
+                <a key={app.name} href={app.url} target="_blank" rel="noopener noreferrer" className="glass-dark flex items-center gap-3 rounded-xl p-3 transition hover:bg-white/10">
+                  {inner}
+                  <ArrowRight className="h-4 w-4 shrink-0 text-slate-300" aria-hidden />
+                </a>
+              ) : (
+                <div key={app.name} className="glass-dark flex items-center gap-3 rounded-xl p-3">{inner}</div>
+              );
+            })}
           </div>
         </div>
         <p className="relative mt-6 text-xs text-slate-500">Satu akun portal untuk website, dashboard, dan aplikasi sekolah yang terhubung.</p>

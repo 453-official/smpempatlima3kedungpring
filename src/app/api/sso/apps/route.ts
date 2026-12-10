@@ -15,6 +15,7 @@ export async function GET() {
       status: a.status ?? "segera",
       description: a.config?.description ?? "",
       redirect_uris: appRedirectUris(a),
+      url: a.config?.url ?? "",
     })),
   });
 }

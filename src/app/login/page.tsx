@@ -10,13 +10,21 @@ export default async function Page() {
     isSsoEnabled().catch(() => true),
     loadAllSsoApps().catch(() => []),
   ]);
-  const apps = [
-    { name: `${SITE.shortName} — Website & CMS`, description: "Situs resmi & dashboard sekolah", status: "terhubung" as const },
-    ...dbApps.map((a) => ({
+  const mapped = dbApps.map((a) => {
+    const cfg = (a.config ?? {}) as { url?: string; description?: string; redirect_uris?: string[] };
+    const url = (Array.isArray(cfg.redirect_uris) ? cfg.redirect_uris[0] : undefined) || cfg.url || undefined;
+    return {
       name: a.name ?? "Aplikasi sekolah",
-      description: a.config?.description || a.kind || "Aplikasi sekolah terhubung",
+      description: cfg.description || a.kind || "Aplikasi sekolah terhubung",
       status: (a.status === "terhubung" ? "terhubung" : "segera") as "terhubung" | "segera",
-    })),
+      url,
+    };
+  });
+    const hasEpresensi = mapped.some((a) => /e-?presensi/i.test(a.name) || (a.url ?? "").toLowerCase().includes("lordboymobile-design.github.io/e-presensi"));
+  const apps = [
+    { name: `${SITE.shortName} — Website & CMS`, description: "Situs resmi & dashboard sekolah", status: "terhubung" as const, url: undefined as string | undefined },
+    ...mapped,
+    ...(hasEpresensi ? [] : [{ name: "E-PRESENSI", description: "Presensi elektronik sekolah", status: "terhubung" as const, url: "https://lordboymobile-design.github.io/E-PRESENSI/" }]),
   ];
   return <PortalLogin apps={apps} ssoEnabled={ssoEnabled} />;
 }

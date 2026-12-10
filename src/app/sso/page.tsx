@@ -7,7 +7,7 @@ import { ArrowRight, ExternalLink, Globe, LayoutGrid, Loader2, LogIn } from "luc
 import { SITE } from "@/lib/site";
 import { landingForRole } from "@/lib/supabase/sign-in";
 
-interface SsoApp { id: string; client_id: string; name: string; kind: string; status: string; description: string; redirect_uris: string[] }
+interface SsoApp { id: string; client_id: string; name: string; kind: string; status: string; description: string; redirect_uris: string[]; url?: string }
 interface SessionUser { id?: string; name?: string; role?: string; isSuperAdmin?: boolean; isRestrictedAdmin?: boolean }
 
 function b64url(buf: Uint8Array): string {
@@ -109,17 +109,30 @@ export default function Page() {
                           <span className="block truncate text-xs text-muted-foreground">{app.description || app.kind}</span>
                         </span>
                         <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${connected ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"}`}>{connected ? "Terhubung" : "Segera"}</span>
-                        {canStart && (
-                          user ? (
-                            <button type="button" onClick={() => void startSsoLogin(app)} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-royal px-3.5 py-2 text-sm font-bold text-white hover:bg-royal/90 active:scale-[0.98]">
-                              Masuk dengan SSO <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                            </button>
-                          ) : (
-                            <Link href="/login?next=%2Fsso" className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-royal px-3.5 py-2 text-sm font-bold text-white hover:bg-royal/90 active:scale-[0.98]">
-                              <LogIn className="h-3.5 w-3.5" aria-hidden /> Login dulu
-                            </Link>
-                          )
-                        )}
+                        {(() => {
+                          const appUrl = (app as { url?: string }).url || app.redirect_uris[0] || "";
+                          const hasCallback = app.redirect_uris.some((u) => /callback|\/auth\/|code=|sso/i.test(u));
+                          const ssoReady = canStart && hasCallback;
+                          if (ssoReady) {
+                            return user ? (
+                              <button type="button" onClick={() => void startSsoLogin(app)} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-royal px-3.5 py-2 text-sm font-bold text-white hover:bg-royal/90 active:scale-[0.98]">
+                                Masuk dengan SSO <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                              </button>
+                            ) : (
+                              <Link href="/login?next=%2Fsso" className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-royal px-3.5 py-2 text-sm font-bold text-white hover:bg-royal/90 active:scale-[0.98]">
+                                <LogIn className="h-3.5 w-3.5" aria-hidden /> Login dulu
+                              </Link>
+                            );
+                          }
+                          if (connected && appUrl) {
+                            return (
+                              <a href={appUrl} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-royal px-3.5 py-2 text-sm font-bold text-white hover:bg-royal/90 active:scale-[0.98]">
+                                Buka aplikasi <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                              </a>
+                            );
+                          }
+                          return null;
+                        })()}
                       </li>
                     );
                   })}
