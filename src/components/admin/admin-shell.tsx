@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { LogOut, Menu, Search, Bell, ChevronLeft, Home, UserRound } from "lucide-react";
+import { LogOut, Menu, Search, Bell, ChevronLeft, Home, UserRound, PanelLeftClose, PanelLeftOpen, LayoutGrid } from "lucide-react";
 import Image from "next/image";
-import { ADMIN_NAV } from "@/lib/admin-nav";
+import { ADMIN_NAV, SUPER_ADMIN_NAV_GROUPS, SUPER_ADMIN_QUICK_NAV } from "@/lib/admin-nav";
 import { clearSession } from "@/hooks/use-auto-logout";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -179,6 +179,23 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   // bukan hanya peran profil — dan tidak pernah memercayai localStorage lama.
   const [isRestricted, setIsRestricted] = useState(true);
   const [live, setLive] = useState(false);
+  // Navigasi hybrid HANYA aktif bila sesi server membuktikan Super Administrator
+  // (fail-closed: selama memuat / simulasi / role lain tetap navigasi lama).
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+  const [superAdminName, setSuperAdminName] = useState("");
+  const [navCollapsed, setNavCollapsed] = useState<boolean>(() => {
+    try {
+      return typeof window !== "undefined" && window.localStorage.getItem("smp453.superAdminNavCollapsed") === "1";
+    } catch { return false; }
+  });
+
+  const toggleNavCollapsed = useCallback(() => {
+    setNavCollapsed((prev) => {
+      const next = !prev;
+      try { window.localStorage.setItem("smp453.superAdminNavCollapsed", next ? "1" : "0"); } catch { /* abaikan */ }
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -188,6 +205,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         if (cancelled || !d?.user) return;
         const restricted = d.user.isRestrictedAdmin === true || (d.user.isRestrictedAdmin === undefined && d.user.role === "admin_pengelola");
         setIsRestricted(restricted && d.user.isSuperAdmin !== true);
+        setIsSuperAdmin(d.user.isSuperAdmin === true);
+        if (typeof d.user.name === "string" && d.user.name.trim()) setSuperAdminName(d.user.name.trim());
         setLive(true);
       })
       .catch(() => {});
@@ -226,6 +245,203 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       ))}
     </nav>
   );
+
+  // ── Navigasi hybrid: KHUSUS Super Administrator terkonfirmasi sesi server ──
+  // Role lain (termasuk admin pengelola & mode simulasi) memakai JSX lama di bawah,
+  // persis seperti sebelumnya. Tidak ada perubahan routing, izin, atau middleware.
+  const isHybridSuperAdmin = isSuperAdmin && !isRestricted && live;
+  const renderGroupedNav = (iconOnly: boolean) => (
+    <nav aria-label="Menu dashboard Super Administrator" className="flex flex-col gap-0.5 px-2">
+      {SUPER_ADMIN_NAV_GROUPS.map((group) => {
+        const items = group.hrefs
+          .map((href) => navItems.find((n) => n.href === href))
+          .filter((n): n is (typeof navItems)[number] => Boolean(n));
+        if (items.length === 0) return null;
+        return (
+          <div key={group.label} className="mt-4 first:mt-0">
+            {iconOnly ? (
+              <div aria-hidden className="mx-3 mb-1.5 h-px bg-white/15" />
+            ) : (
+              <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-cyan-soft/90">{group.label}</p>
+            )}
+            <div className="flex flex-col gap-0.5">
+              {items.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                  aria-label={iconOnly ? item.label : undefined}
+                  title={iconOnly ? item.label : undefined}
+                  className={cn(
+                    "flex items-center rounded-lg text-sm transition-all duration-200 active:scale-[0.98]",
+                    iconOnly ? "justify-center px-0 py-2" : "gap-2.5 px-3 py-1.5 font-medium",
+                    isActive(item.href) ? "bg-gradient-to-r from-royal to-cyan-soft/70 font-semibold text-white shadow-lg shadow-royal/40" : "text-slate-300 hover:bg-white/5 hover:text-white"
+                  )}
+                >
+                  <item.icon className="h-4 w-4 shrink-0" aria-hidden />
+                  {!iconOnly && <span className="truncate">{item.label}</span>}
+                </Link>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </nav>
+  );
+
+  if (isHybridSuperAdmin) {
+    const currentNavItem =
+      [...navItems]
+        .filter((i) => i.href !== "/admin" && pathname?.startsWith(i.href))
+        .sort((a, b) => b.href.length - a.href.length)[0] ?? navItems.find((i) => i.href === "/admin");
+    const currentLabel = currentNavItem?.label ?? "Dashboard utama";
+    const quickItems = SUPER_ADMIN_QUICK_NAV
+      .map((q) => ({ ...q, item: navItems.find((n) => n.href === q.href) }))
+      .filter((q): q is typeof q & { item: (typeof navItems)[number] } => Boolean(q.item));
+    const dockClass = (active: boolean) =>
+      cn(
+        "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[9px] font-bold leading-none transition-all duration-300",
+        active ? "bg-gradient-to-br from-royal to-cyan-soft text-white shadow-md shadow-royal/40" : "text-slate-300 hover:bg-white/10 hover:text-white"
+      );
+    const renderQuickLink = (q: (typeof quickItems)[number]) => {
+      const Icon = q.item.icon;
+      return (
+        <Link key={q.href} href={q.href} aria-current={isActive(q.href) ? "page" : undefined} className={dockClass(isActive(q.href))}>
+          <Icon className="h-[18px] w-[18px]" aria-hidden />
+          <span>{q.label}</span>
+        </Link>
+      );
+    };
+    const logoutButton = (iconOnly: boolean) => (
+      <button
+        type="button"
+        aria-label={iconOnly ? "Keluar" : undefined}
+        title={iconOnly ? "Keluar" : undefined}
+        onClick={async () => { clearSession(); window.location.href = "/admin/login"; }}
+        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"
+      >
+        <LogOut className="h-4 w-4 shrink-0" aria-hidden /> {!iconOnly && "Keluar"}
+      </button>
+    );
+
+    return (
+      <div className="portal-theme min-h-screen bg-cream">
+        <aside aria-label="Navigasi Super Administrator" className={cn("fixed inset-y-0 left-0 z-30 hidden flex-col theme-sidebar transition-[width] duration-300 md:flex", navCollapsed ? "w-20" : "w-64")}>
+          <div className={cn("flex h-16 items-center border-b border-sidebar-border", navCollapsed ? "justify-center px-2" : "gap-3 px-4")}>
+            <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-white p-0.5"><Image src="/images/logo-sekolah.png" alt="Logo sekolah" width={36} height={36} className="h-full w-full object-contain" /></span>
+            {!navCollapsed && (
+              <div className="min-w-0 leading-tight">
+                <p className="text-sm font-bold text-white">Dashboard Admin</p>
+                <p className="truncate text-[11px] uppercase tracking-wider text-cyan-soft">SMP Empat Lima 3 · Super Admin</p>
+              </div>
+            )}
+          </div>
+          <div className="flex-1 overflow-y-auto overflow-x-hidden py-3">{renderGroupedNav(navCollapsed)}</div>
+          <div className="border-t border-sidebar-border p-3">
+            {!navCollapsed && (
+              <div className="mb-2 flex items-center gap-2.5 px-1">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-white" aria-hidden><UserRound className="h-4 w-4" /></span>
+                <span className="min-w-0 leading-tight">
+                  <span className="block truncate text-sm font-semibold text-white">{superAdminName || "Super Administrator"}</span>
+                  <span className="block text-[11px] text-cyan-soft">Super Administrator</span>
+                </span>
+              </div>
+            )}
+            {navCollapsed ? (
+              <div className="flex flex-col items-center gap-1">
+                <Link href="/" aria-label="Kembali ke website utama" title="Kembali ke website utama" className="grid h-10 w-10 place-items-center rounded-lg text-slate-300 hover:bg-white/5 hover:text-white"><Home className="h-4 w-4" aria-hidden /></Link>
+                <Link href="/akun" aria-label="Profil & Pengaturan Akun" title="Profil & Pengaturan Akun" className="grid h-10 w-10 place-items-center rounded-lg text-slate-300 hover:bg-white/5 hover:text-white"><UserRound className="h-4 w-4" aria-hidden /></Link>
+                <span className="w-full">{logoutButton(true)}</span>
+              </div>
+            ) : (
+              <>
+                <Link href="/" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"><Home className="h-4 w-4" aria-hidden /> Kembali ke website utama</Link>
+                <Link href="/akun" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"><UserRound className="h-4 w-4" aria-hidden /> Profil & Pengaturan Akun</Link>
+                {logoutButton(false)}
+              </>
+            )}
+          </div>
+        </aside>
+
+        <div className={cn("transition-[padding] duration-300", navCollapsed ? "md:pl-20" : "md:pl-64")}>
+          <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b bg-white/90 px-4 shadow-[0_12px_32px_-20px_rgba(10,21,51,0.4)] backdrop-blur lg:h-16 lg:px-6">
+            <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-royal via-cyan-soft to-orange-soft" />
+            <div className="flex min-w-0 items-center gap-2">
+              <Sheet open={open} onOpenChange={setOpen}>
+                <SheetTrigger asChild>
+                  <Button variant="ghost" size="icon" aria-label="Buka semua menu dashboard" className="lg:hidden"><Menu className="h-5 w-5" /></Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="w-72 overflow-y-auto theme-sidebar p-0 text-white">
+                  <SheetTitle className="sr-only">Menu dashboard Super Administrator</SheetTitle>
+                  <div className="flex h-16 items-center gap-3 border-b border-sidebar-border px-4">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-white p-0.5"><Image src="/images/logo-sekolah.png" alt="Logo sekolah" width={36} height={36} className="h-full w-full object-contain" /></span>
+                    <span className="min-w-0 leading-tight">
+                      <span className="block text-sm font-bold">Dashboard Admin</span>
+                      <span className="block truncate text-[11px] text-cyan-soft">SMP Empat Lima 3 Kedungpring</span>
+                      <span className="block truncate text-[11px] font-semibold text-white">{superAdminName || "Super Administrator"}</span>
+                    </span>
+                  </div>
+                  <div className="py-3">{renderGroupedNav(false)}</div>
+                  <div className="border-t border-sidebar-border p-3">
+                    <Link href="/" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"><Home className="h-4 w-4" aria-hidden /> Kembali ke website utama</Link>
+                    <Link href="/akun" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"><UserRound className="h-4 w-4" aria-hidden /> Profil & Pengaturan Akun</Link>
+                    {logoutButton(false)}
+                  </div>
+                </SheetContent>
+              </Sheet>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={navCollapsed ? "Perluas navigasi" : "Perkecil navigasi"}
+                aria-expanded={!navCollapsed}
+                title={navCollapsed ? "Perluas navigasi" : "Perkecil navigasi"}
+                onClick={toggleNavCollapsed}
+                className="hidden md:inline-flex"
+              >
+                {navCollapsed ? <PanelLeftOpen className="h-5 w-5" aria-hidden /> : <PanelLeftClose className="h-5 w-5" aria-hidden />}
+              </Button>
+              <Button variant="ghost" size="icon" aria-label="Kembali" asChild><Link href="/admin"><ChevronLeft className="h-5 w-5" /></Link></Button>
+              <div className="hidden min-w-0 leading-tight sm:block">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Dashboard Admin</p>
+                <p className="truncate text-sm font-bold text-navy-deep">{currentLabel}</p>
+              </div>
+              <div className="relative hidden max-w-xs flex-1 lg:block">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <input type="search" placeholder="Cari konten…" aria-label="Cari konten dashboard" className="w-full rounded-lg border bg-cream py-2 pl-9 pr-3 text-sm" />
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="hidden items-center gap-1.5 rounded-full border bg-cream px-2.5 py-1 text-xs font-medium text-navy-deep sm:inline-flex" title="Terhubung ke Supabase — peran dari profil server"><span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden /> Terhubung Supabase</span>
+              <AdminNotifications />
+              <span className="hidden text-right leading-tight sm:block">
+                <span className="block max-w-[10rem] truncate text-xs font-semibold text-navy-deep">{superAdminName || "Super Administrator"}</span>
+                <span className="block text-[11px] text-muted-foreground">Super Administrator</span>
+              </span>
+              <AccountMenu loginPath="/admin/login" />
+            </div>
+          </header>
+          <div className="p-4 pb-28 md:pb-6 lg:p-6">{children}</div>
+        </div>
+
+        <nav aria-label="Navigasi cepat Super Administrator" className="fixed inset-x-2.5 bottom-2 z-40 md:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+          <div className="relative rounded-[1.35rem] bg-navy-deep/95 shadow-2xl shadow-navy-deep/50 ring-1 ring-white/15 backdrop-blur-xl">
+            <div aria-hidden className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-cyan-soft to-transparent" />
+            <div className="flex items-stretch justify-around px-1.5 pb-1.5 pt-2">
+              {quickItems.slice(0, 2).map(renderQuickLink)}
+              <button type="button" aria-label="Buka semua menu dashboard" aria-expanded={open} onClick={() => setOpen(true)} className={dockClass(open)}>
+                <LayoutGrid className="h-[18px] w-[18px]" aria-hidden />
+                <span>Menu</span>
+              </button>
+              {quickItems.slice(2).map(renderQuickLink)}
+            </div>
+          </div>
+        </nav>
+        <SessionGuard loginPath="/admin/login" variant="dark" />
+      </div>
+    );
+  }
 
   return (
     <div className="portal-theme min-h-screen bg-cream">

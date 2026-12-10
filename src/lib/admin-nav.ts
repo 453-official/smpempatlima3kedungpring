@@ -10,6 +10,47 @@ export interface AdminNavItem {
   icon: LucideIcon;
 }
 
+/**
+ * Pengelompokan menu KHUSUS navigasi hybrid Super Administrator.
+ * Hanya urutan tampilan (href tetap, tanpa ubah routing/izin); dipakai di
+ * AdminShell hanya setelah sesi server membuktikan isSuperAdmin.
+ */
+export const SUPER_ADMIN_NAV_GROUPS: { label: string; hrefs: string[] }[] = [
+  { label: "Utama", hrefs: ["/admin"] },
+  {
+    label: "Konten & Informasi",
+    hrefs: [
+      "/admin/profil", "/admin/sambutan", "/admin/struktur-organisasi", "/admin/berita",
+      "/admin/galeri", "/admin/video", "/admin/album", "/admin/prestasi", "/admin/pengumuman",
+      "/admin/program", "/admin/media-sosial",
+    ],
+  },
+  {
+    label: "Akademik & Data Sekolah",
+    hrefs: [
+      "/admin/guru", "/admin/penugasan-guru", "/admin/tahun-ajaran", "/admin/kelas",
+      "/admin/siswa", "/admin/statistik", "/admin/kalender", "/admin/jadwal", "/admin/ppdb",
+      "/admin/pendaftar", "/admin/daftar-ulang", "/admin/pesan",
+    ],
+  },
+  {
+    label: "Sistem & Website",
+    hrefs: [
+      "/admin/aplikasi-terhubung", "/admin/menu", "/admin/homepage", "/admin/seo",
+      "/admin/pengaturan", "/admin/pengguna", "/admin/verifikasi-akun", "/admin/kategori-akun",
+      "/admin/impor-data",
+    ],
+  },
+];
+
+/** Pintas bottom-nav hybrid Super Administrator (maks. 4 tautan + tombol Menu). */
+export const SUPER_ADMIN_QUICK_NAV: { href: string; label: string }[] = [
+  { href: "/admin", label: "Dasbor" },
+  { href: "/admin/berita", label: "Berita" },
+  { href: "/admin/pengguna", label: "Pengguna" },
+  { href: "/admin/pengaturan", label: "Pengaturan" },
+];
+
 export const ADMIN_NAV: AdminNavItem[] = [
   { label: "Dashboard utama", href: "/admin", icon: LayoutDashboard },
   { label: "Profil sekolah", href: "/admin/profil", icon: School },
