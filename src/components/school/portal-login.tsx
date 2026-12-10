@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Lock, Mail, ShieldCheck, Loader2, CheckCircle2, Globe, LayoutGrid, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { SITE } from "@/lib/site";
@@ -27,6 +27,10 @@ const PORTAL_APPS: PortalApp[] = [
 export function PortalLogin({ apps, ssoEnabled = true }: { apps?: PortalApp[]; ssoEnabled?: boolean } = {}) {
   const portalApps: PortalApp[] = apps && apps.length ? apps : PORTAL_APPS;
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextRaw = searchParams.get("next") || "";
+  // Hanya izinkan tujuan internal (path relatif) agar aman dari open-redirect.
+  const nextPath = nextRaw.startsWith("/") && !nextRaw.startsWith("//") ? nextRaw : "";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -92,6 +96,17 @@ export function PortalLogin({ apps, ssoEnabled = true }: { apps?: PortalApp[]; s
         const me = await meRes.json().catch(() => ({}));
         const cats = (me?.categories ?? []) as { code: string; label: string; dashboard_path: string; legacy_role?: string; isPrimary?: boolean }[];
         const guruCats = cats.filter((c) => c.legacy_role === "guru");
+        // Jika datang dari alur SSO (next=/api/sso/authorize?... atau /sso), lanjutkan ke tujuan itu.
+        if (nextPath) {
+          if (guruCats.length) {
+            const primaryGuru = guruCats.find((c) => c.isPrimary) ?? guruCats[0];
+            await fetch("/api/category/switch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: primaryGuru.code }) }).catch(() => {});
+          } else if (cats.length === 1) {
+            await fetch("/api/category/switch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: cats[0].code }) }).catch(() => {});
+          }
+          window.location.assign(nextPath);
+          return;
+        }
         if (guruCats.length) {
           const primaryGuru = guruCats.find((c) => c.isPrimary) ?? guruCats[0];
           await fetch("/api/category/switch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: primaryGuru.code }) }).catch(() => {});
@@ -104,9 +119,9 @@ export function PortalLogin({ apps, ssoEnabled = true }: { apps?: PortalApp[]; s
           window.location.assign(cats[0].dashboard_path);
           return;
         }
-        if (userRole === "viewer" || userRole === "alumni") { window.location.assign("/akun"); return; }
+        if (userRole === "viewer" || userRole === "alumni") { window.location.assign(nextPath || "/akun"); return; }
       } catch { /* lanjut routing peran lama */ }
-      setTimeout(() => { window.location.assign(landingForRole(userRole)); }, 700);
+      setTimeout(() => { window.location.assign(nextPath || landingForRole(userRole)); }, 700);
       return;
     }
     // Mode simulasi Fase 1 (tanpa kredensial Supabase).
@@ -115,7 +130,7 @@ export function PortalLogin({ apps, ssoEnabled = true }: { apps?: PortalApp[]; s
     setState("success");
     const landing = USER_ROLES.find((r) => r.id === role)?.landing ?? "/siswa/dashboard";
     try { window.localStorage.setItem("smp453.admin.role", role === "admin_pengelola" ? "admin_pengelola" : "administrator"); } catch {}
-    setTimeout(() => router.push(landing), 800);
+    setTimeout(() => { if (nextPath) { window.location.assign(nextPath); } else { router.push(landing); } }, 800);
   };
 
   return (
