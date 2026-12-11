@@ -3,9 +3,9 @@
  *
  * Setiap 5 menit (triggers.crons di wrangler.jsonc) Worker ini mem-ping:
  *   1. Website resmi portal        https://smp45-3kdp.web.id/
- *   2. Aplikasi E-PRESENSI         https://lordboymobile-design.github.io/E-PRESENSI/
+ *   2. Aplikasi E-PRESENSI         https://453-official.github.io/E-PRESENSI/
  *   3. Health Supabase portal      (project kcckbicnvfoznynkttjd)
- *   4. Health Supabase E-PRESENSI  (project murcpzbqsoptjnbkuzky)
+ *   4. Health Supabase E-PRESENSI  (project przyzadovuauxyzotrpn)
  *
  * Tujuan: menjaga layanan tetap aktif (mis. project Supabase free-tier tidak
  * terjeda karena tidak ada aktivitas) dan memberi bukti "hidup" berkala di
@@ -17,9 +17,9 @@
 
 const TARGETS = [
   "https://smp45-3kdp.web.id/",
-  "https://lordboymobile-design.github.io/E-PRESENSI/",
+  "https://453-official.github.io/E-PRESENSI/",
   "https://kcckbicnvfoznynkttjd.supabase.co/auth/v1/health",
-  "https://murcpzbqsoptjnbkuzky.supabase.co/auth/v1/health",
+  "https://przyzadovuauxyzotrpn.supabase.co/auth/v1/health",
 ];
 
 async function pingAll(source) {

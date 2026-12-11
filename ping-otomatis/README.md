@@ -4,9 +4,9 @@ Cloudflare Worker terpisah yang **mem-ping otomatis setiap 5 menit** (cron `*/5 
 ke target berikut, agar layanan tetap aktif dan ada jejak log berkala:
 
 1. Website resmi — https://smp45-3kdp.web.id/
-2. E-PRESENSI — https://lordboymobile-design.github.io/E-PRESENSI/
+2. E-PRESENSI — https://453-official.github.io/E-PRESENSI/
 3. Supabase portal — `https://kcckbicnvfoznynkttjd.supabase.co/auth/v1/health`
-4. Supabase E-PRESENSI — `https://murcpzbqsoptjnbkuzky.supabase.co/auth/v1/health`
+4. Supabase E-PRESENSI — `https://przyzadovuauxyzotrpn.supabase.co/auth/v1/health`
 
 Worker ini **terpisah** dari Worker website utama (`website-453-official`) dan
 tidak mengubah perilaku website sama sekali.
