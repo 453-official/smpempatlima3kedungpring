@@ -101,6 +101,45 @@
   --font-heading: var(--font-heading);
 }
 
+/*
+ * Mode gelap OPT-IN (tombol switch, tersimpan per perangkat).
+ * Default tetap terang persis seperti sebelumnya; blok ini hanya aktif
+ * bila <html> memiliki kelas .dark. Tidak mengubah token brand navy/royal.
+ */
+.dark {
+  color-scheme: dark;
+  --background: #0b1322;
+  --foreground: #e8eefc;
+  --card: #111a30;
+  --card-foreground: #e8eefc;
+  --popover: #111a30;
+  --popover-foreground: #e8eefc;
+  --secondary: #16224a;
+  --secondary-foreground: #dbe7fd;
+  --muted: #182544;
+  --muted-foreground: #a5b4d4;
+  --accent: #1c2a55;
+  --accent-foreground: #cfe0ff;
+  --border: #26355e;
+  --input: #33477d;
+  --cream: #0d1526;
+  /* Utility berbasis variabel Tailwind (bg-white, bg-slate-50, dst.) ikut gelap. */
+  --color-white: #111a30;
+  --color-slate-50: #0d1628;
+  --color-slate-100: #141f3a;
+  --color-slate-200: #21315a;
+  --color-slate-500: #9db0d6;
+  --color-slate-600: #b3c3e3;
+  --color-slate-700: #c9d8f5;
+  --color-slate-800: #dde8fb;
+  --color-slate-900: #eef3ff;
+}
+
+/* Teks judul navy di atas kartu terang lama tetap terbaca di mode gelap. */
+.dark .text-navy-deep {
+  color: #dbe7fd !important;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

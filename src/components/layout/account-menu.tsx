@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeftRight, Bell, BellRing, Check, Home, LayoutDashboard, Loader2, LogOut, Settings, UserRound } from "lucide-react";
+import { ArrowLeftRight, Bell, BellRing, Check, Home, LayoutDashboard, Loader2, LogOut, Moon, Settings, Sun, UserRound } from "lucide-react";
 import { getExistingSubscription, pushSupported, subscribeToPush, unsubscribeFromPush } from "@/lib/push-client";
 import { clearSession } from "@/hooks/use-auto-logout";
 import { landingForRole, signOut } from "@/lib/supabase/sign-in";
@@ -13,6 +13,7 @@ import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { useThemeDark } from "@/components/layout/theme-toggle";
 
 interface MeData {
   user: { name?: string; role?: string; avatarUrl?: string | null } | null;
@@ -46,6 +47,7 @@ export function AccountMenu({ loginPath = "/login", fallback = null }: { loginPa
   const [pushBusy, setPushBusy] = useState(false);
   const [pushSupportedState, setPushSupportedState] = useState<boolean | null>(null);
   const [pushError, setPushError] = useState<string | null>(null);
+  const [themeDark, toggleTheme] = useThemeDark();
 
   useEffect(() => {
     let cancelled = false;
@@ -179,6 +181,13 @@ export function AccountMenu({ loginPath = "/login", fallback = null }: { loginPa
               <Link href="/akun#pengaturan" role="menuitem" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-navy-deep hover:bg-cream">
                 <Settings className="h-4 w-4 text-royal" aria-hidden /> Pengaturan Akun
               </Link>
+              <button type="button" role="menuitemradio" aria-checked={themeDark} onClick={toggleTheme} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-navy-deep hover:bg-cream">
+                {themeDark ? <Sun className="h-4 w-4 text-royal" aria-hidden /> : <Moon className="h-4 w-4 text-royal" aria-hidden />}
+                <span>Mode Gelap</span>
+                <span aria-hidden className={cn("relative ml-auto h-5 w-9 shrink-0 rounded-full transition-colors", themeDark ? "bg-royal" : "bg-slate-300")}>
+                  <span className={cn("absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all", themeDark ? "left-[18px]" : "left-0.5")} />
+                </span>
+              </button>
               {pushSupportedState === false ? (
                 <span className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 font-medium text-muted-foreground" role="menuitem" aria-disabled="true">
                   <Bell className="h-4 w-4 shrink-0" aria-hidden />

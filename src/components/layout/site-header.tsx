@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { GlobalSearch } from "@/components/layout/global-search";
 import { AccountMenu } from "@/components/layout/account-menu";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { clearSession } from "@/hooks/use-auto-logout";
 import { signOut } from "@/lib/supabase/sign-in";
 import { cn } from "@/lib/utils";
@@ -180,6 +181,7 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
         </nav>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle className="text-slate-200 hover:bg-white/10 hover:text-white" />
           <Button
             variant="ghost"
             size="icon"
