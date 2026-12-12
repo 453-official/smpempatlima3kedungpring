@@ -110,25 +110,26 @@
   color-scheme: dark;
   --background: #0b1322;
   --foreground: #e8eefc;
-  --card: #111a30;
+  --card: #16223f;
   --card-foreground: #e8eefc;
-  --popover: #111a30;
+  --popover: #16223f;
   --popover-foreground: #e8eefc;
   --secondary: #16224a;
   --secondary-foreground: #dbe7fd;
   --muted: #182544;
-  --muted-foreground: #a5b4d4;
+  --muted-foreground: #b0c0e2;
   --accent: #1c2a55;
   --accent-foreground: #cfe0ff;
-  --border: #26355e;
+  --border: #2e4070;
   --input: #33477d;
   --cream: #0d1526;
   /* Utility berbasis variabel Tailwind (bg-white, bg-slate-50, dst.) ikut gelap. */
-  --color-white: #111a30;
-  --color-slate-50: #0d1628;
-  --color-slate-100: #141f3a;
-  --color-slate-200: #21315a;
-  --color-slate-500: #9db0d6;
+  --color-white: #16223f;
+  --color-slate-50: #0f1a30;
+  --color-slate-100: #1b2947;
+  --color-slate-200: #2a3c68;
+  --color-slate-400: #a8badd;
+  --color-slate-500: #a9bde0;
   --color-slate-600: #b3c3e3;
   --color-slate-700: #c9d8f5;
   --color-slate-800: #dde8fb;
@@ -138,6 +139,62 @@
 /* Teks judul navy di atas kartu terang lama tetap terbaca di mode gelap. */
 .dark .text-navy-deep {
   color: #dbe7fd !important;
+}
+
+/* Link & teks biru brand diterangkan khusus untuk teks (latar tombol tetap). */
+.dark .text-royal,
+.dark .text-blue-600 {
+  color: #84b4ff !important;
+}
+
+.dark .text-blue-700 {
+  color: #93c0ff !important;
+}
+
+.dark .text-cyan-soft {
+  color: #7ddcff !important;
+}
+
+/* Tint badge/banner digelapkan; teksnya diterangkan agar tetap kontras. */
+.dark {
+  --color-emerald-50: #0a2e22;
+  --color-amber-50: #332406;
+  --color-rose-50: #36121c;
+  --color-sky-50: #0b2a44;
+}
+
+.dark .text-emerald-700 {
+  color: #34d399 !important;
+}
+
+.dark .text-emerald-800 {
+  color: #6ee7b7 !important;
+}
+
+.dark .text-amber-700 {
+  color: #fbbf24 !important;
+}
+
+.dark .text-amber-800 {
+  color: #fcd34d !important;
+}
+
+.dark .text-rose-700 {
+  color: #fb7185 !important;
+}
+
+.dark .text-rose-800 {
+  color: #fda4af !important;
+}
+
+.dark .text-sky-800 {
+  color: #7dd3fc !important;
+}
+
+/* Placeholder & teks kecil redup tetap terbaca nyaman. */
+.dark ::placeholder {
+  color: #93a7cf !important;
+  opacity: 1;
 }
 
 @layer base {
