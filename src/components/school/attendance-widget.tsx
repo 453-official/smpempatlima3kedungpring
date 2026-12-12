@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowUpRight, CalendarCheck2, Clock3, UserCheck, Users } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
 import { Container } from "@/components/school/common";
-import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
 export const E_PRESENSI_URL = "https://453-official.github.io/E-PRESENSI/";
 
@@ -19,11 +18,16 @@ interface AttendanceStats {
  * Server component: gagal/ kosong berarti tidak tampil sama sekali.
  */
 export async function AttendanceWidget() {
-  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
+  // Widget membaca proyek E-PRESENSI (view public_dashboard_stats ada di sana),
+  // bukan proyek Supabase website ini. Env khusus menimpa bawaan bila diatur di hosting.
+  const epresensiUrl = process.env.NEXT_PUBLIC_EPRESENSI_SUPABASE_URL ?? "https://przyzadovuauxyzotrpn.supabase.co";
+  const epresensiKey =
+    process.env.NEXT_PUBLIC_EPRESENSI_ANON_KEY ?? "sb_publishable_a-DXo0y0rbwELHxwnhBdpg_dbAdyX18";
+  if (!epresensiUrl || !epresensiKey) return null;
 
   let stats: AttendanceStats | null = null;
   try {
-    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    const sb = createClient(epresensiUrl, epresensiKey, {
       auth: { persistSession: false, autoRefreshToken: false }
     });
     const { data, error } = await sb.from("public_dashboard_stats").select("*").maybeSingle();
