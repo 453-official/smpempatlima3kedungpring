@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, CalendarCheck2, Clock3, UserCheck, Users } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
 import { Container } from "@/components/school/common";
-import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from "@/lib/supabase/env";
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
 export const E_PRESENSI_URL = "https://453-official.github.io/E-PRESENSI/";
 
@@ -19,7 +19,7 @@ interface AttendanceStats {
  * Server component: gagal/ kosong berarti tidak tampil sama sekali.
  */
 export async function AttendanceWidget() {
-  if (!isSupabaseConfigured()) return null;
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
 
   let stats: AttendanceStats | null = null;
   try {
